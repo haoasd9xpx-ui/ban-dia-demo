@@ -15,6 +15,12 @@
 - Các bảng: theo nhóm hàng, **theo nhân viên thu** (tiền mặt, chuyển khoản) và **biểu đồ theo ngày**.
 - File Excel có thêm phần **chi tiết từng giao dịch**: số phiếu, khách, nội dung, kênh, thanh toán, nhân viên.
 
+#### Kho súng: hạn giấy phép
+- Kho súng có thêm cột **Hạn giấy phép**.
+- Giấy phép đã hết hạn thì viền đỏ, còn 30 ngày trở xuống thì báo "Sắp hết hạn".
+- Dashboard có cảnh báo trong ô Cần chú ý.
+- Sổ đăng ký súng in thêm cột Hạn GP.
+
 #### Khác
 - Hoàn kho xong trong ngày thì hiện nút **Tải file sao lưu** ngay tại đó.
 
