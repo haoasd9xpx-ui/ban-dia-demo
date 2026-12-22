@@ -521,6 +521,10 @@ nav a[aria-current]{box-shadow:0 3px 10px rgba(249,115,22,.25)}
 .khspg span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
 @media(max-width:600px){.khspg{grid-template-columns:1fr 1fr}}
 .fedstrip{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #fdba74;background:#fff7ed}.fedstrip>div:first-child b{display:block;font-size:16px}
+.cpbar{display:flex;flex-direction:column;gap:10px;align-items:stretch;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.cpd{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.cpd label{margin:0;font-weight:700;color:var(--ink)}.cpd input{width:auto;min-height:40px;font-size:15px}
+.cpq{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+@media(max-width:600px){.cpd{display:grid;grid-template-columns:auto 1fr;gap:8px 10px}.cpd input{width:100%}#v-kh .kpi b,#v-chu .kpi b{font-size:clamp(17px,5.4vw,24px);white-space:nowrap;overflow-wrap:normal}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <div class="shell"><aside id="side">
@@ -1544,9 +1548,9 @@ function cRange(){const me=D.me,p=me.cp||'month',t0=dayStart(day(Date.now())),n=
   return[new Date(n.getFullYear(),n.getMonth(),1).getTime(),t0+E,'tháng '+(n.getMonth()+1)+'/'+n.getFullYear()]}
 function cSpend(id,a,b){const B=D.buys.filter(x=>x.cus===id&&x.ts>=a&&x.ts<b),S=D.ses.filter(x=>x.cus===id&&x.start>=a&&x.start<b),sm=(L,f)=>L.reduce((t,x)=>t+(f(x)||0),0),PK=B.filter(x=>!x.kind||x.kind==='pk'),HL=B.filter(x=>x.kind==='hlv'),IT=B.filter(x=>x.kind==='item');
   return{tot:sm(B,x=>x.total),n:new Set(B.map(x=>x.ts)).size,pk:sm(PK,x=>x.total),pkDan:sm(PK,x=>x.n),pkDia:sm(PK,x=>bD(x)),hlv:sm(HL,x=>x.total),hlvK:sm(HL,x=>x.k),it:sm(IT,x=>x.total),itN:sm(IT,x=>x.qty),disc:sm(B,x=>(x.tierDisc||0)+(x.codeDisc||0)),ses:S.length,shot:sm(S,fired),shotD:sm(S,firedD),nt:sm(S,x=>x.nt)}}
-function cPerBar(){const me=D.me,p=me.cp||'month',[,,lb]=cRange();
-  return`<div class="cpbar"><span class="meta">Thời gian:</span>${CPER.map(([v,l])=>`<button type="button" class="sm" data-a="cp" data-id="${v}" aria-pressed="${p===v}">${l}</button>`).join('')}
-  ${p==='mon'?`<input type="month" data-a="cpM" value="${esc(me.cpM||day(Date.now()).slice(0,7))}" aria-label="Chọn tháng">`:''}${p==='rng'?`<input type="date" data-a="cpF" value="${esc(me.cpF||day(Date.now()-6*864e5))}" aria-label="Từ ngày"><span class="meta">đến</span><input type="date" data-a="cpT" value="${esc(me.cpT||day(Date.now()))}" aria-label="Đến ngày">`:''}</div>`}
+function cPerBar(){const me=D.me,p=me.cp||'month',[a,b]=cRange(),E=864e5,fa=p==='all'?'':day(a+3600e3),fb=p==='all'?'':day(Math.min(b,dayStart(day(Date.now()))+E)-E+3600e3);
+  return`<div class="cpbar"><div class="cpd"><label for="cpF">Từ ngày</label><input id="cpF" type="date" data-a="cpF" value="${esc(fa)}"><label for="cpT">Đến ngày</label><input id="cpT" type="date" data-a="cpT" value="${esc(fb)}"></div>
+  <div class="cpq"><span class="meta">Chọn nhanh:</span>${CPER.filter(([v])=>v!=='rng'&&v!=='mon').map(([v,l])=>`<button type="button" class="sm" data-a="cp" data-id="${v}" aria-pressed="${p===v}">${l}</button>`).join('')}</div></div>`}
 function khRows(){const me=D.me,q=(me.kq||'').toLowerCase().trim(),fl=me.kf||'all',so=me.ks||'new',kg=me.kg||'all';
   const[ca,cb]=cRange();let A=D.cus.filter(c=>c.id!=='walkin').map(c=>({c,ps:cSpend(c.id,ca,cb),b:bal(c.id),sp:spent(c.id),t:tierOf(c.id).name,ls:lastSes(c.id),ok:full(c),n:D.ses.filter(s=>s.cus===c.id).length}));
   if(kg!=='all')A=A.filter(o=>mtOf(o.c)===kg);
@@ -1854,7 +1858,7 @@ document.addEventListener('change',e=>{
   else if(a==='kPerD'){me.kPerD=t.value;render()}
   else if(a==='kPerM'){me.kPerM=t.value;render()}
   else if(a==='fedM'){me.fedM=t.value;render()}
-  else if(a==='cpM'){me.cpM=t.value;render()}else if(a==='cpF'){me.cpF=t.value;render()}else if(a==='cpT'){me.cpT=t.value;render()}else if(a==='cpSel'){me.cp=t.value;render()}
+  else if(a==='cpM'){me.cpM=t.value;render()}else if(a==='cpF'||a==='cpT'){const F=$('cpF'),T=$('cpT'),td=day(Date.now());me.cpF=F&&F.value||me.cpF||td;me.cpT=T&&T.value||me.cpT||td;me.cp='rng';render()}else if(a==='cpSel'){me.cp=t.value;render()}
   else if(ed==='role'){const u=D.staff.find(x=>x.id===t.dataset.id);if(u){u.role=t.value;render();toast('Đã đổi vai trò '+u.name)}}
   else if(ed){const[k,f]=ed.split('.');if(k==='org'&&me.role==='owner'){D.org=D.org||{};D.org[f]=t.value.trim()||ORG0[f];render();toast('Đã lưu');return}if(k==='cfg'){const v=num(t.value),c=D.cfg;if(f==='open'&&v<c.close)c.open=v;else if(f==='close'&&v>c.open&&v<=24)c.close=v;else if(f==='slot'&&v)c.slot=v;else if(f==='stations'&&v)c.stations=v;else if((f==='lowDan'||f==='lowDia')&&t.value.trim()!=='')c[f]=v;else if(f==='fedPct'&&t.value.trim()!==''&&v<=100)c.fedPct=Math.max(0,parseFloat(t.value)||0);else if(f==='fedBase'){c.fedBase=t.value;render();toast('Đã lưu');return}else if(f==='noshowFee'){c.noshowFee=t.checked;render();toast(t.checked?'Đã bật: không đến vẫn trừ buổi HLV':'Đã tắt: không đến không trừ buổi');return}else{toast('Giá trị không hợp lệ');render();return}render();toast('Đã lưu');return}
     if(me.role!=='owner'){toast('Chỉ quản lý được sửa');render();return}
