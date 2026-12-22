@@ -782,7 +782,7 @@ function vLogin(){
     <label for="nP1">Mật khẩu mới (ít nhất 6 ký tự)</label><input id="nP1" type="password" autocomplete="new-password" minlength="6" required>
     <label for="nP2">Nhập lại mật khẩu</label><input id="nP2" type="password" autocomplete="new-password" minlength="6" required>
     <button class="pri full">Lưu mật khẩu</button><button type="button" class="full" data-a="logout" style="margin-top:8px">Hủy, đăng xuất</button></form>`
-  :me.reg?`<form class="box" data-f="reg"><h2>Đăng ký tài khoản khách</h2><p class="meta">Đăng ký để mua gói tập luyện online. Lần đầu đến trường, nhân viên sẽ đối chiếu CCCD để xác minh tài khoản.</p>
+  :me.reg?`<form class="box" data-f="reg"><h2>Đăng ký tài khoản khách</h2><p class="meta">Đăng ký để mua gói tập luyện online. Lần đầu đến trường, nhân viên sẽ đối chiếu CCCD để xác minh tài khoản.</p><p class="meta">Tài khoản mới được xếp vào <b>khách lẻ</b>. Nếu bạn là hội viên liên đoàn hoặc hội viên công ty, mang thẻ hội viên ra quầy để nhân viên chuyển loại.</p>
     <label for="rN">Họ tên</label><input id="rN" autocomplete="name" required>
     <label for="rP">Số điện thoại</label><input id="rP" inputmode="tel" autocomplete="tel" value="${esc(me.phone||'')}" required>
     <label for="rW1">Mật khẩu (ít nhất 6 ký tự)</label><input id="rW1" type="password" autocomplete="new-password" minlength="6" required>
@@ -1644,7 +1644,7 @@ document.addEventListener('click',e=>{
   else if(a==='paid'){const p=D.pk.find(x=>x.id===me.buy.pk);const y=me.pay;D.buys.push({id:uid(),cus:me.uid,n:p.n,nd:pD(p),gun:me.buy.gun,coach:'h0',base:y.base,tierDisc:y.tierDisc,codeDisc:y.codeDisc,code:y.code,total:y.total,ch:'online',ts:Date.now(),staff:''});me.pay=null;me.buy.code='';render();toast(`Đã nhận tiền, cộng ${p.n} viên và ${p.n} đĩa vào tài khoản`)}
   else if(a==='pick'){me.pick=id;me.pickHire=null;if(me.pos)me.pos.fire=false;render()}
   else if(a==='newCus')dlg(`<h2>Khách mới</h2><p class="meta">Cần đủ 100% thông tin và ảnh CCCD.</p>${profForm({})}`,()=>{
-    const o=readProf(null);if(!o)return false;const c={id:uid(),...o};D.cus.push(c);ensurePw();const pin=issuePin(c);me.pick=c.id;me.q=c.phone;if(view==='kh')me.kSel=c.id;toast('Đã tạo hồ sơ '+c.name+' · mã PIN tạm '+pin);autoPr({f:'bm01',cus:c.id})});
+    const o=readProf(null);if(!o)return false;const c={id:uid(),...o,mt:o.mt||'le'};D.cus.push(c);ensurePw();const pin=issuePin(c);me.pick=c.id;me.q=c.phone;if(view==='kh')me.kSel=c.id;toast('Đã tạo hồ sơ '+c.name+' · mã PIN tạm '+pin);autoPr({f:'bm01',cus:c.id})});
   else if(a==='prof'){const c=D.cus.find(x=>x.id===id);if(!c)return;
     dlg(`<h2>Hồ sơ khách</h2>${profForm(c)}<p style="margin-top:10px">${profStatus(c)}</p>`,()=>{const o=readProf(c.id);if(!o)return false;Object.assign(c,o);toast('Đã lưu hồ sơ '+c.name)})}
   else if(a==='endShift'){const t=stats(meName(),me.shiftStart,Date.now()+1);
@@ -1854,7 +1854,7 @@ document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f)return;e
   else if(f==='reg'){ensurePw();const n=$('rN').value.trim(),ph=$('rP').value.replace(/\s/g,''),w1=$('rW1').value,w2=$('rW2').value;
     if(!n){toast('Nhập họ tên');return}if(ph.length<9){toast('Số điện thoại chưa đúng');return}if(w1.length<6){toast('Mật khẩu ít nhất 6 ký tự');return}if(w1!==w2){toast('Hai lần nhập mật khẩu chưa khớp');return}
     if(D.staff.some(x=>x.phone===ph)||D.coaches.some(x=>x.phone===ph)||D.cus.some(x=>x.phone===ph)){toast('Số này đã có tài khoản. Quên mật khẩu thì ra quầy để được cấp lại.');return}
-    const c={id:uid(),name:n,phone:ph,unverified:true};D.cus.push(c);setPw(ph,w1,false);me.uid=c.id;me.role='customer';me.reg=false;location.hash='';route();toast('Đã đăng ký: '+n)}
+    const c={id:uid(),name:n,phone:ph,unverified:true,mt:'le'};D.cus.push(c);setPw(ph,w1,false);me.uid=c.id;me.role='customer';me.reg=false;location.hash='';route();toast('Đã đăng ký: '+n)}
   else if(f==='chgpw'){const w1=$('nP1').value,w2=$('nP2').value;if(w1.length<6){toast('Mật khẩu ít nhất 6 ký tự');return}if(w1!==w2){toast('Hai lần nhập chưa khớp');return}
     const ph=meUser().phone;setPw(ph,w1,false);const c=D.cus.find(x=>x.phone===ph);if(c)delete c.pinTmp;me.mustChg=false;location.hash='';route();toast('Đã đổi mật khẩu')}
   else if(f==='myprof'){const c=D.cus.find(x=>x.id===me.uid),o=readProf(me.uid);if(!c||!o)return;const was=full(c);Object.assign(c,o);me.editProf=false;render();toast(was?'Đã lưu thông tin':'Hồ sơ đã đủ, bạn có thể mua gói')}
