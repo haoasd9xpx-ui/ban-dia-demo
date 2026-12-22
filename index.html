@@ -532,6 +532,8 @@ nav a[aria-current]{box-shadow:0 3px 10px rgba(249,115,22,.25)}
 
 .gunpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:6px 0 14px}.gchk{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0;cursor:pointer}.gchk:has(input:checked){border-color:#f97316;background:#fff4ea}.gchk input{width:20px;height:20px;accent-color:#f97316}.gchk small{display:block;color:var(--mute);font-size:12px;font-weight:500}
 .armt input{min-width:110px}.armt tr.off input{opacity:.5}
+
+.subtabs{margin:-6px 0 16px;gap:6px}.subtabs button{font-size:13px;padding:7px 14px;background:transparent;border:1px solid var(--line);box-shadow:none}.subtabs button[aria-pressed=true]{background:#fff1e6;color:#c2410c;border-color:#fdba74}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <div class="shell"><aside id="side">
@@ -1009,35 +1011,34 @@ function vKho(){
   const sg=x=>x?(x>0?'+':'−')+Math.abs(x):'',tot=fn=>Object.values(by).reduce((a,o)=>a+fn(o),0),used=o=>o.phat-o.tra+(k==='dia'?o.nt:0);
   const pend=[...Array(7)].map((_,i)=>day(dayStart(td)-(i+1)*864e5+3600e3)).filter(d=>{const r=dayRep(d);return !r.ak[k]&&(r.inn[k]||r.open[k])});
   const tyBox=`<div class="box"><h3>Theo từng loại ${N.l} · ${fmtD(rd)}</h3><div class="scroll"><table class="stack"><thead><tr><th>Loại</th><th class="n">Kho tổng</th><th class="n">Xuất ra quầy</th><th class="n">Khách dùng</th><th class="n">Còn ở quầy</th><th class="n">Hụt</th></tr></thead><tbody>${(()=>{const T=dayTy(rd,k),MB=mainBalTy(k);return TY(k).filter(t=>MB[t.id]||T[t.id].inn||T[t.id].used||T[t.id].now).map(t=>{const x=T[t.id];return`<tr><td data-l="Loại"><b>${esc(t.name)}</b></td><td class="n" data-l="Kho tổng">${f(MB[t.id])}</td><td class="n" data-l="Xuất ra quầy">${f(x.inn)}</td><td class="n" data-l="Khách dùng">${f(x.used)}</td><td class="n" data-l="Còn ở quầy">${f(x.now)}</td><td class="n ${x.miss>0?'neg':''}" data-l="Hụt">${x.miss==null?'—':f(x.miss)}</td></tr>`}).join('')})()}</tbody></table></div><p class="hint">Thêm, bớt, đổi tên loại ở trang Quản lý → Loại đạn, loại đĩa.</p></div>`;
-  return tabs+`<div class="kpi">
+  const sub=['tq','nhap','so','ngay','ky'].includes(me.kSub)?me.kSub:'tq',subs=subTabs([['tq','Tổng quan'],['nhap','Nhập & kiểm kê'],['so','Sổ kho tổng'],['ngay','Kho ngày (quầy)'],['ky','Báo cáo theo kỳ']],sub);
+  const kpiH=`<div class="kpi">
     <div class="${low?'bad':''}"><b>${f(mb[k])}</b><span>Kho tổng · ${N.l} (${N.u})${low?' · sắp hết':''}</span></div>
     <div><b>${f(tr.now[k])}</b><span>Kho ngày · ${N.l} còn ở quầy</span></div>
     <div><b>${f(tr.inn[k])}</b><span>Hôm nay đã xuất ra quầy</span></div>
-    ${k==='dan'?`<div class="${tr.shell>0?'bad':''}"><b>${f(tr.shot)}</b><span>Đạn khách đã bắn hôm nay${tr.shell>0?` · thiếu ${tr.shell} vỏ`:''}</span></div>`:`<div><b>${f(tr.shotD+tr.nt)}</b><span>Đĩa đã ném hôm nay · gồm ${tr.nt} no target</span></div>`}</div>
-  ${tyBox}
-  ${kPeriodBox(k)}
-  <div class="grid2 half"><div>
-    <h2 class="sec">Kho tổng · ${N.l}</h2>
+    ${k==='dan'?`<div class="${tr.shell>0?'bad':''}"><b>${f(tr.shot)}</b><span>Đạn khách đã bắn hôm nay${tr.shell>0?` · thiếu ${tr.shell} vỏ`:''}</span></div>`:`<div><b>${f(tr.shotD+tr.nt)}</b><span>Đĩa đã ném hôm nay · gồm ${tr.nt} no target</span></div>`}</div>`;
+  if(sub==='tq')return tabs+subs+kpiH+tyBox;
+  if(sub==='ky')return tabs+subs+kPeriodBox(k);
+  if(sub==='nhap')return tabs+subs+`<div style="max-width:760px"><div>    <h2 class="sec">Kho tổng · ${N.l}</h2>
     <form class="box" data-f="rec" data-k="${k}"><h3>Nhập ${N.l} vào kho tổng</h3><label for="rTy">Loại ${N.l}</label><select id="rTy">${TYon(k).map(t=>`<option value="${t.id}">${esc(t.name)} · tồn ${f(mainBalTy(k)[t.id])}</option>`).join('')}</select><div class="row2"><div><label for="rQ">Số ${N.l} (${N.u})</label><input id="rQ" type="number" min="1" placeholder="0" required></div><div><label for="rNote">Ghi chú</label><input id="rNote" autocomplete="off" placeholder="Nhà cung cấp, số hóa đơn"></div></div>
       <button class="pri full">Cộng vào kho tổng</button></form>
     <form class="box" data-f="mainCount" data-k="${k}"><h3>Kiểm kê kho tổng · ${N.l}</h3><p class="meta">Đếm thực tế từng loại ${N.l} trong kho tổng. Chênh lệch so với sổ được ghi thành phiếu điều chỉnh.</p>
       <label for="mcTy">Loại ${N.l}</label><select id="mcTy">${TYon(k).map(t=>`<option value="${t.id}">${esc(t.name)} · sổ ${f(mainBalTy(k)[t.id])}</option>`).join('')}</select>
       <label for="mcQ">${N.n} đếm được</label><input id="mcQ" type="number" min="0" placeholder="${mb[k]}" required>
       <button class="full">Lưu kiểm kê</button></form>
-    <div class="box"><h3>Cảnh báo sắp hết</h3><label>Báo khi ${N.l} trong kho tổng dưới</label><input type="number" min="0" value="${k==='dan'?c.lowDan:c.lowDia}" data-e="cfg.${k==='dan'?'lowDan':'lowDia'}"></div>
-    <div class="box"><h3>Sổ kho tổng · ${N.l}</h3><div class="scroll"><table class="stack"><thead><tr><th>Ngày</th><th>Phiếu</th><th class="n">Nhập / xuất</th><th class="n">Tồn</th></tr></thead><tbody>${hist.map(({m,bal})=>`<tr><td>${dmy(m.ts)} ${hm(m.ts)}</td><td>${MT[m.type]}${m.note||m.by?`<br><small class="meta">${esc([m.note,m.by].filter(Boolean).join(' · '))}</small>`:''}</td><td class="n ${sgn(m)<0?'neg':'pos'}">${sgn(m)>0?'+':'−'}${f(Math.abs(sgn(m)))}</td><td class="n"><b>${f(bal)}</b></td></tr>`).join('')}</tbody></table></div></div>
-  </div><div>
-    <h2 class="sec">Kho ngày (quầy) · ${N.l}</h2>
+    <div class="box"><h3>Cảnh báo sắp hết</h3><label>Báo khi ${N.l} trong kho tổng dưới</label><input type="number" min="0" value="${k==='dan'?c.lowDan:c.lowDia}" data-e="cfg.${k==='dan'?'lowDan':'lowDia'}"></div></div><div></div></div>`;
+  if(sub==='so')return tabs+subs+`    <div class="box"><h3>Sổ kho tổng · ${N.l}</h3><div class="scroll"><table class="stack"><thead><tr><th>Ngày</th><th>Phiếu</th><th class="n">Nhập / xuất</th><th class="n">Tồn</th></tr></thead><tbody>${hist.map(({m,bal})=>`<tr><td>${dmy(m.ts)} ${hm(m.ts)}</td><td>${MT[m.type]}${m.note||m.by?`<br><small class="meta">${esc([m.note,m.by].filter(Boolean).join(' · '))}</small>`:''}</td><td class="n ${sgn(m)<0?'neg':'pos'}">${sgn(m)>0?'+':'−'}${f(Math.abs(sgn(m)))}</td><td class="n"><b>${f(bal)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+  return tabs+subs+`<div class="kngay">    <h2 class="sec">Kho ngày (quầy) · ${N.l}</h2>
     ${pend.length?`<div class="box" style="border:2px solid var(--bad)"><b class="miss">Chưa đếm ${N.l} & hoàn kho: ${pend.map(d=>`<button type="button" class="sm" data-a="pendDay" data-id="${d}">${fmtD(d)}</button>`).join(' ')}</b><p class="meta">Bấm vào ngày để đếm và hoàn số còn lại về kho tổng.</p></div>`:''}
     <div class="box"><label for="repD" style="margin-top:0">Ngày</label><input id="repD" type="date" value="${rd}" data-a="repDay">
       ${rr.ak[k]?`<div style="margin-top:14px"><h3>Cuối ngày: đã đếm ${N.l} & hoàn kho</h3><p class="okp">Đếm ${f(rr.act[k])} ${N.l} lúc ${hm(rr.act['ts_'+k]||rr.act.ts)} · ${esc(rr.act['staff_'+k]||rr.act.staff||'')}. Đã hoàn về kho tổng.</p>${rr.now[k]>0?`<button type="button" class="full" data-a="retMain" data-k="${k}">Hoàn nốt ${f(rr.now[k])} ${N.l} phát sinh sau khi đếm</button>`:''}</div>`
-      :(rd<=td&&(rr.inn[k]||rr.open[k]))?`<p class="meta" style="margin-top:14px">Chưa đếm ${N.l} cuối ngày. Đếm & hoàn kho ở ô <b>"Hết ca: đếm & hoàn kho đạn + đĩa"</b> phía trên.</p>`:''}
+      :(rd<=td&&(rr.inn[k]||rr.open[k]))?`<p class="meta" style="margin-top:14px">Chưa đếm ${N.l} cuối ngày. Đếm & hoàn kho ở tab <b>Xuất ngày & hoàn kho → Hết ca</b>.</p>`:''}
       <div style="margin-top:14px">${repTable1(rr,k)}</div>
       <div class="acts"><button type="button" class="sm" data-a="csvDay">Tải nhật ký kho ngày (Excel)</button><button type="button" class="sm" data-a="csvMain">Tải sổ kho tổng (Excel)</button></div>
       <h3 style="margin-top:16px">In sổ sách kho (A4)</h3>${prBtns(['bm04','bm05','bm06','bm07'])}
       <p class="hint">Khách mua online chỉ cộng vào ví của khách, không trừ kho. Kho ngày chỉ bị trừ khi phát ra trạm${k==='dia'?'; đĩa còn bị trừ thêm khi ném bù no target':''}.</p></div>
-  </div></div>
-  <div class="grid2 half"><div class="box"><h2>Kho ngày trừ ${N.l} cho ai</h2><p class="meta">${fmtD(rd)} · tổng theo từng khách</p>${Object.keys(by).length?`<div class="scroll"><table class="stack"><thead><tr><th>Khách</th><th class="n">Phát ra</th><th class="n">Trả lại</th>${k==='dia'?'<th class="n">No target</th>':''}<th class="n">${N.n} bị trừ</th></tr></thead><tbody>${Object.entries(by).map(([id,o])=>`<tr><td>${esc(cus(id).name)}<br><small class="meta">Trạm ${[...o.st].map(esc).join(', ')} · NV ${[...o.nv].map(esc).join(', ')}</small></td><td class="n">${f(o.phat)}</td><td class="n">${f(o.tra)}</td>${k==='dia'?`<td class="n">${f(o.nt)}</td>`:''}<td class="n"><b>${f(used(o))}</b></td></tr>`).join('')}
+  </div>
+    <div class="grid2 half"><div class="box"><h2>Kho ngày trừ ${N.l} cho ai</h2><p class="meta">${fmtD(rd)} · tổng theo từng khách</p>${Object.keys(by).length?`<div class="scroll"><table class="stack"><thead><tr><th>Khách</th><th class="n">Phát ra</th><th class="n">Trả lại</th>${k==='dia'?'<th class="n">No target</th>':''}<th class="n">${N.n} bị trừ</th></tr></thead><tbody>${Object.entries(by).map(([id,o])=>`<tr><td>${esc(cus(id).name)}<br><small class="meta">Trạm ${[...o.st].map(esc).join(', ')} · NV ${[...o.nv].map(esc).join(', ')}</small></td><td class="n">${f(o.phat)}</td><td class="n">${f(o.tra)}</td>${k==='dia'?`<td class="n">${f(o.nt)}</td>`:''}<td class="n"><b>${f(used(o))}</b></td></tr>`).join('')}
       <tr class="sum"><td>Tổng</td><td class="n">${f(tot(o=>o.phat))}</td><td class="n">${f(tot(o=>o.tra))}</td>${k==='dia'?`<td class="n">${f(tot(o=>o.nt))}</td>`:''}<td class="n">${f(tot(used))}</td></tr></tbody></table></div>`:`<p class="meta">Ngày này chưa phát ${N.l} cho ai.</p>`}</div>
     <div class="box"><h2>Nhật ký xuất ${N.l} ở quầy</h2><p class="meta">Từng lần phát, phát thêm, trả lại${k==='dia'?', no target':''}</p>${L.length?`<div class="scroll" style="max-height:420px"><table class="stack"><thead><tr><th>Giờ</th><th>Khách</th><th>Việc</th><th class="n">${N.n}</th></tr></thead><tbody>${L.map(x=>`<tr><td>${hm(x.ts)}</td><td>${esc(cus(x.cus).name)}<br><small class="meta">Trạm ${esc(x.st)}${x.by?' · NV '+esc(x.by):''}</small></td><td>${x.t}</td><td class="n ${x[k]<0?'neg':'pos'}">${sg(x[k])}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Chưa có.</p>'}</div></div>`;
 }
@@ -1423,6 +1424,7 @@ function docBM05(d){const a=dayStart(d),b=a+864e5,o=mainBal(a),e=mainBal(b),r=da
   +pP('<i>Cuối mỗi ca: đối chiếu số tồn cuối với thực tế trong kho. Chênh lệch phải báo ngay Trưởng bộ phận An toàn và Tổng Giám đốc; thiếu súng, đạn phải báo cơ quan Công an trong vòng 1 giờ.</i>')
   +pSig([{top:'THỦ KHO VŨ KHÍ'},{top:'CHỈ HUY AN TOÀN TRƯỜNG BẮN (RSO)'},{top:'TRƯỞNG BỘ PHẬN AN TOÀN'}])}
 
+const subTabs=(L,cur)=>`<div class="chips subtabs">${L.map(([k,l])=>`<button type="button" data-a="kSub" data-id="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
 function gunKho(){const L=ARM(),out=L.filter(g=>gunOut(g.id)).length,on=L.filter(g=>g.on!==false).length;
   return`<div class="kpi"><div><b>${on}</b><span>Súng trong danh sách</span></div><div><b>${on-out}</b><span>Đang trong kho</span></div><div class="${out?'bad':''}"><b>${out}</b><span>Đang ở quầy</span></div></div>
   <div class="box"><div class="lane"><h2 style="margin:0">Kho súng</h2><button type="button" class="pri sm" data-a="armAdd">+ Thêm súng</button></div><p class="meta">Mỗi khẩu một dòng. Gõ xong ô nào là tự lưu. Súng đã từng xuất thì chỉ ẩn được để giữ lịch sử.</p>
@@ -1440,9 +1442,11 @@ function xhTab(rd){const td=day(Date.now()),isT=rd===td,f=x=>(x||0).toLocaleStri
     <label for="c2W">Lý do hụt (nếu biết)</label><input id="c2W" autocomplete="off" placeholder="VD: 2 viên lép, 5 đĩa vỡ khi vận chuyển">
     <button class="pri full">Lưu số đếm, hoàn kho & in phiếu hoàn kho</button></form>`
     :done?`<div class="box"><h2>Hết ca · ${fmtD(rd)}</h2><p class="okp">Đã đếm và hoàn kho cả đạn và đĩa.</p>${gunsDay(rd).filter(x=>!x.back).map(x=>`<p class="miss">Súng ${esc(x.g.name)}${x.g.sn?' ('+esc(x.g.sn)+')':''} chưa trả kho <button type="button" class="sm" data-a="armIn" data-id="${x.g.id}">Nhận lại</button></p>`).join('')}<button type="button" data-a="prHK" data-id="${rd}">In lại phiếu hoàn kho</button></div>`:`<div class="box"><h2>Hết ca · ${fmtD(rd)}</h2><p class="meta">Ngày này chưa xuất gì ra quầy.</p></div>`;
-  return`<div class="box" style="max-width:340px"><label for="repDx" style="margin-top:0">Ngày</label><input id="repDx" type="date" value="${rd}" data-a="repDay"></div>
+  const xs=['xuat','het','phieu'].includes(D.me.xSub)?D.me.xSub:'xuat',sb=`<div class="chips subtabs">${[['xuat','Xuất ra quầy'],['het','Hết ca · hoàn kho'],['phieu','Phiếu đã tạo · in lại']].map(([k,l])=>`<button type="button" data-a="xSub" data-id="${k}" aria-pressed="${xs===k}">${l}</button>`).join('')}</div>`;
+  if(xs==='phieu')return sb+prHist('kho',20);
+  return sb+`<div class="box" style="max-width:340px"><label for="repDx" style="margin-top:0">Ngày</label><input id="repDx" type="date" value="${rd}" data-a="repDay"></div>
   <div class="kpi"><div><b>${f(rr.inn.dan)}</b><span>Đạn đã xuất ra quầy · ${B0.length} lần</span></div><div><b>${f(rr.inn.dia)}</b><span>Đĩa đã xuất ra quầy</span></div><div><b>${f(rr.shot)}</b><span>Đạn khách đã bắn</span></div><div><b>${f(rr.shotD+rr.nt)}</b><span>Đĩa đã ném (gồm ${rr.nt} no target)</span></div></div>
-  ${iss}${cnt}`}
+  ${xs==='xuat'?iss:cnt}`}
 function docHK(d){const a=dayStart(d),r=dayRep(d),B=issBatches(d),act=r.act||{},f=x=>x==null?'':f0(x),W=k=>act['why_'+k]||'';
   const tq=k=>B.reduce((s,[,L])=>s+L.filter(x=>x.kind===k).reduce((t,x)=>t+x.qty,0),0),dsc=L=>L.map(x=>x.kind==='gun'?'Súng: '+esc(armN(x.gid)):f0(x.qty)+' '+esc(tyN(x.kind,tyOf(x)))).join('<br>');
   const rowsB=B.map(([k,L],i)=>{const q=kk=>L.filter(x=>x.kind===kk).reduce((t,x)=>t+x.qty,0);return[String(i+1),`PYC-${d.replace(/-/g,'')}-${i+1}<br><small>${hm(+k)} · ${esc([...new Set(L.map(x=>x.by).filter(Boolean))].join(', '))}</small>`,dsc(L),q('dan')?f0(q('dan')):'—',q('dia')?f0(q('dia')):'—']});
@@ -1685,7 +1689,7 @@ function vKh(){const me=D.me,own=me.role==='owner',all=D.cus.filter(c=>c.id!=='w
   ${fr?`<div class="box fedstrip"><div><b>Báo cáo hội viên liên đoàn · ${esc(clb)}</b><span class="meta">${fr.act}/${fr.rows.length} hội viên có mua · doanh thu tính hoa hồng ${vnd(fr.rev)} · hoa hồng ${vnd(fr.com)}</span></div><div class="acts" style="margin:0">${own?'<button type="button" class="pri" data-a="pfOpen" data-f="bm09">In báo cáo gửi LĐ</button><button type="button" data-a="csvFed">Tải Excel</button>':'<span class="meta">Quản lý in báo cáo ở mục này hoặc trang Quản lý.</span>'}</div></div>`:''}
   ${list}${det}`}
 
-const V={tq:vTq,kh:vKh,kho:()=>vKho()+prHist('kho'),ban:()=>vBan()+prHist('ban',4),mua:vMua,day:vDay,login:vLogin,lich:vLich,khach:vKhach,hlv:vHLV,'nhan-vien':()=>vNV()+prHist('quay'),chu:vChu,anh:vAnh};
+const V={tq:vTq,kh:vKh,kho:vKho,ban:()=>vBan()+prHist('ban',4),mua:vMua,day:vDay,login:vLogin,lich:vLich,khach:vKhach,hlv:vHLV,'nhan-vien':()=>vNV()+prHist('quay'),chu:vChu,anh:vAnh};
 const ALLOW={customer:['khach','mua','lich','hlv','anh'],staff:['tq','ban','nhan-vien','kh','anh'],owner:['tq','chu','kho','ban','nhan-vien','kh','anh'],coach:['day','anh']};
 const TABS={tq:'Tổng quan',kh:'Khách',in:'In',mua:'Mua gói',khach:'Ví đạn','nhan-vien':'Trạm bắn',day:'Lịch dạy',anh:'Ảnh'};
 const ICP={kh:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3.5a4 4 0 010 7.5M22 21a7 7 0 00-4-6.3',tq:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',in:'M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z',khach:'M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2',mua:'M4 5h2l2 11h10l2-8H7M9 20a1 1 0 1 0 0-.1M17 20a1 1 0 1 0 0-.1',lich:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',hlv:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-4 4-6 8-6s7 2 8 6',anh:'M3 6h18v14H3zM8 14l3-3 4 4 2-2 4 4M8 10a1 1 0 1 0 0-.1',ban:'M3 4h18v6H3zM5 10v10h14V10M9 14h6',kho:'M3 9l9-5 9 5v11H3zM8 20v-7h8v7',chu:'M4 20V10M10 20V4M16 20v-8M22 20H2','nhan-vien':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 1v4M12 19v4M1 12h4M19 12h4',day:'M4 6h16v14H4zM4 10h16M9 15l2 2 4-4'};
@@ -1920,6 +1924,8 @@ document.addEventListener('click',e=>{
   else if(a==='delCode'){D.codes=D.codes.filter(k=>k.id!==id);render();toast('Đã xóa mã')}
   else if(a==='csvSales'){const d=me.sDay||day(Date.now());saveCSV(`ban-hang-${d}.csv`,[['Nhóm','Số lượng','Đơn vị','Tiền mặt','Chuyển khoản','Tổng'],...salesGroups(d).map(g=>[g.name,g.qty,g.unit,g.cash,g.bank,g.cash+g.bank])])}
   else if(a==='khoTab'){me.khoTab=id;render()}
+  else if(a==='kSub'){me.kSub=id;render()}
+  else if(a==='xSub'){me.xSub=id;render()}
   else if(a==='kPer'){me.kPer=id;render()}
   else if(a==='csvKPer'){const k=b.dataset.k,[,,l]=kRange(),rows=kPeriodRows(k);saveCSV(`xuat-nhap-${KN2[k].l}-${l.replace(/[^0-9A-Za-z]+/g,'-')}.csv`,[['Ngày','Nhập kho tổng','Xuất ra quầy','Khách dùng','No target','Hoàn kho','Hụt','Kiểm kê'],...rows.map(o=>[o.d,o.nhap,o.xuat,o.dung,k==='dia'?o.nt:'',o.hoan,o.hut??'',o.adj])])}
   else if(a==='icat'){me.icat=id;render()}
