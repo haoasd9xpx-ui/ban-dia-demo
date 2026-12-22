@@ -1337,8 +1337,7 @@ function formHTML(f){const me=D.me,o=me.pf||{};
   const body={qd:docQD,qt:docQT,bm01:()=>docBM01(c),bm02:()=>docBM02(s),bm03:()=>docBM03(s),bm04:()=>docBM04(o.kind||'dan',mon),bm05:()=>docBM05(d),bm06:()=>docBM06(d),bm07:()=>docBM07(d),bm08:()=>docBM08(s)}[f.id]();
   return body+`<p class="foot">${esc(f.code)} – ${esc(f.name)}</p>`}
 function printDoc(f){const p=f.code.startsWith('BM')?['210mm','297mm','13mm']:PG.A4,html=formHTML(f);
-  return`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>${esc(f.code+' '+f.name)}</title><style>@page{size:${p[0]} ${p[1]};margin:${p[2]}}body{margin:0}${PCSS}@media screen{body{background:#888}.paper{width:${p[0]};min-height:${p[1]};padding:${p[2]};margin:12px auto;box-shadow:0 2px 12px rgba(0,0,0,.4)}}</style></head><body><div class="paper ${f.pg} ${f.code.startsWith('BM')?'bm':''}">${html}</div><script>addEventListener('load',()=>setTimeout(()=>print(),300))<\/script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
-</body></html>`}
+  return`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>${esc(f.code+' '+f.name)}</title><style>@page{size:${p[0]} ${p[1]};margin:${p[2]}}body{margin:0}${PCSS}@media screen{body{background:#888}.paper{width:${p[0]};min-height:${p[1]};padding:${p[2]};margin:12px auto;box-shadow:0 2px 12px rgba(0,0,0,.4)}}</style></head><body><div class="paper ${f.pg} ${f.code.startsWith('BM')?'bm':''}">${html}</div><script>addEventListener('load',()=>setTimeout(()=>print(),300))<\/script></body></html>`}
 async function saveFile(name,blob){name=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\w.-]+/g,'-').toLowerCase();
   let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}
   if(dl){try{await dl.save({filename:name,data:blob});toast('Đã tải '+name+'. Mở file là máy tự hiện hộp in');return}catch(e){if(e&&e.code==='declined'){toast('Đã hủy tải');return}}}
@@ -1750,5 +1749,6 @@ window.claude?.hot?.snapshot?.(()=>D);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>
