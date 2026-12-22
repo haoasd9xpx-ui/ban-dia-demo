@@ -573,9 +573,9 @@ function seed(){
       {id:'h1',name:'HLV Minh Tuấn',price:400000,note:'Kèm riêng người mới, chỉnh tư thế và cách ngắm',on:true,phone:'0902000001',photo:avatar('MT','#9a3c06'),since:2015,cert:'HLV bắn đĩa bay cấp quốc gia',awards:['HCB Trap đồng đội Giải VĐQG 2019','Top 5 Skeet Giải các CLB toàn quốc 2022','Kèm hơn 300 học viên từ con số 0']},
       {id:'h2',name:'HLV Quốc Bảo',price:700000,note:'Luyện kỹ thuật nâng cao, bắn đĩa đôi',on:true,phone:'0902000002',photo:avatar('QB','#6b2a04'),since:2008,cert:'Trọng tài & HLV quốc tế (ISSF)',awards:['Thành viên đội tuyển quốc gia 2010–2016','HCV Trap cá nhân Giải VĐQG 2014','HCĐ Double Trap SEA Games','Từng huấn luyện đội tuyển trẻ']}],
     staff:[{id:'u1',name:'Anh Hải',phone:'0900000000',role:'owner'},{id:'u2',name:'Tuấn',phone:'0901000001',role:'staff'},{id:'u3',name:'Linh',phone:'0901000002',role:'staff'}],
-    cus:[{id:'c1',mt:'ld',fedNo:'LĐ-HN-0123',name:'Lê Quang Huy',phone:'0912345678',cccd:'001090012345',dob:'1990-04-12',addr:'Cầu Giấy, Hà Nội',imgF:card('mặt trước'),imgB:card('mặt sau'),consent:true},
+    cus:[{id:'c1',mt:'ld',fedLv:'cc',name:'Lê Quang Huy',phone:'0912345678',cccd:'001090012345',dob:'1990-04-12',addr:'Cầu Giấy, Hà Nội',imgF:card('mặt trước'),imgB:card('mặt sau'),consent:true},
       {id:'c2',mt:'ct',coNo:'CTY-012',name:'Phạm Thu Hà',phone:'0987111222',cccd:'001195067890',dob:'1995-09-03',addr:'Long Biên, Hà Nội',imgF:card('mặt trước'),imgB:card('mặt sau'),consent:true},
-      {id:'c3',mt:'ld',fedNo:'LĐ-HN-0458',name:'Đỗ Minh Khang',phone:'0903555010',cccd:'036088004321',dob:'1988-01-25',addr:'TP Nam Định',imgF:card('mặt trước'),imgB:card('mặt sau'),consent:true},
+      {id:'c3',mt:'ld',fedLv:'tt',name:'Đỗ Minh Khang',phone:'0903555010',cccd:'036088004321',dob:'1988-01-25',addr:'TP Nam Định',imgF:card('mặt trước'),imgB:card('mặt sau'),consent:true},
       {id:'c4',name:'Trần Văn Bình',phone:'0938222333',cccd:'',dob:'',addr:'',imgF:'',imgB:'',consent:false}],
     shifts:[],
     cfg:{open:7,close:18,slot:60,stations:6,lowDan:300,lowDia:300,noshowFee:false,fedPct:10,fedBase:'pk'},
@@ -639,8 +639,9 @@ const ledgerRowsOld=(L,n)=>`<table class="stack led"><thead><tr><th>Thời gian<
 const bal=id=>D.buys.filter(b=>b.cus===id).reduce((a,b)=>a+b.n,0)-D.ses.filter(s=>s.cus===id).reduce((a,s)=>a+fired(s),0);
 const balD=id=>D.buys.filter(b=>b.cus===id).reduce((a,b)=>a+(bD(b)||0),0)-D.ses.filter(s=>s.cus===id).reduce((a,s)=>a+firedD(s),0);
 const MT3={ld:'Hội viên liên đoàn',ct:'Hội viên công ty',le:'Khách lẻ'},MT3S={ld:'HV liên đoàn',ct:'HV công ty',le:'Khách lẻ'};
+const FLV={cc:'Cao cấp',tt:'Thông thường'},flv=c=>FLV[c&&c.fedLv]?c.fedLv:'tt',fedLbl=c=>'HV '+FLV[flv(c)].toLowerCase();
 const mtOf=c=>c&&MT3[c.mt]?c.mt:'le';
-const mtTag=c=>{const t=mtOf(c);return t==='le'?'':`<span class="mtag ${t}">${MT3S[t]}${t==='ld'&&c.fedNo?' · '+esc(c.fedNo):''}${t==='ct'&&c.coNo?' · '+esc(c.coNo):''}</span>`};
+const mtTag=c=>{const t=mtOf(c);return t==='le'?'':`<span class="mtag ${t}">${t==='ld'?'HV liên đoàn · '+FLV[flv(c)].toLowerCase():MT3S[t]}${t==='ct'&&c.coNo?' · '+esc(c.coNo):''}</span>`};
 const wTxt=id=>`${bal(id)} viên · ${balD(id)} đĩa`;
 const coach=id=>D.coaches.find(h=>h.id===id)||{name:'HLV cơ bản',price:0,note:''};
 const yrs=h=>h.since?Math.max(1,new Date().getFullYear()-h.since):0;
@@ -752,11 +753,12 @@ function profForm(c,lockPhone){shots={imgF:c.imgF||'',imgB:c.imgB||''};
   <label for="pA">Địa chỉ thường trú</label><input id="pA" value="${esc(c.addr||'')}" autocomplete="off">
   <label>Ảnh CCCD – bấm vào ô để chụp hoặc chọn ảnh</label>
   <div class="ph2">${[['imgF','Mặt trước'],['imgB','Mặt sau']].map(([k,l])=>`<label class="shot" data-k="${k}">${img(c[k])?`<img alt="CCCD ${l}" src="${img(c[k])}">`:`<span>+ ${l}</span>`}<input type="file" accept="image/*" capture="environment" data-shot="${k}" aria-label="Chụp CCCD ${l}"></label>`).join('')}</div>
-  <label for="pMT">Loại khách</label><select id="pMT" onchange="document.getElementById('pMTx').hidden=this.value==='le';document.getElementById('pFN').placeholder=this.value==='ld'?'VD: LĐ-HN-0123':'VD: CTY-045'">${Object.entries(MT3).map(([k,l])=>`<option value="${k}" ${mtOf(c)===k?'selected':''}>${l}</option>`).join('')}</select>
-  <div id="pMTx" ${mtOf(c)==='le'?'hidden':''}><label for="pFN">Số thẻ hội viên</label><input id="pFN" value="${esc(mtOf(c)==='ct'?c.coNo||'':c.fedNo||'')}" placeholder="${mtOf(c)==='ct'?'VD: CTY-045':'VD: LĐ-HN-0123'}" autocomplete="off"></div>
+  <label for="pMT">Loại khách</label><select id="pMT" onchange="document.getElementById('pLDx').hidden=this.value!=='ld';document.getElementById('pMTx').hidden=this.value!=='ct'">${Object.entries(MT3).map(([k,l])=>`<option value="${k}" ${mtOf(c)===k?'selected':''}>${l}</option>`).join('')}</select>
+  <div id="pLDx" ${mtOf(c)==='ld'?'':'hidden'}><label>Hạng hội viên liên đoàn</label><div class="chips">${Object.entries(FLV).map(([k,l])=>`<label class="chk" style="margin:0 12px 0 0"><input type="radio" name="pLv" value="${k}" ${flv(c)===k?'checked':''}> Hội viên ${l.toLowerCase()}</label>`).join('')}</div></div>
+  <div id="pMTx" ${mtOf(c)==='ct'?'':'hidden'}><label for="pFN">Số thẻ / ghi chú hội viên công ty (không bắt buộc)</label><input id="pFN" value="${esc(c.coNo||'')}" placeholder="VD: CTY-045" autocomplete="off"></div>
   <label class="chk"><input type="checkbox" id="pOk" ${c.consent?'checked':''}> Khách đồng ý cho trường bắn lưu thông tin và ảnh CCCD</label>`}
 function readProf(exId){
-  const o={name:$('pN').value.trim(),phone:$('pP').value.replace(/\s/g,''),cccd:$('pC').value.replace(/\D/g,''),dob:$('pD').value,addr:$('pA').value.trim(),imgF:shots.imgF,imgB:shots.imgB,consent:$('pOk').checked,mt:$('pMT').value};const fn=$('pFN').value.trim();o.fedNo=o.mt==='ld'?fn:'';o.coNo=o.mt==='ct'?fn:'';
+  const o={name:$('pN').value.trim(),phone:$('pP').value.replace(/\s/g,''),cccd:$('pC').value.replace(/\D/g,''),dob:$('pD').value,addr:$('pA').value.trim(),imgF:shots.imgF,imgB:shots.imgB,consent:$('pOk').checked,mt:$('pMT').value};const fn=$('pFN').value.trim(),lv=document.querySelector('input[name=pLv]:checked');o.fedLv=o.mt==='ld'?(lv?lv.value:'tt'):'';o.fedNo='';o.coNo=o.mt==='ct'?fn:'';
   const m=missing(o);if(m.length){toast('Còn thiếu: '+m.join(', '));return null}
   if(D.cus.some(c=>c.id!==exId&&c.phone===o.phone)){toast('Số điện thoại này đã có hồ sơ');return null}
   if(D.cus.some(c=>c.id!==exId&&c.cccd===o.cccd)){toast('Số CCCD này đã có hồ sơ');return null}
@@ -782,7 +784,7 @@ const gunOpts=sel=>D.guns.filter(g=>g.on!==false||g.id===sel).map(g=>`<option va
 const pwHash=(ph,pw)=>{let h=2166136261;const t='bd:'+ph+':'+pw;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}let g=h>>>0;for(let k=0;k<3;k++){g=Math.imul(g^(g>>>13),2654435761)>>>0}return(h>>>0).toString(36)+g.toString(36)};
 const newPin=()=>String(Math.floor(100000+Math.random()*900000));
 function setPw(ph,pw,tmp){D.pw=D.pw||{};D.pw[ph]={h:pwHash(ph,pw),tmp:!!tmp,fail:0,lock:0}}
-function ensurePw(){if(D.cfg&&D.cfg.fedPct===undefined){D.cfg.fedPct=10;D.cfg.fedBase='pk';const S={c1:{mt:'ld',fedNo:'LĐ-HN-0123'},c3:{mt:'ld',fedNo:'LĐ-HN-0458'},c2:{mt:'ct',coNo:'CTY-012'}};D.cus.forEach(c=>{if(S[c.id]&&!c.mt)Object.assign(c,S[c.id])})}
+function ensurePw(){if(D.cfg&&D.cfg.fedPct===undefined){D.cfg.fedPct=10;D.cfg.fedBase='pk';const S={c1:{mt:'ld',fedLv:'cc'},c3:{mt:'ld',fedLv:'tt'},c2:{mt:'ct',coNo:'CTY-012'}};D.cus.forEach(c=>{if(S[c.id]&&!c.mt)Object.assign(c,S[c.id])})}
   if(D.pw)return;D.pw={};[...D.staff,...D.coaches,...D.cus].forEach(x=>{if(x.phone&&x.id!=='walkin')setPw(x.phone,'123456',false)})}
 function issuePin(c){const pin=newPin();setPw(c.phone,pin,true);c.pinTmp=pin;return pin}
 function vLogin(){
@@ -1609,15 +1611,15 @@ function fedBox(){const me=D.me,mon=me.fedM||day(Date.now()).slice(0,7),r=fedRep
   return`<div class="box"><h2>Hội viên liên đoàn · hoa hồng</h2><p class="meta">Mỗi tháng báo cáo doanh thu của hội viên liên đoàn để chiết khấu hoa hồng về liên đoàn.</p>
   <div class="row2"><div><label for="fedM">Tháng báo cáo</label><input id="fedM" type="month" data-a="fedM" value="${esc(mon)}"></div><div><label for="fedP">Hoa hồng cho liên đoàn (%)</label><input id="fedP" type="number" min="0" max="100" step="0.5" value="${r.pct}" data-e="cfg.fedPct"></div></div>
   <label for="fedB">Tính trên</label><select id="fedB" data-e="cfg.fedBase"><option value="pk" ${r.base==='pk'?'selected':''}>Chỉ tiền gói tập luyện</option><option value="all" ${r.base==='all'?'selected':''}>Mọi khoản (gói, HLV, phụ kiện, nước…)</option></select>
-  <div class="kpi" style="margin:14px 0"><div><b>${r.rows.length}</b><span>Hội viên LĐ</span></div><div><b>${r.act}</b><span>Có mua trong tháng</span></div><div><b>${vnd(r.rev)}</b><span>Doanh thu tính hoa hồng</span></div><div><b>${vnd(r.com)}</b><span>Hoa hồng trả liên đoàn (${r.pct}%)</span></div></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Hội viên</th><th>Số thẻ</th><th class="n">Lần mua</th><th class="n">Đạn</th><th class="n">Đĩa</th><th class="n">Doanh thu</th><th class="n">Hoa hồng</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td data-l="Hội viên">${esc(x.c.name)}<br><small class="meta">${esc(x.c.phone)}</small></td><td data-l="Số thẻ">${esc(x.c.fedNo||'—')}</td><td class="n" data-l="Lần mua">${x.n}</td><td class="n" data-l="Đạn">${f(x.dan)}</td><td class="n" data-l="Đĩa">${f(x.dia)}</td><td class="n" data-l="Doanh thu">${f(x.rev)}</td><td class="n" data-l="Hoa hồng"><b>${f(x.com)}</b></td></tr>`).join('')||'<tr><td colspan="7" class="meta">Chưa có khách nào là hội viên liên đoàn. Vào tab Khách hàng → Sửa hồ sơ → Loại khách.</td></tr>'}
+  <div class="kpi" style="margin:14px 0"><div><b>${r.rows.length}</b><span>Hội viên LĐ · ${r.rows.filter(x=>flv(x.c)==='cc').length} cao cấp, ${r.rows.filter(x=>flv(x.c)==='tt').length} thông thường</span></div><div><b>${r.act}</b><span>Có mua trong tháng</span></div><div><b>${vnd(r.rev)}</b><span>Doanh thu tính hoa hồng</span></div><div><b>${vnd(r.com)}</b><span>Hoa hồng trả liên đoàn (${r.pct}%)</span></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Hội viên</th><th>Hạng hội viên</th><th class="n">Lần mua</th><th class="n">Đạn</th><th class="n">Đĩa</th><th class="n">Doanh thu</th><th class="n">Hoa hồng</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td data-l="Hội viên">${esc(x.c.name)}<br><small class="meta">${esc(x.c.phone)}</small></td><td data-l="Hạng hội viên">${FLV[flv(x.c)]}</td><td class="n" data-l="Lần mua">${x.n}</td><td class="n" data-l="Đạn">${f(x.dan)}</td><td class="n" data-l="Đĩa">${f(x.dia)}</td><td class="n" data-l="Doanh thu">${f(x.rev)}</td><td class="n" data-l="Hoa hồng"><b>${f(x.com)}</b></td></tr>`).join('')||'<tr><td colspan="7" class="meta">Chưa có khách nào là hội viên liên đoàn. Vào tab Khách hàng → Sửa hồ sơ → Loại khách.</td></tr>'}
   <tr class="sum"><td>Tổng</td><td></td><td class="n">${r.rows.reduce((s,x)=>s+x.n,0)}</td><td class="n">${f(r.rows.reduce((s,x)=>s+x.dan,0))}</td><td class="n">${f(r.rows.reduce((s,x)=>s+x.dia,0))}</td><td class="n">${f(r.rev)}</td><td class="n"><b>${f(r.com)}</b></td></tr></tbody></table></div>
   <div class="acts"><button type="button" class="pri" data-a="pfOpen" data-f="bm09">In báo cáo gửi liên đoàn</button><button type="button" data-a="csvFed">Tải bảng (Excel)</button></div></div>`}
 function docBM09(mon){const r=fedRep(mon),[y,m]=mon.split('-'),f=x=>f0(x||0);
   return pHead(true,'Số: ......./BC-HV')+pTitle('BÁO CÁO DOANH THU HỘI VIÊN LIÊN ĐOÀN',`Tháng ${m}/${y} · Tỷ lệ hoa hồng: ${r.pct}% · Tính trên ${r.base==='all'?'mọi khoản thu':'tiền gói tập luyện'}`)
   +pP(`Kính gửi: <b>${esc(org().ld)}</b>`)
   +pP(`${esc(org().co)} báo cáo doanh thu phát sinh từ hội viên liên đoàn tại trường bắn Hà Nội Clay Shooting trong tháng ${m}/${y} như sau:`)
-  +pT(['STT','Họ và tên','Số thẻ hội viên','Số điện thoại','Lần mua','Đạn / đĩa','Doanh thu (đ)','Hoa hồng (đ)'],[...r.rows.map((x,i)=>[String(i+1),esc(x.c.name),esc(x.c.fedNo||''),esc(x.c.phone),String(x.n),`${x.dan} / ${x.dia}`,f(x.rev),f(x.com)]),[{span:6,t:'<b>TỔNG CỘNG</b>',cls:'r'},`<b>${f(r.rev)}</b>`,`<b>${f(r.com)}</b>`]],{w:[6,20,14,13,8,11,14,14],al:['c','','c','c','c','c','r','r']})
+  +pT(['STT','Họ và tên','Hạng hội viên','Số điện thoại','Lần mua','Đạn / đĩa','Doanh thu (đ)','Hoa hồng (đ)'],[...r.rows.map((x,i)=>[String(i+1),esc(x.c.name),FLV[flv(x.c)],esc(x.c.phone),String(x.n),`${x.dan} / ${x.dia}`,f(x.rev),f(x.com)]),[{span:6,t:'<b>TỔNG CỘNG</b>',cls:'r'},`<b>${f(r.rev)}</b>`,`<b>${f(r.com)}</b>`]],{w:[6,20,14,13,8,11,14,14],al:['c','','c','c','c','c','r','r']})
   +pP(`Số tiền hoa hồng chuyển về liên đoàn: <b class="fv">${f(r.com)} đồng</b> (<i>${docSo(r.com)}</i>).`)
   +pSig([{top:'ĐẠI DIỆN LIÊN ĐOÀN'},{top:'NGƯỜI LẬP BÁO CÁO'},{top:'GIÁM ĐỐC'}])}
 function chuNav(){const n=$('chunav');if(!n)return;const H=[...document.querySelectorAll('#v-chu .box>h2,#v-chu .box>.lane>h2,#v-chu .box>h3:first-child')];n.innerHTML=H.map((h,i)=>`<button type="button" class="sm" data-a="chuGo" data-id="${i}">${esc(h.textContent.replace(/\s*·.*$/,''))}</button>`).join('')}
@@ -1742,11 +1744,11 @@ document.addEventListener('click',e=>{
   else if(a==='kf'){me.kf=id;render()}
   else if(a==='kg'){me.kg=id;render()}
   else if(a==='cp'){me.cp=id;render()}
-  else if(a==='csvFed'){const mon=me.fedM||day(Date.now()).slice(0,7),r=fedRep(mon);saveCSV('hoi-vien-lien-doan-'+mon+'.csv',[['Họ tên','Số thẻ','Số điện thoại','Lần mua','Đạn','Đĩa','Doanh thu','Hoa hồng ('+r.pct+'%)'],...r.rows.map(x=>[x.c.name,x.c.fedNo||'',x.c.phone,x.n,x.dan,x.dia,x.rev,x.com]),['Tổng','','','','','',r.rev,r.com]])}
+  else if(a==='csvFed'){const mon=me.fedM||day(Date.now()).slice(0,7),r=fedRep(mon);saveCSV('hoi-vien-lien-doan-'+mon+'.csv',[['Họ tên','Hạng hội viên','Số điện thoại','Lần mua','Đạn','Đĩa','Doanh thu','Hoa hồng ('+r.pct+'%)'],...r.rows.map(x=>[x.c.name,FLV[flv(x.c)],x.c.phone,x.n,x.dan,x.dia,x.rev,x.com]),['Tổng','','','','','',r.rev,r.com]])}
   else if(a==='kSel'){if(id&&id!==me.kSel)me.kTab='vi';if(!id&&e.target.closest('.khp')&&!e.target.closest('.khx'))return;me.kSel=id||null;render()}
   else if(a==='kTab'){me.kTab=id;render()}
   else if(a==='khSell'){me.kSel=null;me.pick=id;me.q='';me.cart=[];if(me.pos)me.pos.fire=false;location.hash='ban'}
-  else if(a==='csvKh'){saveCSV('danh-sach-khach.csv',[['Họ tên','Số điện thoại','Loại khách','Số thẻ hội viên','Hạng','Chi trong kỳ ('+cRange()[2]+')','Số lần mua trong kỳ','Viên còn trong ví','Tổng chi tiêu','Số lượt bắn','Bắn gần nhất','Hồ sơ'],...khRows().map(o=>[o.c.name,o.c.phone,MT3[mtOf(o.c)],o.c.fedNo||o.c.coNo||'',o.t,o.ps.tot,o.ps.n,o.b,o.sp,o.n,o.ls?dmy(o.ls):'',o.ok?'Đủ':'Thiếu'])])}
+  else if(a==='csvKh'){saveCSV('danh-sach-khach.csv',[['Họ tên','Số điện thoại','Loại khách','Hạng HV liên đoàn / số thẻ HV công ty','Hạng','Chi trong kỳ ('+cRange()[2]+')','Số lần mua trong kỳ','Viên còn trong ví','Tổng chi tiêu','Số lượt bắn','Bắn gần nhất','Hồ sơ'],...khRows().map(o=>[o.c.name,o.c.phone,MT3[mtOf(o.c)],mtOf(o.c)==='ld'?FLV[flv(o.c)]:o.c.coNo||'',o.t,o.ps.tot,o.ps.n,o.b,o.sp,o.n,o.ls?dmy(o.ls):'',o.ok?'Đủ':'Thiếu'])])}
   else if(a==='posFireT'){me.pos.fire=!me.pos.fire;render()}
   else if(a==='posQ'){me.pos.q=+id;render()}
   else if(a==='posQD'){me.pos.qd=+id;render()}
