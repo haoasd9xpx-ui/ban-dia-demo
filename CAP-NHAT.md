@@ -2,6 +2,24 @@
 
 ## 22/12/2026
 
+### Đợt 2 (cùng đêm)
+
+#### Phiếu thu khổ 80mm cho máy in nhiệt
+- Hộp in phiếu thu có thêm ô **Khổ giấy**: A4 (máy in văn phòng) hoặc 80mm (máy in nhiệt ở quầy).
+- App nhớ khổ giấy chọn lần trước. Từ đó, sau khi thu tiền phiếu tự bật đúng khổ đã chọn.
+- Phiếu 80mm gồm: logo, số phiếu, khách, các món, giảm giá, tổng tiền, hình thức thanh toán, số cộng vào ví và ví còn.
+
+#### Báo cáo bán hàng theo khoảng ngày (Quản lý → Báo cáo bán hàng)
+- Chọn nhanh: Hôm nay, 7 ngày, Tháng này, Tháng trước. Hoặc tự sửa ô Từ ngày, Đến ngày.
+- Có ô tổng: tổng thu, số lần thu tiền, số khách mua.
+- Các bảng: theo nhóm hàng, **theo nhân viên thu** (tiền mặt, chuyển khoản) và **biểu đồ theo ngày**.
+- File Excel có thêm phần **chi tiết từng giao dịch**: số phiếu, khách, nội dung, kênh, thanh toán, nhân viên.
+
+#### Khác
+- Hoàn kho xong trong ngày thì hiện nút **Tải file sao lưu** ngay tại đó.
+
+### Đợt 1
+
 ### Kho
 - Kho có tab riêng **Xuất ngày & hoàn kho**, bên trong chia 3 tab con:
   - Xuất ra quầy
