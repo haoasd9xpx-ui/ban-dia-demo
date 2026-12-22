@@ -538,6 +538,12 @@ nav a[aria-current]{box-shadow:0 3px 10px rgba(249,115,22,.25)}
 @media(min-width:701px){.chunav{flex-wrap:wrap;overflow:visible}}
 .chunav button[aria-pressed=true]{background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;border-color:transparent}
 #v-chu .grid3:not(:has(>.box:not([hidden]),>div>.box:not([hidden]))){display:none}
+
+.bkbar{height:10px;border-radius:99px;background:#f1efe9;overflow:hidden;margin:10px 0 4px}.bkbar span{display:block;height:100%;background:linear-gradient(90deg,#f97316,#fb923c)}.bkbar span.hi{background:#dc2626}
+.btnlike{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border:1px solid var(--line);border-radius:12px;font-weight:700;cursor:pointer;background:#fff;margin:0}
+.alerts .al{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;margin-top:8px;font-weight:600;font-size:14px}.alerts .al.bad{background:#fef2f2;color:#991b1b}.alerts .al.warn{background:#fff7ed;color:#9a3412}.alerts .al button{flex:none}
+.armt input.dupi{border-color:#dc2626}
+@media(max-width:700px){.khn>b{white-space:normal;overflow:visible}.khn>b .mtag{display:table;margin:4px 0 0}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <div class="shell"><aside id="side">
@@ -1157,7 +1163,7 @@ function vChu(){
       <p class="hint">${D.cus.filter(c=>!full(c)).length} khách chưa đủ hồ sơ.</p></div>
     <div class="box"><h2>Ca đã chốt</h2>${D.shifts.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nhân viên</th><th>Ca</th><th class="n">Lượt</th><th class="n">Đã bắn</th><th class="n">Vỏ thiếu</th><th class="n">Tiền mặt</th><th class="n">Chuyển khoản</th></tr></thead><tbody>${[...D.shifts].reverse().slice(0,15).map(x=>`<tr><td>${esc(x.name)}</td><td>${dmy(x.start)} ${hm(x.start)}–${hm(x.end)}</td><td class="n">${x.t.ses}</td><td class="n">${x.t.fired}</td><td class="n">${x.t.short}</td><td class="n">${vnd(x.t.cash)}</td><td class="n">${vnd(x.t.bank)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Chưa có ca nào được chốt.</p>'}</div>
     <div class="box"><h2>Lượt thiếu vỏ</h2>${short.length?`<table class="stack"><thead><tr><th>Ngày</th><th>Khách</th><th>Trạm</th><th>Hướng dẫn</th><th class="n">Thiếu</th></tr></thead><tbody>${short.map(s=>`<tr><td>${dmy(s.start)}</td><td>${esc(cus(s.cus).name)}</td><td>${esc(s.st)}</td><td>${esc(guideOf(s))}</td><td class="n">${fired(s)-s.cas}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Không có lượt nào thiếu vỏ.</p>'}</div>
-  </div>${(()=>{const og=org();return`<div class="box"><h3>Văn bản an toàn & tên đơn vị trên giấy in</h3>${prBtns(['qd','qt'])}<div class="row2" style="margin-top:10px"><div><label for="oCo">Công ty</label><input id="oCo" data-e="org.co" value="${esc(og.co)}"></div><div><label for="oLd">Liên đoàn</label><input id="oLd" data-e="org.ld" value="${esc(og.ld)}"></div></div><label for="oCity">Địa danh ghi ngày tháng</label><input id="oCity" data-e="org.city" value="${esc(og.city)}"><p class="hint">Các biểu mẫu BM-01 đến BM-08 in ngay tại tab làm việc: quầy (cam kết, bàn giao, ghi điểm, sự cố) và kho (thẻ kho, sổ nhập xuất tồn, phiếu cấp phát, kiểm kê).</p></div>`})()}`;
+  </div>${(()=>{const og=org();return`<div class="box"><h3>Văn bản an toàn & tên đơn vị trên giấy in</h3>${prBtns(['qd','qt'])}<div class="row2" style="margin-top:10px"><div><label for="oCo">Công ty</label><input id="oCo" data-e="org.co" value="${esc(og.co)}"></div><div><label for="oLd">Liên đoàn</label><input id="oLd" data-e="org.ld" value="${esc(og.ld)}"></div></div><label for="oCity">Địa danh ghi ngày tháng</label><input id="oCity" data-e="org.city" value="${esc(og.city)}"><p class="hint">Các biểu mẫu BM-01 đến BM-08 in ngay tại tab làm việc: quầy (cam kết, bàn giao, ghi điểm, sự cố) và kho (thẻ kho, sổ nhập xuất tồn, phiếu cấp phát, kiểm kê).</p></div>`})()}${backupBox()}`;
 }
 
 /* ---------- ĐẶT LỊCH ---------- */
@@ -1323,6 +1329,7 @@ const FORMS=[
   {id:'bm04',code:'BM-04',name:'Thẻ kho (đạn hoặc đĩa) theo tháng',pg:'A4',src:'month'},
   {id:'bm05',code:'BM-05',name:'Sổ nhập – xuất – tồn theo ngày',pg:'A4',src:'day'},
   {id:'bm06',code:'BM-06',name:'Phiếu yêu cầu cấp phát ra quầy',pg:'A4',src:'day'},
+  {id:'sdk',code:'SĐK',name:'Sổ đăng ký súng (danh sách súng của trường)',pg:'A4',src:null},
   {id:'hk',code:'PHK',name:'Phiếu hoàn kho cuối ca (tổng các lần xuất)',pg:'A4',src:'day'},
   {id:'bm07',code:'BM-07',name:'Biên bản kiểm kê kho',pg:'A4',src:'day'},
   {id:'bm08',code:'BM-08',name:'Biên bản ghi nhận sự cố an toàn',pg:'A4',src:'ses0'},
@@ -1429,10 +1436,20 @@ function docBM05(d){const a=dayStart(d),b=a+864e5,o=mainBal(a),e=mainBal(b),r=da
   +pSig([{top:'THỦ KHO VŨ KHÍ'},{top:'CHỈ HUY AN TOÀN TRƯỜNG BẮN (RSO)'},{top:'TRƯỞNG BỘ PHẬN AN TOÀN'}])}
 
 const subTabs=(L,cur)=>`<div class="chips subtabs">${L.map(([k,l])=>`<button type="button" data-a="kSub" data-id="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
-function gunKho(){const L=ARM(),out=L.filter(g=>gunOut(g.id)).length,on=L.filter(g=>g.on!==false).length;
+function lsSize(){try{return new Blob([localStorage.getItem(LS)||'']).size}catch(e){return 0}}
+function backupBox(){const sz=lsSize(),pc=Math.min(100,Math.round(sz/(5*1048576)*100)),lb=D.cfg.lastBk,days=lb?Math.floor((Date.now()-lb)/864e5):null;
+  return`<div class="box"><h2>Dữ liệu & sao lưu</h2><p class="meta">Bản demo lưu dữ liệu ngay trong trình duyệt của máy này. Xóa lịch sử trình duyệt hoặc đổi máy là mất, nên tải file sao lưu thường xuyên (nên làm cuối mỗi ngày).</p>
+  <div class="bkbar"><span style="width:${pc}%" class="${pc>80?'hi':''}"></span></div><p class="meta">Đang dùng ${(sz/1048576).toFixed(2)} MB / khoảng 5 MB của trình duyệt (${pc}%)${pc>80?' · <b class="miss">sắp đầy, nên xóa bớt ảnh cũ</b>':''}</p>
+  <p class="${days==null||days>=2?'miss':'okp'}">${lb?`Lần sao lưu gần nhất: ${fmtD(day(lb))} lúc ${hm(lb)}${days>=2?` · đã ${days} ngày chưa sao lưu`:''}`:'Chưa sao lưu lần nào'}</p>
+  <div class="acts"><button type="button" class="pri" data-a="bkDown">Tải file sao lưu</button><label class="btnlike">Khôi phục từ file sao lưu<input type="file" accept=".json,application/json" data-a="bkUp" hidden></label></div>
+  <p class="hint">Khôi phục sẽ thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong file. App hỏi lại trước khi thay.</p></div>`}
+function gunKho(){const A=ARM(),q=(D.me.armQ||'').toLowerCase(),L=q?A.filter(g=>[g.name,g.sn,g.lic,g.org].join(' ').toLowerCase().includes(q)):A,out=A.filter(g=>gunOut(g.id)).length,on=A.filter(g=>g.on!==false).length;
+  const cnt={};A.forEach(g=>{if(g.sn){const k=g.sn.toLowerCase();cnt[k]=(cnt[k]||0)+1}});const miss=A.filter(g=>g.on!==false&&(!g.sn||!g.lic)).length;
   return`<div class="kpi"><div><b>${on}</b><span>Súng trong danh sách</span></div><div><b>${on-out}</b><span>Đang trong kho</span></div><div class="${out?'bad':''}"><b>${out}</b><span>Đang ở quầy</span></div></div>
   <div class="box"><div class="lane"><h2 style="margin:0">Kho súng</h2><button type="button" class="pri sm" data-a="armAdd">+ Thêm súng</button></div><p class="meta">Mỗi khẩu một dòng. Gõ xong ô nào là tự lưu. Súng đã từng xuất thì chỉ ẩn được để giữ lịch sử.</p>
-  <div class="scroll"><table class="stack armt"><thead><tr><th>Tên súng</th><th>Số hiệu</th><th>Số giấy phép sử dụng</th><th>Cơ quan sở hữu</th><th>Trạng thái</th><th></th></tr></thead><tbody>${L.map(g=>{const o=gunOut(g.id);return`<tr class="${g.on===false?'off':''}">${[['name','Tên súng'],['sn','Số hiệu'],['lic','Số giấy phép sử dụng'],['org','Cơ quan sở hữu']].map(([k,l])=>`<td data-l="${l}"><input value="${esc(g[k]||'')}" data-e="arm.${k}" data-id="${g.id}" aria-label="${l}" placeholder="${l}"></td>`).join('')}<td data-l="Trạng thái">${g.on===false?'<span class="meta">Đã ẩn</span>':o?`<b class="miss">Ở quầy từ ${hm(o.ts)}</b>`:'<span class="okp">Trong kho</span>'}</td><td><button type="button" class="sm" data-a="armTog" data-id="${g.id}">${g.on===false?'Hiện':'Ẩn'}</button> <button type="button" class="sm" data-a="armDel" data-id="${g.id}">Xóa</button></td></tr>`}).join('')}</tbody></table></div></div>`}
+  <div class="row2"><div><label for="armQ">Tìm súng</label><input id="armQ" type="search" data-a="armQ" value="${esc(D.me.armQ||'')}" placeholder="Tên, số hiệu, giấy phép… rồi Enter"></div><div>${prBtns(['sdk'])}</div></div>
+  ${miss?`<p class="miss">${miss} khẩu chưa có đủ số hiệu hoặc số giấy phép.</p>`:''}
+  <div class="scroll"><table class="stack armt"><thead><tr><th>Tên súng</th><th>Số hiệu</th><th>Số giấy phép sử dụng</th><th>Cơ quan sở hữu</th><th>Trạng thái</th><th></th></tr></thead><tbody>${L.map(g=>{const o=gunOut(g.id);return`<tr class="${g.on===false?'off':''}">${[['name','Tên súng'],['sn','Số hiệu'],['lic','Số giấy phép sử dụng'],['org','Cơ quan sở hữu']].map(([k,l])=>`<td data-l="${l}"><input value="${esc(g[k]||'')}" data-e="arm.${k}" data-id="${g.id}" aria-label="${l}" placeholder="${l}" class="${k==='sn'&&g.sn&&cnt[g.sn.toLowerCase()]>1?'dupi':''}">${k==='sn'&&g.sn&&cnt[g.sn.toLowerCase()]>1?'<small class="miss">Trùng số hiệu</small>':''}</td>`).join('')}<td data-l="Trạng thái">${g.on===false?'<span class="meta">Đã ẩn</span>':o?`<b class="miss">Ở quầy từ ${hm(o.ts)}</b>`:'<span class="okp">Trong kho</span>'}</td><td><button type="button" class="sm" data-a="armTog" data-id="${g.id}">${g.on===false?'Hiện':'Ẩn'}</button> <button type="button" class="sm" data-a="armDel" data-id="${g.id}">Xóa</button></td></tr>`}).join('')}</tbody></table></div></div>`}
 function xhTab(rd){const td=day(Date.now()),isT=rd===td,f=x=>(x||0).toLocaleString('vi-VN'),B0=issBatches(rd),rr=dayRep(rd);
   const MB={dan:mainBalTy('dan'),dia:mainBalTy('dia')},T={dan:dayTy(rd,'dan'),dia:dayTy(rd,'dia')};
   const iss=isT?`<form class="box" data-f="issue2"><h2>Xuất ra quầy</h2><p class="meta">Nhập số cần xuất cho từng loại, loại nào không xuất thì để trống. Mỗi lần bấm ra 1 phiếu xuất riêng (BM-06). Hôm nay đã xuất ${B0.length} lần.</p>
@@ -1451,6 +1468,11 @@ function xhTab(rd){const td=day(Date.now()),isT=rd===td,f=x=>(x||0).toLocaleStri
   return sb+`<div class="box" style="max-width:340px"><label for="repDx" style="margin-top:0">Ngày</label><input id="repDx" type="date" value="${rd}" data-a="repDay"></div>
   <div class="kpi"><div><b>${f(rr.inn.dan)}</b><span>Đạn đã xuất ra quầy · ${B0.length} lần</span></div><div><b>${f(rr.inn.dia)}</b><span>Đĩa đã xuất ra quầy</span></div><div><b>${f(rr.shot)}</b><span>Đạn khách đã bắn</span></div><div><b>${f(rr.shotD+rr.nt)}</b><span>Đĩa đã ném (gồm ${rr.nt} no target)</span></div></div>
   ${xs==='xuat'?iss:cnt}`}
+function docSDK(){const L=ARM().filter(g=>g.on!==false),now=Date.now();
+  return pHead(false,'Số: SĐK-'+day(now).replace(/-/g,''))+pTitle('SỔ ĐĂNG KÝ SÚNG THỂ THAO',`Danh sách súng đang quản lý · lập ngày ${dd(now)}`)
+  +pT(['STT','Tên súng','Số hiệu','Số giấy phép sử dụng','Cơ quan sở hữu','Trạng thái'],L.map((g,i)=>{const o=gunOut(g.id);return[String(i+1),esc(g.name),g.sn?`<b class="fv">${esc(g.sn)}</b>`:dt(8),g.lic?esc(g.lic):dt(10),g.org?esc(g.org):dt(10),o?'Ở quầy':'Trong kho']}),{w:[6,24,15,20,22,13],al:['c','','','','','c']})
+  +pP(`Tổng số: <b class="fv">${L.length}</b> khẩu · trong kho ${L.filter(g=>!gunOut(g.id)).length} · ở quầy ${L.filter(g=>gunOut(g.id)).length}`)
+  +pSig([{top:'THỦ KHO VŨ KHÍ'},{top:'CHỈ HUY AN TOÀN (RSO)'},{top:'TỔNG GIÁM ĐỐC'}])}
 function docHK(d){const a=dayStart(d),r=dayRep(d),B=issBatches(d),act=r.act||{},f=x=>x==null?'':f0(x),W=k=>act['why_'+k]||'';
   const tq=k=>B.reduce((s,[,L])=>s+L.filter(x=>x.kind===k).reduce((t,x)=>t+x.qty,0),0),dsc=L=>L.map(x=>x.kind==='gun'?'Súng: '+esc(armN(x.gid)):f0(x.qty)+' '+esc(tyN(x.kind,tyOf(x)))).join('<br>');
   const rowsB=B.map(([k,L],i)=>{const q=kk=>L.filter(x=>x.kind===kk).reduce((t,x)=>t+x.qty,0);return[String(i+1),`PYC-${d.replace(/-/g,'')}-${i+1}<br><small>${hm(+k)} · ${esc([...new Set(L.map(x=>x.by).filter(Boolean))].join(', '))}</small>`,dsc(L),q('dan')?f0(q('dan')):'—',q('dia')?f0(q('dia')):'—']});
@@ -1555,9 +1577,9 @@ function docSo(n){n=Math.round(n);if(!n)return'Không đồng';const ch=['không
   const u=['','nghìn','triệu','tỷ'];let g=[],i=0;while(n>0){g.push(n%1000);n=Math.floor(n/1000)}let out=[];for(i=g.length-1;i>=0;i--){if(!g[i])continue;out.push(r3(g[i],i<g.length-1)+(u[i]?' '+u[i]:''))}const s=out.join(' ')+' đồng';return s[0].toUpperCase()+s.slice(1)}
 function formHTML(f){const me=D.me,o=me.pf||{};
   const s=o.ses&&D.ses.find(x=>x.id===o.ses),c=o.cus&&D.cus.find(x=>x.id===o.cus),d=o.d||day(Date.now()),mon=o.mon||d.slice(0,7);
-  const body={qd:docQD,qt:docQT,bm01:()=>docBM01(c),bm02:()=>docBM02(s),bm03:()=>docBM03(s),bm04:()=>docBM04(o.kind||'dan',mon),bm05:()=>docBM05(d),bm06:()=>docBM06(d,o.bt),hk:()=>docHK(d),bm07:()=>docBM07(d),bm08:()=>docBM08(s),hd:()=>docHD(o.bill),bm09:()=>docBM09()}[f.id]();
+  const body={qd:docQD,qt:docQT,bm01:()=>docBM01(c),bm02:()=>docBM02(s),bm03:()=>docBM03(s),bm04:()=>docBM04(o.kind||'dan',mon),bm05:()=>docBM05(d),bm06:()=>docBM06(d,o.bt),hk:()=>docHK(d),sdk:()=>docSDK(),bm07:()=>docBM07(d),bm08:()=>docBM08(s),hd:()=>docHD(o.bill),bm09:()=>docBM09()}[f.id]();
   return body+`<p class="foot">${esc(f.code)} – ${esc(f.name)}</p>`}
-function printDoc(f){const p=f.code.startsWith('BM')||f.id==='hd'||f.id==='hk'?['210mm','297mm','13mm']:PG.A4,html=formHTML(f);
+function printDoc(f){const p=f.code.startsWith('BM')||f.id==='hd'||f.id==='hk'||f.id==='sdk'?['210mm','297mm','13mm']:PG.A4,html=formHTML(f);
   return`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>${esc(f.code+' '+f.name)}</title><style>@page{size:${p[0]} ${p[1]};margin:${p[2]}}body{margin:0}${PCSS}@media screen{body{background:#888}.paper{width:${p[0]};min-height:${p[1]};padding:${p[2]};margin:12px auto;box-shadow:0 2px 12px rgba(0,0,0,.4)}}</style></head><body><div class="paper ${f.pg} ${f.code.startsWith('BM')?'bm':''}">${html}</div><script>addEventListener('load',()=>setTimeout(()=>print(),300))<\/script></body></html>`}
 async function saveFile(name,blob){name=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\w.-]+/g,'-').toLowerCase();
   let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}
@@ -1593,7 +1615,7 @@ function openPrint(){const o=D.me.pf||(D.me.pf={f:'bm02'}),f=FORMS.find(x=>x.id=
   if(f.src==='cus'&&o.cus===undefined)o.cus=D.me.pick||'';
   if(f.src==='bill'&&!o.bill){const l=billList();o.bill=l.length?l[0][0]:''}
   $('dlgf').innerHTML=`<div class="pfdlg"><h3>${esc(f.code)} · ${esc(f.name)}</h3><div class="pfctl">${srcCtl(f,o)}<p class="hint">Chữ in đậm là app tự điền; chỗ chấm chấm để viết tay khi ký. Bản demo trong Claude chặn nút "In ngay", hãy bấm "Tải về để in" rồi mở file là hộp in hiện ra. Khi chạy trên web riêng của trường, "In ngay" in thẳng.</p></div>
-    <div class="sheetwrap"><div class="paper sheet A4 ${f.code.startsWith('BM')||f.id==='hd'||f.id==='hk'?'bm':''}">${formHTML(f)}</div></div>
+    <div class="sheetwrap"><div class="paper sheet A4 ${f.code.startsWith('BM')||f.id==='hd'||f.id==='hk'||f.id==='sdk'?'bm':''}">${formHTML(f)}</div></div>
     <div class="foot"><button type="button" data-x>Đóng</button><button type="button" data-a="pfPrint">In ngay</button><button type="button" class="pri" data-a="pfDl">Tải về để in</button></div></div>`;
   onSubmit=null;if(!$('dlg').open)$('dlg').showModal();fitSheet()}
 
@@ -1608,6 +1630,16 @@ const sech=(t,href,lbl='Xem tất cả')=>`<div class="sech"><h2>${t}</h2>${href
 const buyRow=x=>lrow(x.kind==='hlv'?'HLV':x.kind==='item'?'SP':'GÓI',x.kind==='hlv'?'v':x.kind==='item'?'g':'',esc(cus(x.cus).name),`${dmy(x.ts)} ${hm(x.ts)} · ${buyLabel(x)}`,x.ch==='online'?'<span class="tag t-ok">Online</span>':'<span class="tag t-act">Tại quầy</span>',vnd(x.total));
 const sesRow=s=>lrow('T'+esc(s.st),'o',esc(cus(s.cus).name),`${hm(s.start)} · ${esc(gun(s.gun).name)} · NV ${esc(guideOf(s))}`,stTag(s),fired(s)+' viên');
 const bkRow=b=>{const c=cus(b.cus);return lrow(esc(b.time),'',esc(c.name),`${esc(c.phone)}${b.note?' · '+esc(b.note):''}`,b.status==='arrived'?'<span class="tag t-ok">Đã đến</span>':b.status==='noshow'?'<span class="tag t-bad">Không đến</span>':'<span class="tag t-act">Chờ đến</span>','')};
+function ownerAlerts(td){const W=[],f=x=>(x||0).toLocaleString('vi-VN'),mb=mainBal();
+  KK.forEach(k=>{const low=k==='dan'?D.cfg.lowDan:D.cfg.lowDia;if(mb[k]<low)W.push(['bad',`Kho tổng ${KN2[k].l} còn ${f(mb[k])}, dưới mức cảnh báo ${f(low)}`,`kho:${k}:nhap`,'Nhập thêm']);
+    const M=mainBalTy(k);TYon(k).forEach(t=>{if((M[t.id]||0)<=0&&mb[k]>=low)W.push(['warn',`${esc(t.name)}: kho tổng đã hết`,`kho:${k}:nhap`,'Nhập thêm'])})});
+  ARM().forEach(g=>{const o=gunOut(g.id);if(o&&o.day<td)W.push(['bad',`Súng ${esc(g.name)}${g.sn?' ('+esc(g.sn)+')':''} xuất ngày ${fmtD(o.day)} chưa trả kho`,`xh:het:${o.day}`,'Nhận lại'])});
+  for(let i=1;i<=7;i++){const d=day(dayStart(td)-i*864e5+3600e3),r=dayRep(d);if((r.inn.dan||r.open.dan||r.inn.dia||r.open.dia)&&!(r.ak.dan&&r.ak.dia))W.push(['bad',`Ngày ${fmtD(d)} chưa đếm & hoàn kho`,`xh:het:${d}`,'Hoàn kho'])}
+  D.ses.filter(s=>!s.end&&Date.now()-s.start>3*36e5).forEach(s=>W.push(['warn',`Trạm ${esc(s.st)} mở từ ${hm(s.start)} (${esc(cus(s.cus).name)}), quên kết thúc lượt?`,'nhan-vien','Xem trạm']));
+  const dup={};ARM().forEach(g=>{if(g.sn)(dup[g.sn.toLowerCase()]=dup[g.sn.toLowerCase()]||[]).push(g)});Object.values(dup).filter(x=>x.length>1).forEach(x=>W.push(['warn',`Trùng số hiệu súng: ${esc(x[0].sn)} (${x.length} khẩu)`,'kho:sung','Sửa']));
+  const lb=D.cfg.lastBk;if(!lb||Date.now()-lb>2*864e5)W.push(['warn',lb?`Đã ${Math.floor((Date.now()-lb)/864e5)} ngày chưa sao lưu dữ liệu`:'Chưa sao lưu dữ liệu lần nào','chu:Dữ liệu & sao lưu','Sao lưu']);
+  if(lsSize()>4*1048576)W.push(['bad','Bộ nhớ trình duyệt sắp đầy, nên xóa bớt ảnh cũ','chu:Dữ liệu & sao lưu','Xem']);
+  return W}
 function banner(t,sub,href,btn,icon){return`<div class="banner"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${icon||'M3 17l6-6 4 4 8-8M15 7h6v6'}"/></svg></span><div><h2>${t}</h2><p>${sub}</p></div><a class="go" href="#${href}">${btn} ${ARR}</a></div>`}
 function vTq(){const me=D.me,td=day(Date.now()),a=dayStart(td),b=a+864e5,own=me.role==='owner',name=meName();
   if(!own&&!me.shiftStart)me.shiftStart=Date.now();
@@ -1618,12 +1650,13 @@ function vTq(){const me=D.me,td=day(Date.now()),a=dayStart(td),b=a+864e5,own=me.
   const f=x=>(x||0).toLocaleString('vi-VN');
   const kpi=own?[[vnd(rev),'Doanh thu hôm nay'],[ses.length+' lượt','Lượt bắn hôm nay · '+r.shot+' viên'],[f(mb.dan),'Kho tổng · đạn'],[f(mb.dia),'Kho tổng · đĩa']]
     :[[st.cus,'Khách đã hướng dẫn trong ca'],[st.ses,'Lượt bắn trong ca'],[vnd(st.cash+st.bank),'Tiền thu tại quầy'],[f(r.now.dan)+' / '+f(r.now.dia),'Đạn / đĩa còn ở quầy']];
-  const issued=r.inn.dan||r.inn.dia;
-  const bn=own?(!issued?banner('Bắt đầu ngày mới','Xuất đạn và đĩa từ kho tổng ra quầy để nhân viên phát cho khách.','kho','Xuất kho','M12 3v12M7 10l5 5 5-5M4 21h16')
-      :banner('Chốt ngày & xem báo cáo','Cuối ngày đếm đạn, đĩa còn ở quầy và hoàn về kho tổng.','kho','Đếm & hoàn kho','M4 20V10M10 20V4M16 20v-8M22 20H2'))
+  const issued=r.inn.dan||r.inn.dia,warn=own?ownerAlerts(td):[];
+  const bn=own?(!issued?banner('Bắt đầu ngày mới','Xuất đạn và đĩa từ kho tổng ra quầy để nhân viên phát cho khách.','kho','Xuất kho','M12 3v12M7 10l5 5 5-5M4 21h16').replace('href="#kho"','href="#kho" data-a="goto" data-id="xh:xuat"')
+      :banner('Chốt ngày & xem báo cáo','Cuối ngày đếm đạn, đĩa còn ở quầy và hoàn về kho tổng.','kho','Đếm & hoàn kho','M4 20V10M10 20V4M16 20v-8M22 20H2').replace('href="#kho"','href="#kho" data-a="goto" data-id="xh:het"'))
     :banner('Bán gói tập luyện','Chọn khách, chọn gói và súng, thu tiền rồi phát đạn ngay tại một màn hình.','ban','Bán hàng ngay','M3 4h18v6H3zM5 10v10h14V10M9 14h6');
   return`<div class="hello"><h1>Xin chào, ${esc(name)}</h1><p>${fmtD(td)} · ${own?'tổng quan cả trường':'ca của bạn từ '+hm(me.shiftStart)}</p></div>
   <div class="kpi">${kpi.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  ${warn.length?`<div class="box alerts"><h2>Cần chú ý (${warn.length})</h2>${warn.map(([lv,t,go,bt])=>`<div class="al ${lv}"><span>${t}</span>${go?`<button type="button" class="sm" data-a="goto" data-id="${go}">${bt||'Xem'}</button>`:''}</div>`).join('')}</div>`:''}
   <div class="dgrid"><div>
     ${sech('Giao dịch gần đây',own?'chu':'ban',own?'Xem báo cáo':'Bán hàng')}${lst(recent.map(buyRow),'Chưa có giao dịch.')}
     ${sech('Đang bắn ('+act.length+')','nhan-vien')}${lst(act.map(sesRow),'Không có trạm nào đang bắn.')}
@@ -1822,6 +1855,8 @@ document.addEventListener('click',e=>{
   else if(a==='tyAdd'){const k=b.dataset.k;TY(k).push({id:uid(),name:k==='dan'?'Loại đạn mới':'Loại đĩa mới',on:true});render();toast('Đã thêm, sửa tên ở ô vừa hiện')}
   else if(a==='tyTog'){const t=TY(b.dataset.k).find(x=>x.id===id);if(!t)return;if(t.on!==false&&TYon(b.dataset.k).length<=1){toast('Phải còn ít nhất 1 loại đang dùng');return}t.on=t.on===false;render()}
   else if(a==='tyDel'){const k=b.dataset.k,L=TY(k),t=L.find(x=>x.id===id);if(!t)return;const used=D.moves.some(m=>m.kind===k&&tyOf(m)===id)||D.ses.some(x=>sTy(x,k)===id);if(used){toast('Loại này đã có nhập xuất, chỉ ẩn được để giữ lịch sử');return}if(L.length<=1){toast('Phải còn ít nhất 1 loại');return}L.splice(L.indexOf(t),1);render();toast('Đã xóa '+t.name)}
+  else if(a==='bkDown'){if(me.role!=='owner')return;D.cfg.lastBk=Date.now();save();const n=new Date(),p=x=>String(x).padStart(2,'0');saveFile(`hnclay-saoluu-${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}-${p(n.getHours())}${p(n.getMinutes())}.json`,new Blob([JSON.stringify(D)],{type:'application/json'}));render();toast('Đã tạo file sao lưu. Cất file vào Google Drive hoặc USB')}
+  else if(a==='goto'){const[w,x,y]=id.split(':');if(w==='xh'){me.khoTab='xh';me.xSub=x;if(y)me.repDay=y;location.hash='kho'}else if(w==='kho'){me.khoTab=x;me.kSub=y||'tq';location.hash='kho'}else if(w==='chu'){me.chuT=x;location.hash='chu'}else location.hash=w;render();window.scrollTo(0,0)}
   else if(a==='armAdd'){if(me.role!=='owner')return;ARM().push({id:uid(),name:'Súng mới',sn:'',lic:'',org:'',on:true});render();toast('Đã thêm 1 dòng, điền tên, số hiệu, giấy phép')}
   else if(a==='armTog'){const g=ARM().find(x=>x.id===id);if(!g)return;if(g.on!==false&&gunOut(id)){toast('Súng đang ở quầy, nhận lại rồi mới ẩn được');return}g.on=g.on===false;render()}
   else if(a==='armDel'){const L=ARM(),g=L.find(x=>x.id===id);if(!g)return;if(D.gmv.some(m=>m.gid===id)){toast('Súng đã từng xuất, chỉ ẩn được để giữ lịch sử');return}L.splice(L.indexOf(g),1);render();toast('Đã xóa '+g.name)}
@@ -1955,6 +1990,10 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target,a=t.dataset.a,ed=t.dataset.e,me=D.me;
+  if(a==='bkUp'){const f=t.files&&t.files[0];t.value='';if(!f||me.role!=='owner')return;f.text().then(txt=>{let o;try{o=JSON.parse(txt)}catch(x){toast('File không đọc được');return}
+    if(!okData(o)){toast('File không phải bản sao lưu của app này');return}
+    dlg(`<h2>Khôi phục dữ liệu?</h2><p>File có ${o.cus.length} khách, ${o.buys.length} giao dịch, ${o.ses.length} lượt bắn${o.cfg&&o.cfg.lastBk?`, sao lưu lúc ${hm(o.cfg.lastBk)} ngày ${fmtD(day(o.cfg.lastBk))}`:''}.</p><p class="miss">Toàn bộ dữ liệu hiện tại trên máy này sẽ bị thay bằng dữ liệu trong file.</p>`,()=>{const keep={...D.me};o.me={...o.me,uid:keep.uid,role:keep.role,phone:keep.phone,mustChg:false};D=o;save();render();toast('Đã khôi phục dữ liệu từ file')})});return}
+  if(a==='armQ'){me.armQ=t.value.trim();render();return}
   if(a==='posFireT'){me.pos.fire=t.checked;render()}
   else if(a==='ks'){me.ks=t.value;render()}
   else if(a==='kft'){me.kf=t.value||'all';render()}
