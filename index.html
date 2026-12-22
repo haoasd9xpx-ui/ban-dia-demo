@@ -534,6 +534,10 @@ nav a[aria-current]{box-shadow:0 3px 10px rgba(249,115,22,.25)}
 .armt input{min-width:110px}.armt tr.off input{opacity:.5}
 
 .subtabs{margin:-6px 0 16px;gap:6px}.subtabs button{font-size:13px;padding:7px 14px;background:transparent;border:1px solid var(--line);box-shadow:none}.subtabs button[aria-pressed=true]{background:#fff1e6;color:#c2410c;border-color:#fdba74}
+#v-chu [hidden]{display:none!important}
+@media(min-width:701px){.chunav{flex-wrap:wrap;overflow:visible}}
+.chunav button[aria-pressed=true]{background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;border-color:transparent}
+#v-chu .grid3:not(:has(>.box:not([hidden]),>div>.box:not([hidden]))){display:none}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <div class="shell"><aside id="side">
@@ -1724,7 +1728,11 @@ function docBM09(){const r=fedRep(),f=x=>f0(x||0),K=r.lb.charAt(0).toUpperCase()
   +pT(['STT','Họ và tên','Hạng hội viên','Số điện thoại','Lần mua','Đạn / đĩa','Doanh thu (đ)','Hoa hồng (đ)'],[...r.rows.map((x,i)=>[String(i+1),esc(x.c.name),FLV[flv(x.c)],esc(x.c.phone),String(x.n),`${x.dan} / ${x.dia}`,f(x.rev),f(x.com)]),[{span:6,t:'<b>TỔNG CỘNG</b>',cls:'r'},`<b>${f(r.rev)}</b>`,`<b>${f(r.com)}</b>`]],{w:[6,20,14,13,8,11,14,14],al:['c','','c','c','c','c','r','r']})
   +pP(`Số tiền hoa hồng chuyển về liên đoàn: <b class="fv">${f(r.com)} đồng</b> (<i>${docSo(r.com)}</i>).`)
   +pSig([{top:'ĐẠI DIỆN LIÊN ĐOÀN'},{top:'NGƯỜI LẬP BÁO CÁO'},{top:'GIÁM ĐỐC'}])}
-function chuNav(){const n=$('chunav');if(!n)return;const H=[...document.querySelectorAll('#v-chu .box>h2,#v-chu .box>.lane>h2,#v-chu .box>h3:first-child')];n.innerHTML=H.map((h,i)=>`<button type="button" class="sm" data-a="chuGo" data-id="${i}">${esc(h.textContent.replace(/\s*·.*$/,''))}</button>`).join('')}
+function chuNav(){const n=$('chunav');if(!n)return;const H=[...document.querySelectorAll('#v-chu .box>h2,#v-chu .box>.lane>h2,#v-chu .box>h3:first-child')];
+  let S=H.map(h=>({b:h.closest('.box'),t:h.textContent.replace(/\s*·.*$/,'').trim()}));S=S.filter(x=>!S.some(y=>y.b!==x.b&&y.b.contains(x.b)));
+  const cur=S.find(x=>x.t===D.me.chuT)||S[0];S.forEach(x=>x.b.hidden=x!==cur);const k=document.querySelector('#v-chu>.kpi');if(k)k.hidden=cur!==S[0];
+  n.innerHTML=S.map(x=>`<button type="button" class="sm" data-a="chuGo" data-id="${esc(x.t)}" aria-pressed="${x===cur}">${esc(x.t)}</button>`).join('');
+  const ab=n.querySelector('[aria-pressed=true]');if(ab&&ab.scrollIntoView)ab.scrollIntoView({block:'nearest',inline:'nearest'})}
 function route(){
   const me=D.me,ok=me.role&&!me.mustChg?ALLOW[me.role]:['login'],h=location.hash.slice(1);
   view=ok.includes(h)?h:ok[0];
@@ -1846,7 +1854,7 @@ document.addEventListener('click',e=>{
   else if(a==='profEdit'){me.editProf=true;render()}
   else if(a==='profCancel'){me.editProf=false;render()}
   else if(a==='posItem'){const it=item(id);if(it.track&&inCart(id)>=stk(it)){toast(it.name+' đã hết hàng');return}const c=me.cart,l=c.find(x=>x.t==='item'&&x.item===id);if(l)l.qty++;else c.push({t:'item',item:id,qty:1});me.lastSale=null;render()}
-  else if(a==='chuGo'){const H=[...document.querySelectorAll('#v-chu .box>h2,#v-chu .box>.lane>h2,#v-chu .box>h3:first-child')];const h=H[+id];h&&h.closest('.box').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='chuGo'){D.me.chuT=id;save();chuNav();window.scrollTo(0,0)}
   else if(a==='regT'){e.preventDefault();me.reg=!me.reg;render()}
   else if(a==='pwEye'){const x=$('kPw');x.type=x.type==='password'?'text':'password';b.textContent=x.type==='password'?'Hiện':'Ẩn'}
   else if(a==='myPw'){const um=$('umenu');if(um)um.hidden=true;dlg(`<h2>Đổi mật khẩu</h2><label for="oP">Mật khẩu hiện tại</label><input id="oP" type="password" autocomplete="current-password" required><label for="nP1">Mật khẩu mới (ít nhất 6 ký tự)</label><input id="nP1" type="password" autocomplete="new-password" required><label for="nP2">Nhập lại mật khẩu mới</label><input id="nP2" type="password" autocomplete="new-password" required>`,()=>{ensurePw();const ph=meUser().phone,P=D.pw[ph],o=$('oP').value,w1=$('nP1').value,w2=$('nP2').value;
