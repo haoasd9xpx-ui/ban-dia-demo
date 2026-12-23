@@ -2,6 +2,10 @@
 
 ## 23/12/2026
 
+### Đợt 5
+- **Tab dọc ở thanh bên (máy tính)**: bấm Quản lý, Kho hay Khách hàng thì danh sách mục của trang đó xổ xuống ngay dưới, xếp dọc. Kho có 2 tầng (VD Kho đạn → Tổng quan, Nhập & kiểm kê, Vỏ đạn…). Hàng tab ngang ở trên tự ẩn.
+- Trên điện thoại giữ hàng tab ngang vuốt được như cũ (không có thanh bên).
+
 ### Đợt 4
 - **Ẩn số CCCD trên mọi màn hình** (cả tài khoản quản lý): chỉ hiện `xxxx xxxx` và 4 số cuối. Ô sửa hồ sơ không hiện số cũ, để trống là giữ nguyên, nhập số mới để đổi.
   - Đủ 12 số chỉ còn in ra trên **Bản cam kết (BM-01)** và **Sổ tập luyện hằng ngày (BM-12)**. Các phiếu in khác (BM-02, BM-08) cũng che.

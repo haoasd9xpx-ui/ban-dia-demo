@@ -721,6 +721,17 @@ tbody tr:nth-child(even),tr:nth-child(even) td{background:transparent!important}
 .stars{display:flex;gap:6px;margin:6px 0 4px}.stars button{font-size:30px;line-height:1;padding:4px 8px;background:#fff;color:#d4d4d8;border:1px solid var(--line)}.stars button[aria-pressed=true]{color:#f59e0b;background:#fffbeb;border-color:#fde68a}
 .slots[hidden]{display:none!important}.days button.off{opacity:.45;text-decoration:line-through}
 .shotc small{display:block}
+
+.nsubs{display:flex;flex-direction:column;gap:1px;margin:2px 0 8px 20px;padding-left:10px;border-left:2px solid #ececef}
+#nav .nsubs button{all:unset;box-sizing:border-box;display:flex!important;justify-content:space-between;align-items:center;gap:8px;width:100%;cursor:pointer;padding:7px 10px!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;font-size:14px!important;font-weight:500!important;color:#52525b!important;line-height:1.3;min-height:0!important;text-align:left}
+#nav .nsubs button:hover{background:#f4f4f5!important;color:#18181b!important}
+#nav .nsubs button[aria-pressed=true]{background:#18181b!important;color:#fff!important;font-weight:600!important}
+#nav .nsubs button small{font-size:12px;opacity:.7}
+.nsubs2{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 8px;padding-left:8px;border-left:2px solid #fde2cc}
+#nav .nsubs2 button{font-size:13px!important;padding:6px 10px!important}
+#nav .nsubs2 button[aria-pressed=true]{background:#fff1e7!important;color:#c2410c!important}
+@media(min-width:861px){html body .insd.insd.insd{display:none!important}}
+@media(max-width:860px){.nsubs{display:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <div class="shell"><aside id="side">
@@ -1995,7 +2006,7 @@ let view='login';
 function render(){
   const ae=document.activeElement,fid=ae&&ae.id,pos=ae&&ae.selectionStart;
   try{$('v-'+view).innerHTML=V[view]()}catch(e){console.error(e);$('v-'+view).innerHTML=`<div class="empty">Trang gặp lỗi khi hiển thị. Bấm "Làm lại dữ liệu mẫu" ở trên để chạy lại.</div>`;return}
-  if(view==='chu')chuNav();edTables();
+  if(view==='chu')chuNav();edTables();sideTabs();
   if(fid&&$(fid)&&$(fid)!==ae){const e=$(fid);e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(x){}}
   save();
 }
@@ -2194,7 +2205,12 @@ function chuNav(){const n=$('chunav');if(!n)return;const H=[...document.querySel
   let S=H.map(h=>({b:h.closest('.box'),t:h.textContent.replace(/\s*·.*$/,'').trim()}));S=S.filter(x=>!S.some(y=>y.b!==x.b&&y.b.contains(x.b)));
   const cur=S.find(x=>x.t===D.me.chuT)||S[0];S.forEach(x=>x.b.hidden=x!==cur);const k=document.querySelector('#v-chu>.kpi');if(k)k.hidden=cur!==S[0];
   n.innerHTML=S.map(x=>`<button type="button" class="sm" data-a="chuGo" data-id="${esc(x.t)}" aria-pressed="${x===cur}">${esc(x.t)}</button>`).join('');
-  const ab=n.querySelector('[aria-pressed=true]');if(ab&&ab.scrollIntoView)ab.scrollIntoView({block:'nearest',inline:'nearest'})}
+  const ab=n.querySelector('[aria-pressed=true]');if(ab&&ab.scrollIntoView)ab.scrollIntoView({block:'nearest',inline:'nearest'});sideTabs()}
+function sideTabs(){const nv=$('nav');if(!nv)return;nv.querySelectorAll('.nsubs').forEach(x=>x.remove());const cur=nv.querySelector('a[aria-current]'),v=$('v-'+view);if(!cur||!v)return;
+  const vis=e=>e&&!e.closest('[hidden]'),pick=sel=>[...v.querySelectorAll(sel)].find(vis),L1=pick('.chunav,.ktabs,.ctabs.mtabs'),L2=L1&&[...v.querySelectorAll('.subtabs')].find(x=>vis(x)&&x!==L1);if(!L1)return;
+  const mk=(b,cls)=>{const n=document.createElement('button');n.type='button';n.className=cls;Object.assign(n.dataset,b.dataset);n.setAttribute('aria-pressed',b.getAttribute('aria-pressed')||'false');n.textContent=(b.querySelector('.cl2')||b).textContent.replace(/\s+/g,' ').trim();const c=b.querySelector('i');if(c&&!b.querySelector('.cl2')){n.textContent=n.textContent.replace(new RegExp('\\s*'+c.textContent+'$'),'');const k=document.createElement('small');k.textContent=c.textContent;n.append(k)}return n};
+  const box=document.createElement('div');box.className='nsubs';[...L1.querySelectorAll('button')].forEach(b=>{box.append(mk(b,'nsub'));if(L2&&b.getAttribute('aria-pressed')==='true'){const b2=document.createElement('div');b2.className='nsubs2';[...L2.querySelectorAll('button')].forEach(x=>b2.append(mk(x,'nsub2')));box.append(b2)}});
+  cur.after(box);L1.classList.add('insd');if(L2)L2.classList.add('insd');const a=box.querySelector('.nsub2[aria-pressed=true]')||box.querySelector('.nsub[aria-pressed=true]');if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest'})}
 function route(){
   const me=D.me,ok=me.role&&!me.mustChg?ALLOW[me.role]:['login'],h=location.hash.slice(1);
   view=ok.includes(h)?h:ok[0];
