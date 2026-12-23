@@ -5,14 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hà Nội Clay Shooting – demo</title>
 <meta name="claude:search" content="Bản demo ứng dụng trường bắn đĩa bay, có mục đặt lịch theo ca và thuê huấn luyện viên riêng: mọi người đăng nhập bằng số điện thoại và mật khẩu, chỉ thấy phần việc của mình; hồ sơ khách bắt buộc đủ thông tin, hạng khách hàng có ưu đãi, mã giảm giá, album ảnh CLB cho khách xem và tải về, nhân viên chốt ca, quản lý theo dõi từng nhân viên; khách đăng nhập bằng số điện thoại, xem số viên còn lại và mua gói tập luyện online; nhân viên bán gói tại quầy, mở lượt bắn, bấm no target, thu vỏ và kiểm kho cuối ngày; chủ sửa gói, giá, súng, huấn luyện viên, nhập kho và xem báo cáo; in biểu mẫu A4 tự điền sẵn (cam kết an toàn, phiếu bàn giao súng đạn, thẻ kho, biên bản kiểm kê). Giao diện kiểu phần mềm bán hàng POS, menu bên trái, màu cam và trắng.">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="HN Clay">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f97316"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HN Clay"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
@@ -552,6 +545,10 @@ nav a[aria-current]{box-shadow:0 3px 10px rgba(249,115,22,.25)}
 .notes .ntf{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.notes .ntf>div{flex:1;min-width:0}.notes .ntf p{margin:2px 0;font-size:14px;color:var(--mute)}.notes .ntf small{font-size:12px;color:var(--mute)}
 .notes .nti{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#f4f3f0;color:#78716c}.notes .ntf.new .nti{background:#fff1e6;color:#ea580c}.notes .ntf.new b{color:#c2410c}.notes .ntf b{font-size:15px;font-style:normal;text-transform:none;letter-spacing:0;line-height:1.3;display:block}
 .nbad{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:#ef4444;color:#fff;font-size:13px;font-style:normal;vertical-align:middle;margin-left:6px}
+
+.nextbm{margin-right:auto;background:#fff1e6!important;color:#c2410c!important;border-color:#fdba74!important;font-weight:700}
+.who{flex-wrap:wrap}.who button.lobtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;min-height:36px;padding:6px 10px;font-size:13px;font-weight:700;color:#b91c1c!important;background:#fff!important;border:1px solid #fecaca!important;border-radius:10px;box-shadow:none}.who button.lobtn:hover{background:#fef2f2}
+@media(max-width:700px){.who button.lobtn{width:auto;margin:0 0 0 6px;padding:6px 10px;min-height:34px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <div class="shell"><aside id="side">
@@ -1658,7 +1655,7 @@ function openPrint(){const o=D.me.pf||(D.me.pf={f:'bm02'}),f=FORMS.find(x=>x.id=
   if(f.src==='bill'&&!o.bill){const l=billList();o.bill=l.length?l[0][0]:''}
   $('dlgf').innerHTML=`<div class="pfdlg"><h3>${esc(f.code)} · ${esc(f.name)}</h3><div class="pfctl">${srcCtl(f,o)}<p class="hint">Chữ in đậm là app tự điền; chỗ chấm chấm để viết tay khi ký. Bản demo trong Claude chặn nút "In ngay", hãy bấm "Tải về để in" rồi mở file là hộp in hiện ra. Khi chạy trên web riêng của trường, "In ngay" in thẳng.</p></div>
     <div class="sheetwrap"><div class="paper sheet ${f.id==='hd80'?'p80':'A4'} ${f.code.startsWith('BM')||f.id==='hd'||f.id==='hk'||f.id==='sdk'?'bm':''}">${formHTML(f)}</div></div>
-    <div class="foot"><button type="button" data-x>Đóng</button><button type="button" data-a="pfPrint">In ngay</button><button type="button" class="pri" data-a="pfDl">Tải về để in</button></div></div>`;
+    <div class="foot">${(f.id==='hd'||f.id==='hd80')&&(()=>{const L=billOf(o.bill);return L&&L[0].cus!=='walkin'})()?`<button type="button" class="nextbm" data-a="pfNext" data-id="bm01">Tiếp: in bản cam kết (BM-01) →</button>`:''}<button type="button" data-x>Đóng</button><button type="button" data-a="pfPrint">In ngay</button><button type="button" class="pri" data-a="pfDl">Tải về để in</button></div></div>`;
   onSubmit=null;if(!$('dlg').open)$('dlg').showModal();fitSheet()}
 
 function fitSheet(){const w=document.querySelector('#dlg .sheetwrap'),s=w&&w.querySelector('.paper.sheet');if(!s)return;s.style.zoom=1;const z=Math.min(1,(w.clientWidth-32)/s.offsetWidth);s.style.zoom=z>0?z:1}
@@ -1816,7 +1813,7 @@ function route(){
   document.body.classList.toggle('out',!me.role||!!me.mustChg);
   const gs=me.role?NAVG[me.role]:[];$('nav').innerHTML=me.role?gs.map(([g,ks],gi)=>`<div class="ng${gi?'':' first'}">${g}</div>`+ks.filter(k=>ok.includes(k)).map(k=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${ico(k)}<span class="tl">${TAB[k]}</span><span class="ts">${TABS[k]||TAB[k]}</span></a>`).join('')).join(''):'';
   if($('gq'))$('gq').value='';
-  $('who').innerHTML=me.role?`<span class="ava" data-a="umenu" role="button" tabindex="0" aria-label="Menu tài khoản">${esc((meName()||'?').trim().split(/\s+/).pop()[0]||'?')}</span><div><b>${esc(meName())}</b><small>${ROLE[me.role]}</small></div><button type="button" class="ubtn" data-a="umenu" aria-label="Menu tài khoản"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+  $('who').innerHTML=me.role?`<span class="ava" data-a="umenu" role="button" tabindex="0" aria-label="Menu tài khoản">${esc((meName()||'?').trim().split(/\s+/).pop()[0]||'?')}</span><div><b>${esc(meName())}</b><small>${ROLE[me.role]}</small></div><button type="button" class="ubtn" data-a="umenu" aria-label="Menu tài khoản"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="lobtn" data-a="logout" title="Đăng xuất"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Đăng xuất</span></button>
   <div class="umenu" id="umenu" hidden><small>Bản demo: dữ liệu mẫu, chưa có thanh toán thật.</small><button type="button" data-a="myPw">Đổi mật khẩu</button><button type="button" data-a="reset2">Làm lại dữ liệu mẫu</button><button type="button" data-a="logout">Đăng xuất</button></div>`:'';
   render()}
 addEventListener('hashchange',route);
@@ -1910,6 +1907,7 @@ document.addEventListener('click',e=>{
   else if(a==='prRe'){const x=(D.prlog||[]).find(y=>y.id===id);if(!x)return;$('dlg').open&&$('dlg').close();me.pf=JSON.parse(JSON.stringify(x.o));openPrint()}
   else if(a==='prAll'){const L=prRows(id);dlg(`<h2>Phiếu đã tạo</h2><p class="meta">${L.length} phiếu · mới nhất ở trên</p><div class="scroll" style="max-height:62vh"><div class="lst">${L.map(prRow).join('')}</div></div>`,()=>{})}
   else if(a==='pfOpen'){me.pf={f:b.dataset.f,...(b.dataset.bill?{bill:b.dataset.bill}:{}),...(b.dataset.cus?{cus:b.dataset.cus}:{}),...(me.repDay&&view==='kho'?{d:me.repDay,mon:me.repDay.slice(0,7)}:{})};openPrint()}
+  else if(a==='pfNext'){const L=billOf((me.pf||{}).bill);if(!L)return;const o={f:id,cus:L[0].cus};prLog(o);me.pf=o;openPrint()}
   else if(a==='pfDl'){const f=FORMS.find(x=>x.id===(me.pf||{}).f)||FORMS[3];saveFile(`${f.code} ${f.name} ${day(Date.now())}.html`,new Blob([printDoc(f)],{type:'text/html'}))}
   else if(a==='pfPrint'){const f=FORMS.find(x=>x.id===(me.pf||{}).f)||FORMS[3],p=PG.A4;let st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st)}st.textContent=f.id==='hd80'?`@page{margin:2mm}`:`@page{size:210mm 297mm;margin:${f.code.startsWith('BM')?'13mm':'20mm'}}`;try{window.print()}catch(e){}}
   else if(a==='pfSes'){me.pf={f:b.dataset.f||'bm02',ses:b.dataset.id};openPrint()}
@@ -2150,6 +2148,5 @@ window.claude?.hot?.snapshot?.(()=>D);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
-</body>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body>
 </html>
