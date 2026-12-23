@@ -3,6 +3,7 @@
 ## 23/12/2026
 
 ### Đợt 7
+- **Chọn súng không bắt buộc** (online và tại quầy): mặc định không chọn khẩu nào; khách cần thì bấm chọn (tối đa 2 khẩu), bấm lại để bỏ. Gói không lấy súng ghi "Không lấy súng của trường".
 - **Nút trừ "−" ngay trên ô gói, hàng hóa, HLV ở quầy bán hàng**: ô nào đã thêm vào giỏ thì hiện nút đỏ "−" ở góc, bấm để bớt 1, không phải cuộn xuống giỏ hàng.
 
 ### Đợt 6
