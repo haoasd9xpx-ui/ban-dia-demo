@@ -5,7 +5,8 @@ Những việc để dành cho lúc lên bản chính thức (có máy chủ ri�
 ## 1. Máy chủ và dữ liệu
 - Đưa dữ liệu lên máy chủ thay cho bộ nhớ trình duyệt. Máy tính và điện thoại dùng chung một dữ liệu.
 - Tự sao lưu dữ liệu hằng ngày.
-- Mã hóa ảnh CCCD và thông tin cá nhân của khách theo Nghị định 13/2023 (bảo vệ dữ liệu cá nhân).
+- Không lưu ảnh CCCD (chủ trường đã bỏ). Chỉ lưu số CCCD và thông tin cá nhân, bảo vệ theo Nghị định 13/2023.
+- Thông báo đẩy miễn phí tới điện thoại khách và quản lý (Firebase).
 
 ## 2. Chữ ký số và hóa đơn điện tử (chủ trường đã chốt)
 - Nối với nhà cung cấp hóa đơn điện tử, ví dụ VNPT Invoice, Viettel S-Invoice hoặc MISA meInvoice. Chủ trường sẽ chọn nhà cung cấp.

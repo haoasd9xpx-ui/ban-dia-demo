@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hà Nội Clay Shooting – demo</title>
-<meta name="claude:search" content="Bản demo ứng dụng trường bắn đĩa bay, có mục đặt lịch theo ca và thuê huấn luyện viên riêng: mọi người đăng nhập bằng số điện thoại và mật khẩu, chỉ thấy phần việc của mình; hồ sơ khách bắt buộc đủ thông tin và ảnh CCCD, hạng khách hàng có ưu đãi, mã giảm giá, album ảnh CLB cho khách xem và tải về, nhân viên chốt ca, quản lý theo dõi từng nhân viên; khách đăng nhập bằng số điện thoại, xem số viên còn lại và mua gói tập luyện online; nhân viên bán gói tại quầy, mở lượt bắn, bấm no target, thu vỏ và kiểm kho cuối ngày; chủ sửa gói, giá, súng, huấn luyện viên, nhập kho và xem báo cáo; in biểu mẫu A4 tự điền sẵn (cam kết an toàn, phiếu bàn giao súng đạn, thẻ kho, biên bản kiểm kê). Giao diện kiểu phần mềm bán hàng POS, menu bên trái, màu cam và trắng.">
+<meta name="claude:search" content="Bản demo ứng dụng trường bắn đĩa bay, có mục đặt lịch theo ca và thuê huấn luyện viên riêng: mọi người đăng nhập bằng số điện thoại và mật khẩu, chỉ thấy phần việc của mình; hồ sơ khách bắt buộc đủ thông tin, hạng khách hàng có ưu đãi, mã giảm giá, album ảnh CLB cho khách xem và tải về, nhân viên chốt ca, quản lý theo dõi từng nhân viên; khách đăng nhập bằng số điện thoại, xem số viên còn lại và mua gói tập luyện online; nhân viên bán gói tại quầy, mở lượt bắn, bấm no target, thu vỏ và kiểm kho cuối ngày; chủ sửa gói, giá, súng, huấn luyện viên, nhập kho và xem báo cáo; in biểu mẫu A4 tự điền sẵn (cam kết an toàn, phiếu bàn giao súng đạn, thẻ kho, biên bản kiểm kê). Giao diện kiểu phần mềm bán hàng POS, menu bên trái, màu cam và trắng.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icons/icon-192.png">
@@ -791,7 +791,7 @@ function repTable1(r,k){const c=x=>x==null?'':x.toLocaleString('vi-VN'),w=r.act&
   ${k==='dan'?`<tr class="${r.shell>0?'bad':''}"><td>Vỏ đạn thiếu (lượt đã xong)</td><td class="n">${c(r.shell)}</td></tr>`:''}
   </tbody></table></div>`}
 /* hồ sơ khách */
-const REQ=[['name','Họ tên'],['phone','Số điện thoại'],['cccd','Số CCCD 12 số'],['dob','Ngày sinh'],['addr','Địa chỉ'],['imgF','Ảnh CCCD mặt trước'],['imgB','Ảnh CCCD mặt sau'],['consent','Khách đồng ý lưu thông tin']];
+const REQ=[['name','Họ tên'],['phone','Số điện thoại'],['cccd','Số CCCD 12 số'],['dob','Ngày sinh'],['addr','Địa chỉ'],['consent','Khách đồng ý lưu thông tin']];
 const missing=c=>REQ.filter(([k])=>!c[k]||(k==='cccd'&&!/^\d{12}$/.test(c[k]))).map(x=>x[1]);
 const full=c=>!missing(c).length;
 const img=u=>/^data:image\/(jpeg|png|webp|svg\+xml)/.test(u||'')?esc(u):'';
@@ -801,21 +801,18 @@ function profForm(c,lockPhone){shots={imgF:c.imgF||'',imgB:c.imgB||''};
   return`<div class="row2"><div><label for="pN">Họ tên (như trên CCCD)</label><input id="pN" value="${esc(c.name||'')}" autocomplete="off"></div><div><label for="pP">Số điện thoại</label><input id="pP" inputmode="tel" value="${esc(c.phone||'')}" autocomplete="off" ${lockPhone?'readonly':''}></div></div>
   <div class="row2"><div><label for="pC">Số CCCD (12 số)</label><input id="pC" inputmode="numeric" maxlength="12" value="${esc(c.cccd||'')}" autocomplete="off"></div><div><label for="pD">Ngày sinh</label><input id="pD" type="date" value="${esc(c.dob||'')}"></div></div>
   <label for="pA">Địa chỉ thường trú</label><input id="pA" value="${esc(c.addr||'')}" autocomplete="off">
-  <label>Ảnh CCCD – bấm vào ô để chụp hoặc chọn ảnh</label>
-  <div class="ph2">${[['imgF','Mặt trước'],['imgB','Mặt sau']].map(([k,l])=>`<label class="shot" data-k="${k}">${img(c[k])?`<img alt="CCCD ${l}" src="${img(c[k])}">`:`<span>+ ${l}</span>`}<input type="file" accept="image/*" capture="environment" data-shot="${k}" aria-label="Chụp CCCD ${l}"></label>`).join('')}</div>
   <label for="pMT">Loại khách</label><select id="pMT" onchange="document.getElementById('pLDx').hidden=this.value!=='ld';document.getElementById('pMTx').hidden=this.value!=='ct'">${Object.entries(MT3).map(([k,l])=>`<option value="${k}" ${mtOf(c)===k?'selected':''}>${l}</option>`).join('')}</select>
   <div id="pLDx" ${mtOf(c)==='ld'?'':'hidden'}><label>Hạng hội viên liên đoàn</label><div class="chips">${Object.entries(FLV).map(([k,l])=>`<label class="chk" style="margin:0 12px 0 0"><input type="radio" name="pLv" value="${k}" ${flv(c)===k?'checked':''}> Hội viên ${l.toLowerCase()}</label>`).join('')}</div></div>
   <div id="pMTx" ${mtOf(c)==='ct'?'':'hidden'}><label for="pFN">Số thẻ / ghi chú hội viên công ty (không bắt buộc)</label><input id="pFN" value="${esc(c.coNo||'')}" placeholder="VD: CTY-045" autocomplete="off"></div>
-  <label class="chk"><input type="checkbox" id="pOk" ${c.consent?'checked':''}> Khách đồng ý cho trường bắn lưu thông tin và ảnh CCCD</label>`}
+  <label class="chk"><input type="checkbox" id="pOk" ${c.consent?'checked':''}> Khách đồng ý cho trường bắn lưu thông tin cá nhân</label>`}
 function readProf(exId){
-  const o={name:$('pN').value.trim(),phone:$('pP').value.replace(/\s/g,''),cccd:$('pC').value.replace(/\D/g,''),dob:$('pD').value,addr:$('pA').value.trim(),imgF:shots.imgF,imgB:shots.imgB,consent:$('pOk').checked,mt:$('pMT').value};const fn=$('pFN').value.trim(),lv=document.querySelector('input[name=pLv]:checked');o.fedLv=o.mt==='ld'?(lv?lv.value:'tt'):'';o.fedNo='';o.coNo=o.mt==='ct'?fn:'';
+  const o={name:$('pN').value.trim(),phone:$('pP').value.replace(/\s/g,''),cccd:$('pC').value.replace(/\D/g,''),dob:$('pD').value,addr:$('pA').value.trim(),consent:$('pOk').checked,mt:$('pMT').value};const fn=$('pFN').value.trim(),lv=document.querySelector('input[name=pLv]:checked');o.fedLv=o.mt==='ld'?(lv?lv.value:'tt'):'';o.fedNo='';o.coNo=o.mt==='ct'?fn:'';
   const m=missing(o);if(m.length){toast('Còn thiếu: '+m.join(', '));return null}
   if(D.cus.some(c=>c.id!==exId&&c.phone===o.phone)){toast('Số điện thoại này đã có hồ sơ');return null}
   if(D.cus.some(c=>c.id!==exId&&c.cccd===o.cccd)){toast('Số CCCD này đã có hồ sơ');return null}
   return o}
 async function shrink(file,mx=900,ql=.6){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,mx/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',ql)}finally{URL.revokeObjectURL(u)}}
-function profView(c){return`<p>${profStatus(c)}</p><table><tbody>${[['Họ tên',c.name],['Số điện thoại',c.phone],['Số CCCD',c.cccd],['Ngày sinh',c.dob?c.dob.split('-').reverse().join('/'):''],['Địa chỉ',c.addr]].map(([k,v])=>`<tr><td class="meta">${k}</td><td>${esc(v||'—')}</td></tr>`).join('')}</tbody></table>
-  <div class="thumbs">${['imgF','imgB'].map(k=>img(c[k])?`<img alt="Ảnh CCCD" src="${img(c[k])}">`:'<div class="empty" style="padding:12px">Chưa có ảnh</div>').join('')}</div>`}
+function profView(c){return`<p>${profStatus(c)}</p><table><tbody>${[['Họ tên',c.name],['Số điện thoại',c.phone],['Số CCCD',c.cccd],['Ngày sinh',c.dob?c.dob.split('-').reverse().join('/'):''],['Địa chỉ',c.addr]].map(([k,v])=>`<tr><td class="meta">${k}</td><td>${esc(v||'—')}</td></tr>`).join('')}</tbody></table>`}
 
 /* thống kê theo nhân viên */
 const guideOf=s=>s.guide||s.staff;
@@ -834,7 +831,7 @@ const gunOpts=sel=>D.guns.filter(g=>g.on!==false||g.id===sel).map(g=>`<option va
 const pwHash=(ph,pw)=>{let h=2166136261;const t='bd:'+ph+':'+pw;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}let g=h>>>0;for(let k=0;k<3;k++){g=Math.imul(g^(g>>>13),2654435761)>>>0}return(h>>>0).toString(36)+g.toString(36)};
 const newPin=()=>String(Math.floor(100000+Math.random()*900000));
 function setPw(ph,pw,tmp){D.pw=D.pw||{};D.pw[ph]={h:pwHash(ph,pw),tmp:!!tmp,fail:0,lock:0}}
-function ensurePw(){TY('dan');ARM();if(D.cfg&&D.cfg.fedPct===undefined){D.cfg.fedPct=10;D.cfg.fedBase='pk';const S={c1:{mt:'ld',fedLv:'cc'},c3:{mt:'ld',fedLv:'tt'},c2:{mt:'ct',coNo:'CTY-012'}};D.cus.forEach(c=>{if(S[c.id]&&!c.mt)Object.assign(c,S[c.id])})}
+function ensurePw(){TY('dan');ARM();if(!D.cfg.noImg){D.cus.forEach(c=>{delete c.imgF;delete c.imgB});D.cfg.noImg=1}if(D.cfg&&D.cfg.fedPct===undefined){D.cfg.fedPct=10;D.cfg.fedBase='pk';const S={c1:{mt:'ld',fedLv:'cc'},c3:{mt:'ld',fedLv:'tt'},c2:{mt:'ct',coNo:'CTY-012'}};D.cus.forEach(c=>{if(S[c.id]&&!c.mt)Object.assign(c,S[c.id])})}
   if(D.pw)return;D.pw={};[...D.staff,...D.coaches,...D.cus].forEach(x=>{if(x.phone&&x.id!=='walkin')setPw(x.phone,'123456',false)})}
 function issuePin(c){const pin=newPin();setPw(c.phone,pin,true);c.pinTmp=pin;return pin}
 function vLogin(){
@@ -878,7 +875,7 @@ function vKhach(){
   const c=cus(me.uid),b=bal(me.uid),myS=D.ses.filter(s=>s.cus===me.uid).sort((a,b)=>b.start-a.start),myB=D.buys.filter(x=>x.cus===me.uid).sort((a,b)=>b.ts-a.ts);
   const nt=nextTier(me.uid),sp=spent(me.uid),tr=tierOf(me.uid);
   if(!full(c))return`<div class="grid2"><div class="bal"><div>Xin chào ${esc(c.name)}</div><div class="big" style="margin-top:10px">${b} <span>viên đạn</span> · ${balD(c.id)} <span>đĩa</span></div><div>còn lại trong ví</div></div>
-    <form class="box" data-f="myprof"><h2>Hoàn thiện hồ sơ</h2><p class="meta">Theo quy định của trường bắn, khách cần đủ thông tin và ảnh CCCD trước khi mua gói và vào bắn.</p>${profForm(c,true)}<button class="pri full">Lưu hồ sơ</button><p style="margin-top:10px">${profStatus(c)}</p></form></div>`;
+    <form class="box" data-f="myprof"><h2>Hoàn thiện hồ sơ</h2><p class="meta">Theo quy định của trường bắn, khách cần đủ thông tin cá nhân trước khi mua gói và vào bắn.</p>${profForm(c,true)}<button class="pri full">Lưu hồ sơ</button><p style="margin-top:10px">${profStatus(c)}</p></form></div>`;
   const info=me.editProf?`<form class="box" data-f="myprof"><h2>Sửa thông tin</h2>${profForm(c,true)}<div class="acts"><button type="button" data-a="profCancel">Hủy</button><button class="pri">Lưu</button></div></form>`
     :`<div class="box"><div class="lane"><h2 style="margin:0">Thông tin cá nhân</h2><button type="button" class="sm" data-a="profEdit">Sửa</button></div>
     <dl class="kv"><dt>Họ tên</dt><dd>${esc(c.name)}</dd><dt>Số điện thoại</dt><dd>${esc(c.phone)}</dd><dt>CCCD</dt><dd>${c.cccd?'•••• •••• '+esc(String(c.cccd).slice(-4)):'—'}</dd><dt>Ngày sinh</dt><dd>${c.dob?esc(c.dob.split('-').reverse().join('/')):'—'}</dd><dt>Địa chỉ</dt><dd>${esc(c.addr||'—')}</dd><dt>Hạng</dt><dd>${tierBadge(me.uid)}</dd></dl>
@@ -1859,7 +1856,7 @@ document.addEventListener('click',e=>{
   else if(a==='cancelPay'){me.pay=null;render()}
   else if(a==='paid'){const p=D.pk.find(x=>x.id===me.buy.pk);const y=me.pay;D.buys.push({id:uid(),cus:me.uid,n:p.n,nd:pD(p),gun:me.buy.gun,coach:'h0',base:y.base,tierDisc:y.tierDisc,codeDisc:y.codeDisc,code:y.code,total:y.total,ch:'online',ts:Date.now(),staff:''});me.pay=null;me.buy.code='';render();toast(`Đã nhận tiền, cộng ${p.n} viên và ${p.n} đĩa vào tài khoản`)}
   else if(a==='pick'){me.pick=id;me.pickHire=null;if(me.pos)me.pos.fire=false;render()}
-  else if(a==='newCus')dlg(`<h2>Khách mới</h2><p class="meta">Cần đủ 100% thông tin và ảnh CCCD.</p>${profForm({})}`,()=>{
+  else if(a==='newCus')dlg(`<h2>Khách mới</h2><p class="meta">Cần đủ 100% thông tin.</p>${profForm({})}`,()=>{
     const o=readProf(null);if(!o)return false;const c={id:uid(),...o,mt:o.mt||'le'};D.cus.push(c);ensurePw();const pin=issuePin(c);me.pick=c.id;me.q=c.phone;if(view==='kh')me.kSel=c.id;toast('Đã tạo hồ sơ '+c.name+' · mã PIN tạm '+pin);autoPr({f:'bm01',cus:c.id})});
   else if(a==='prof'){const c=D.cus.find(x=>x.id===id);if(!c)return;
     dlg(`<h2>Hồ sơ khách</h2>${profForm(c)}<p style="margin-top:10px">${profStatus(c)}</p>`,()=>{const o=readProf(c.id);if(!o)return false;Object.assign(c,o);toast('Đã lưu hồ sơ '+c.name)})}
