@@ -548,6 +548,10 @@ nav a[aria-current]{box-shadow:0 3px 10px rgba(249,115,22,.25)}
 .sheet.p80{width:80mm!important;min-height:0!important;padding:3mm!important}
 
 .sbars>div{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:4px 0;font-size:13px}.sbars i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#f97316,#fb923c)}.sbars b{white-space:nowrap}
+
+.notes .ntf{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.notes .ntf>div{flex:1;min-width:0}.notes .ntf p{margin:2px 0;font-size:14px;color:var(--mute)}.notes .ntf small{font-size:12px;color:var(--mute)}
+.notes .nti{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#f4f3f0;color:#78716c}.notes .ntf.new .nti{background:#fff1e6;color:#ea580c}.notes .ntf.new b{color:#c2410c}.notes .ntf b{font-size:15px;font-style:normal;text-transform:none;letter-spacing:0;line-height:1.3;display:block}
+.nbad{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:#ef4444;color:#fff;font-size:13px;font-style:normal;vertical-align:middle;margin-left:6px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <div class="shell"><aside id="side">
@@ -859,6 +863,16 @@ function vLogin(){
 }
 
 /* ---------- KHÁCH ---------- */
+function myNotes(id){const N=[],td=day(Date.now()),tm=day(Date.now()+864e5);
+  billList().filter(([k,L])=>L[0].cus===id).forEach(([k,L])=>{const t=L.reduce((a,b)=>a+b.total,0),n=L.reduce((a,b)=>a+(b.n||0),0),nd=L.reduce((a,b)=>a+bD(b),0);N.push({ts:L[0].ts,ic:'buy',t:'Thanh toán thành công '+vnd(t),m:(n||nd?`Đã cộng ${n} viên · ${nd} đĩa vào ví. `:'')+L.map(b=>bLine(b)[0].replace(/<[^>]+>/g,'')).join(', ')})});
+  D.ses.filter(s=>s.cus===id&&s.end).forEach(s=>N.push({ts:s.end,ic:'shot',t:`Kết thúc lượt bắn ở trạm ${s.st}`,m:`Đã bắn ${fired(s)} viên · ${firedD(s)} đĩa${s.nt?` (thêm ${s.nt} đĩa no target không trừ ví)`:''}.`}));
+  D.books.filter(b=>b.cus===id&&liveBk(b)).forEach(b=>{N.push({ts:b.ts||dayStart(b.date),ic:'cal',t:'Đã nhận lịch đặt',m:`${fmtD(b.date)} lúc ${b.time}${b.hire?' · có HLV':''}. Trường sẽ chuẩn bị trạm cho bạn.`});
+    if(b.status==='booked'&&(b.date===td||b.date===tm))N.push({ts:Date.now()-1,ic:'bell',t:`Nhắc lịch: ${b.date===td?'hôm nay':'ngày mai'} ${b.time}`,m:'Nhớ mang CCCD. Đến sớm 10 phút để làm thủ tục an toàn.',hot:1})});
+  const b=bal(id),bd=balD(id);if(b<=10||bd<=10)N.push({ts:Date.now()-2,ic:'low',t:b<=0&&bd<=0?'Ví đã hết đạn, đĩa':'Ví sắp hết',m:`Còn ${b} viên · ${bd} đĩa. Mua thêm gói tập luyện ở tab Mua gói.`,hot:1,go:'mua'});
+  return N.sort((x,y)=>y.ts-x.ts)}
+function noteBox(id){const c=cus(id),N=myNotes(id),seen=c.nSeen||0,isN=n=>n.hot||n.ts>seen,un=N.filter(isN).length,all=!!D.me.nAll,ic={buy:'M3 6h18l-2 12H5zM8 6V4h8v2',shot:'M12 2v4M12 18v4M2 12h4M18 12h4M12 8a4 4 0 100 8 4 4 0 000-8',cal:'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4',bell:'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0',low:'M12 3l9 16H3zM12 10v4M12 17v.5'};
+  return`<div class="box notes"><div class="lane"><h2 style="margin:0">Thông báo ${un?`<span class="nbad">${un}</span>`:''}</h2>${N.some(n=>n.ts>seen&&!n.hot)?'<button type="button" class="sm" data-a="noteRead">Đã xem hết</button>':''}</div>
+  ${N.length?N.slice(0,all?30:3).map(n=>`<div class="ntf ${isN(n)?'new':''}"><span class="nti"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic[n.ic]}"/></svg></span><div><b>${esc(n.t)}</b><p>${esc(n.m)}</p>${n.hot?'':`<small>${dmy(n.ts)} ${hm(n.ts)}</small>`}</div>${n.go?`<a class="sm btnlike" href="#${n.go}">Mua gói</a>`:''}</div>`).join('')+(N.length>3&&!all?`<button type="button" class="sm" data-a="noteAll">Xem tất cả (${N.length})</button>`:''):'<p class="meta">Chưa có thông báo.</p>'}</div>`}
 function vKhach(){
   const me=D.me;
   const c=cus(me.uid),b=bal(me.uid),myS=D.ses.filter(s=>s.cus===me.uid).sort((a,b)=>b.start-a.start),myB=D.buys.filter(x=>x.cus===me.uid).sort((a,b)=>b.ts-a.ts);
@@ -869,7 +883,7 @@ function vKhach(){
     :`<div class="box"><div class="lane"><h2 style="margin:0">Thông tin cá nhân</h2><button type="button" class="sm" data-a="profEdit">Sửa</button></div>
     <dl class="kv"><dt>Họ tên</dt><dd>${esc(c.name)}</dd><dt>Số điện thoại</dt><dd>${esc(c.phone)}</dd><dt>CCCD</dt><dd>${c.cccd?'•••• •••• '+esc(String(c.cccd).slice(-4)):'—'}</dd><dt>Ngày sinh</dt><dd>${c.dob?esc(c.dob.split('-').reverse().join('/')):'—'}</dd><dt>Địa chỉ</dt><dd>${esc(c.addr||'—')}</dd><dt>Hạng</dt><dd>${tierBadge(me.uid)}</dd></dl>
     <p style="margin-top:10px">${profStatus(c)}</p></div>`;
-  return`<div class="grid2"><div>
+  return noteBox(me.uid)+`<div class="grid2"><div>
     <div class="bal"><div class="lane"><span>Ví đạn · ${esc(c.name)}</span>${tierBadge(me.uid)}</div>
       <div class="big" style="margin-top:10px">${b} <span>viên đạn</span> · ${balD(c.id)} <span>đĩa</span></div><div>còn lại trong ví</div>
       <div style="margin-top:14px;font-size:14px">${tr.disc?`Hạng ${esc(tr.name)}: giảm ${tr.disc}% mọi gói. `:''}${nt?`Chi tiêu thêm ${vnd(nt.min-sp)} để lên hạng ${esc(nt.name)} (giảm ${nt.disc}%).`:'Bạn đang ở hạng cao nhất.'}</div>
@@ -1889,6 +1903,8 @@ document.addEventListener('click',e=>{
   else if(a==='tyDel'){const k=b.dataset.k,L=TY(k),t=L.find(x=>x.id===id);if(!t)return;const used=D.moves.some(m=>m.kind===k&&tyOf(m)===id)||D.ses.some(x=>sTy(x,k)===id);if(used){toast('Loại này đã có nhập xuất, chỉ ẩn được để giữ lịch sử');return}if(L.length<=1){toast('Phải còn ít nhất 1 loại');return}L.splice(L.indexOf(t),1);render();toast('Đã xóa '+t.name)}
   else if(a==='bkDown'){if(me.role!=='owner')return;D.cfg.lastBk=Date.now();save();const n=new Date(),p=x=>String(x).padStart(2,'0');saveFile(`hnclay-saoluu-${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}-${p(n.getHours())}${p(n.getMinutes())}.json`,new Blob([JSON.stringify(D)],{type:'application/json'}));render();toast('Đã tạo file sao lưu. Cất file vào Google Drive hoặc USB')}
   else if(a==='goto'){const[w,x,y]=id.split(':');if(w==='xh'){me.khoTab='xh';me.xSub=x;if(y)me.repDay=y;location.hash='kho'}else if(w==='kho'){me.khoTab=x;me.kSub=y||'tq';location.hash='kho'}else if(w==='chu'){me.chuT=x;location.hash='chu'}else location.hash=w;render();window.scrollTo(0,0)}
+  else if(a==='noteRead'){const c=cus(me.uid);if(c){c.nSeen=Date.now();render()}}
+  else if(a==='noteAll'){me.nAll=1;render()}
   else if(a==='armAdd'){if(me.role!=='owner')return;ARM().push({id:uid(),name:'Súng mới',sn:'',lic:'',org:'',on:true});render();toast('Đã thêm 1 dòng, điền tên, số hiệu, giấy phép')}
   else if(a==='armTog'){const g=ARM().find(x=>x.id===id);if(!g)return;if(g.on!==false&&gunOut(id)){toast('Súng đang ở quầy, nhận lại rồi mới ẩn được');return}g.on=g.on===false;render()}
   else if(a==='armDel'){const L=ARM(),g=L.find(x=>x.id===id);if(!g)return;if(D.gmv.some(m=>m.gid===id)){toast('Súng đã từng xuất, chỉ ẩn được để giữ lịch sử');return}L.splice(L.indexOf(g),1);render();toast('Đã xóa '+g.name)}
