@@ -2,6 +2,12 @@
 
 ## 23/12/2026
 
+### Đợt 4
+- **Ẩn số CCCD trên mọi màn hình** (cả tài khoản quản lý): chỉ hiện `xxxx xxxx` và 4 số cuối. Ô sửa hồ sơ không hiện số cũ, để trống là giữ nguyên, nhập số mới để đổi.
+  - Đủ 12 số chỉ còn in ra trên **Bản cam kết (BM-01)** và **Sổ tập luyện hằng ngày (BM-12)**. Các phiếu in khác (BM-02, BM-08) cũng che.
+- **Sổ tập luyện hằng ngày (BM-12)**: mỗi ngày 1 tờ, ghi rõ thứ, ngày tháng năm. Gồm STT, họ tên, ngày tháng năm sinh, số CCCD, giờ bắn, ghi chú (số viên). Khách bắn nhiều lượt chỉ ghi 1 dòng. Có sẵn dòng trống để viết tay.
+  - In ngay sau phiếu hoàn kho cuối ngày hoặc phiếu chốt ca (nút "Tiếp: in sổ tập luyện ngày"), hoặc ở Kho → Xuất ngày & hoàn kho, chọn ngày bất kỳ để in lại.
+
 ### Đợt 3: bổ sung cho vận hành thật
 - **Hủy phiếu thu** (Quản lý → Hủy phiếu thu): chỉ quản lý, bắt buộc ghi lý do. Ví đạn, đĩa và kho hàng tự trừ lại. Không cho hủy khi khách đã dùng đạn của phiếu, gói HLV đã dùng hoặc đặt lịch, hay giao dịch online. Phiếu đã hủy vẫn lưu để đối chiếu.
 - **Đếm tiền mặt khi chốt ca**: nhân viên nhập số tiền đếm được, app so với số thu theo máy, ra thừa hoặc thiếu, in phiếu chốt ca và bàn giao tiền (BG-CA). Quản lý thấy cột "Đếm được / Lệch" và cảnh báo khi lệch.

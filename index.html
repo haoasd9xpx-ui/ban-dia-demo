@@ -972,6 +972,7 @@ function repTable1(r,k){const c=x=>x==null?'':x.toLocaleString('vi-VN'),w=r.act&
   ${k==='dan'?`<tr class="${r.shell>0?'bad':''}"><td>Vỏ đạn thiếu (lượt đã xong)</td><td class="n">${c(r.shell)}</td></tr>`:''}
   </tbody></table></div>`}
 /* hồ sơ khách */
+const mC=x=>x?'xxxx xxxx '+String(x).slice(-4):'';
 const REQ=[['name','Họ tên'],['phone','Số điện thoại'],['cccd','Số CCCD 12 số'],['dob','Ngày sinh'],['addr','Địa chỉ'],['consent','Khách đồng ý lưu thông tin']];
 const missing=c=>REQ.filter(([k])=>!c[k]||(k==='cccd'&&!/^\d{12}$/.test(c[k]))).map(x=>x[1]);
 const full=c=>!missing(c).length;
@@ -980,7 +981,7 @@ const profStatus=c=>{const m=missing(c);return m.length?`<span class="miss">Hồ
 let shots={};
 function profForm(c,lockPhone){shots={imgF:c.imgF||'',imgB:c.imgB||''};
   return`<div class="row2"><div><label for="pN">Họ tên (như trên CCCD)</label><input id="pN" value="${esc(c.name||'')}" autocomplete="off"></div><div><label for="pP">Số điện thoại</label><input id="pP" inputmode="tel" value="${esc(c.phone||'')}" autocomplete="off" ${lockPhone?'readonly':''}></div></div>
-  <div class="row2"><div><label for="pC">Số CCCD (12 số)</label><input id="pC" inputmode="numeric" maxlength="12" value="${esc(c.cccd||'')}" autocomplete="off"></div><div><label for="pD">Ngày sinh</label><input id="pD" type="date" value="${esc(c.dob||'')}"></div></div>
+  <div class="row2"><div><label for="pC">Số CCCD (12 số)</label><input id="pC" inputmode="numeric" maxlength="12" value="" placeholder="${c.cccd?'Đã lưu: '+mC(c.cccd)+' · nhập lại để đổi':'12 số trên thẻ'}" autocomplete="off"></div><div><label for="pD">Ngày sinh</label><input id="pD" type="date" value="${esc(c.dob||'')}"></div></div>
   <label for="pA">Địa chỉ thường trú</label><input id="pA" value="${esc(c.addr||'')}" autocomplete="off">
   <label for="pMT">Loại khách</label><select id="pMT" onchange="document.getElementById('pLDx').hidden=this.value!=='ld';document.getElementById('pMTx').hidden=this.value!=='ct'">${Object.entries(MT3).map(([k,l])=>`<option value="${k}" ${mtOf(c)===k?'selected':''}>${l}</option>`).join('')}</select>
   <div id="pLDx" ${mtOf(c)==='ld'?'':'hidden'}><label>Hạng hội viên liên đoàn</label><div class="chips">${Object.entries(FLV).map(([k,l])=>`<label class="chk" style="margin:0 12px 0 0"><input type="radio" name="pLv" value="${k}" ${flv(c)===k?'checked':''}> Hội viên ${l.toLowerCase()}</label>`).join('')}</div></div>
@@ -988,12 +989,12 @@ function profForm(c,lockPhone){shots={imgF:c.imgF||'',imgB:c.imgB||''};
   <label class="chk"><input type="checkbox" id="pOk" ${c.consent?'checked':''}> Khách đồng ý cho trường bắn lưu thông tin cá nhân</label>`}
 function readProf(exId){
   const o={name:$('pN').value.trim(),phone:$('pP').value.replace(/\s/g,''),cccd:$('pC').value.replace(/\D/g,''),dob:$('pD').value,addr:$('pA').value.trim(),consent:$('pOk').checked,mt:$('pMT').value};const fn=$('pFN').value.trim(),lv=document.querySelector('input[name=pLv]:checked');o.fedLv=o.mt==='ld'?(lv?lv.value:'tt'):'';o.fedNo='';o.coNo=o.mt==='ct'?fn:'';
-  const m=missing(o);if(m.length){toast('Còn thiếu: '+m.join(', '));return null}
+  if(!o.cccd&&exId){const ex=D.cus.find(x=>x.id===exId);if(ex&&ex.cccd)o.cccd=ex.cccd}const m=missing(o);if(m.length){toast('Còn thiếu: '+m.join(', '));return null}
   if(D.cus.some(c=>c.id!==exId&&c.phone===o.phone)){toast('Số điện thoại này đã có hồ sơ');return null}
   if(D.cus.some(c=>c.id!==exId&&c.cccd===o.cccd)){toast('Số CCCD này đã có hồ sơ');return null}
   return o}
 async function shrink(file,mx=900,ql=.6){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,mx/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',ql)}finally{URL.revokeObjectURL(u)}}
-function profView(c){return`<p>${profStatus(c)}</p><table><tbody>${[['Họ tên',c.name],['Số điện thoại',c.phone],['Số CCCD',c.cccd],['Ngày sinh',c.dob?c.dob.split('-').reverse().join('/'):''],['Địa chỉ',c.addr]].map(([k,v])=>`<tr><td class="meta">${k}</td><td>${esc(v||'—')}</td></tr>`).join('')}</tbody></table>`}
+function profView(c){return`<p>${profStatus(c)}</p><table><tbody>${[['Họ tên',c.name],['Số điện thoại',c.phone],['Số CCCD',mC(c.cccd)],['Ngày sinh',c.dob?c.dob.split('-').reverse().join('/'):''],['Địa chỉ',c.addr]].map(([k,v])=>`<tr><td class="meta">${k}</td><td>${esc(v||'—')}</td></tr>`).join('')}</tbody></table>`}
 
 /* thống kê theo nhân viên */
 const guideOf=s=>s.guide||s.staff;
@@ -1061,7 +1062,7 @@ function vKhach(){
     <form class="box" data-f="myprof"><h2>Hoàn thiện hồ sơ</h2><p class="meta">Theo quy định của trường bắn, khách cần đủ thông tin cá nhân trước khi mua gói và vào bắn.</p>${profForm(c,true)}<button class="pri full">Lưu hồ sơ</button><p style="margin-top:10px">${profStatus(c)}</p></form></div>`;
   const info=me.editProf?`<form class="box" data-f="myprof"><h2>Sửa thông tin</h2>${profForm(c,true)}<div class="acts"><button type="button" data-a="profCancel">Hủy</button><button class="pri">Lưu</button></div></form>`
     :`<div class="box"><div class="lane"><h2 style="margin:0">Thông tin cá nhân</h2><button type="button" class="sm" data-a="profEdit">Sửa</button></div>
-    <dl class="kv"><dt>Họ tên</dt><dd>${esc(c.name)}</dd><dt>Số điện thoại</dt><dd>${esc(c.phone)}</dd><dt>CCCD</dt><dd>${c.cccd?'•••• •••• '+esc(String(c.cccd).slice(-4)):'—'}</dd><dt>Ngày sinh</dt><dd>${c.dob?esc(c.dob.split('-').reverse().join('/')):'—'}</dd><dt>Địa chỉ</dt><dd>${esc(c.addr||'—')}</dd><dt>Hạng</dt><dd>${tierBadge(me.uid)}</dd></dl>
+    <dl class="kv"><dt>Họ tên</dt><dd>${esc(c.name)}</dd><dt>Số điện thoại</dt><dd>${esc(c.phone)}</dd><dt>CCCD</dt><dd>${c.cccd?esc(mC(c.cccd)):'—'}</dd><dt>Ngày sinh</dt><dd>${c.dob?esc(c.dob.split('-').reverse().join('/')):'—'}</dd><dt>Địa chỉ</dt><dd>${esc(c.addr||'—')}</dd><dt>Hạng</dt><dd>${tierBadge(me.uid)}</dd></dl>
     <p style="margin-top:10px">${profStatus(c)}</p></div>`;
   return noteBox(me.uid)+rateBox(me.uid)+`<div class="grid2"><div>
     <div class="bal"><div class="lane"><span>Ví đạn · ${esc(c.name)}</span>${tierBadge(me.uid)}</div>
@@ -1183,7 +1184,7 @@ function vNV(){
       ${q&&!found.length?'<p class="meta">Không thấy khách. Tạo khách mới bên dưới.</p>':''}</div>
       <button type="button" class="full" data-a="newCus">+ Khách mới</button>
     </div>
-    ${pc?`<div class="box"><div class="lane"><h3 style="margin:0">${esc(pc.name)}</h3><span class="tagc">${wTxt(pc.id)}</span></div><p class="meta">${tierBadge(pc.id)} ${esc(pc.phone)}${pc.cccd?' · CCCD '+esc(pc.cccd):''}</p>
+    ${pc?`<div class="box"><div class="lane"><h3 style="margin:0">${esc(pc.name)}</h3><span class="tagc">${wTxt(pc.id)}</span></div><p class="meta">${tierBadge(pc.id)} ${esc(pc.phone)}${pc.cccd?' · CCCD '+esc(mC(pc.cccd)):''}</p>
       <p style="margin:6px 0">${profStatus(pc)}</p>
       <div class="wbox"><div><span>Ví đạn</span><b>${bal(pc.id)} · ${balD(pc.id)}</b><small>viên · đĩa</small></div>${ledger(pc.id).length?ledgerRows(ledger(pc.id),4)+`<button type="button" class="sm" data-a="ledAll" data-id="${esc(pc.id)}">Xem cả sổ ví</button>`:'<p class="meta">Chưa có biến động.</p>'}</div>
       ${openHires(pc.id).length?`<p class="meta">HLV đã thuê: ${openHires(pc.id).map(x=>esc(coach(x.coach).name)+' còn '+hireLeft(x)+' buổi').join(', ')}</p>`:''}
@@ -1557,6 +1558,7 @@ const FORMS=[
   {id:'bm05',code:'BM-05',name:'Sổ nhập – xuất – tồn theo ngày',pg:'A4',src:'day'},
   {id:'bm06',code:'BM-06',name:'Phiếu yêu cầu cấp phát ra quầy',pg:'A4',src:'day'},
   {id:'hd80',code:'PT-80',name:'Phiếu thu khổ 80mm (máy in nhiệt)',pg:'R80',src:'bill'},
+  {id:'bm12',code:'BM-12',name:'Sổ tập luyện hằng ngày (danh sách khách bắn trong ngày)',pg:'A4',src:'day'},
   {id:'bm11',code:'BM-11',name:'Biên bản xử lý vỏ đạn',pg:'A4',src:null},
   {id:'bg',code:'BG',name:'Báo giá cho đoàn',pg:'A4',src:null},
   {id:'ca',code:'BG-CA',name:'Phiếu chốt ca & bàn giao tiền',pg:'A4',src:null},
@@ -1624,7 +1626,7 @@ function sesFacts(s){const c=cus(s.cus),L=slog(s),out=L.filter(x=>x.t!=='tra').r
   return{c,date:dd(s.start),st:s.st,gun:gun(s.gun).name,coach:s.coach&&s.coach!=='h0'?coach(s.coach).name:'HLV cơ bản',ref:guideOf(s),out:s.end?out:null,shot:s.end?f:null,cas:s.end?s.cas:null,ret:s.end?s.ret:null,outD:s.end?outD:null,retD:s.end?retD(s):null,clay:s.end?firedD(s)+s.nt:null,nt:s.nt,staff:s.staff,start:s.start,end:s.end}}
 function docBM02(s){const x=s?sesFacts(s):{c:{}};const c=x.c;
   return pHead(false,'Mẫu số: BM-02')+pTitle('PHIẾU BÀN GIAO SÚNG ĐẠN VÀ THU HỒI VỎ ĐẠN',`Số phiếu: ${s?'PBG-'+esc(s.id.toUpperCase()):'PBG-20..../........'} | Ngày: ${x.date||'...../...../20.....'} | Bệ bắn số: ${x.st?esc(x.st):'......'}`)
-  +pH('I. THÔNG TIN NGƯỜI BẮN')+pT(null,[[`Họ và tên: ${fv(c.name,30)}`,`CCCD/Hộ chiếu: ${fv(c.cccd,16)}`],[`Số điện thoại: ${fv(c.phone,24)}`,`Huấn luyện viên: ${fv(x.coach,20)}`],[{span:2,t:`Trọng tài sân bắn: ${fv(x.ref,40)}`}]],{w:[52,48],cls:'info'})
+  +pH('I. THÔNG TIN NGƯỜI BẮN')+pT(null,[[`Họ và tên: ${fv(c.name,30)}`,`CCCD/Hộ chiếu: ${fv(mC(c.cccd),16)}`],[`Số điện thoại: ${fv(c.phone,24)}`,`Huấn luyện viên: ${fv(x.coach,20)}`],[{span:2,t:`Trọng tài sân bắn: ${fv(x.ref,40)}`}]],{w:[52,48],cls:'info'})
   +pH('II. CHI TIẾT BÀN GIAO VÀ THU HỒI')+pT(['STT','Trang thiết bị / vật tư','ĐVT','Số xuất','Số thu hồi / đã dùng'],[
     ['1',`Súng bắn đĩa bay: ${x.gun?`<b class="fv">${esc(x.gun)}</b>`:''}, số hiệu: ${dt(10)}`,'Khẩu','01','☐ Trả đủ, nguyên trạng'],
     ['2',`Đạn thể thao bắn đĩa bay, số lô: ${dt(8)}`,'Viên',x.out!=null?`<b class="fv">${x.out}</b>`:(s?`<b class="fv">${s.issued}</b>`:''),`Đã bắn: ${fv(x.shot,6)}`],
@@ -1696,7 +1698,7 @@ function xhTab(rd){const td=day(Date.now()),isT=rd===td,f=x=>(x||0).toLocaleStri
     ${(()=>{const G=gunsDay(rd).filter(x=>!x.back);return G.length?`<h3 style="margin-top:16px">Nhận lại súng</h3><div class="gunpick">${G.map(x=>`<label class="gchk"><input type="checkbox" class="c2g" value="${x.g.id}" checked><span><b>${esc(x.g.name)}</b><small>${x.g.sn?'Số hiệu '+esc(x.g.sn):'Chưa có số hiệu'} · xuất ${hm(x.m.ts)}</small></span></label>`).join('')}</div>`:''})()}
     <label for="c2W">Lý do hụt (nếu biết)</label><input id="c2W" autocomplete="off" placeholder="VD: 2 viên lép, 5 đĩa vỡ khi vận chuyển">
     <button class="pri full">Lưu số đếm, hoàn kho & in phiếu hoàn kho</button></form>`
-    :done?`<div class="box"><h2>Hết ca · ${fmtD(rd)}</h2><p class="okp">Đã đếm và hoàn kho cả đạn và đĩa.</p>${gunsDay(rd).filter(x=>!x.back).map(x=>`<p class="miss">Súng ${esc(x.g.name)}${x.g.sn?' ('+esc(x.g.sn)+')':''} chưa trả kho <button type="button" class="sm" data-a="armIn" data-id="${x.g.id}">Nhận lại</button></p>`).join('')}<button type="button" data-a="prHK" data-id="${rd}">In lại phiếu hoàn kho</button>${rd===day(Date.now())?`<p class="meta" style="margin-top:12px">Hết ngày rồi, nên tải file sao lưu dữ liệu.</p><button type="button" class="pri" data-a="bkDown">Tải file sao lưu</button>`:''}</div>`:`<div class="box"><h2>Hết ca · ${fmtD(rd)}</h2><p class="meta">Ngày này chưa xuất gì ra quầy.</p></div>`;
+    :done?`<div class="box"><h2>Hết ca · ${fmtD(rd)}</h2><p class="okp">Đã đếm và hoàn kho cả đạn và đĩa.</p>${gunsDay(rd).filter(x=>!x.back).map(x=>`<p class="miss">Súng ${esc(x.g.name)}${x.g.sn?' ('+esc(x.g.sn)+')':''} chưa trả kho <button type="button" class="sm" data-a="armIn" data-id="${x.g.id}">Nhận lại</button></p>`).join('')}<button type="button" data-a="prHK" data-id="${rd}">In lại phiếu hoàn kho</button> <button type="button" data-a="pfOpen" data-f="bm12">In sổ tập luyện ngày (BM-12)</button>${rd===day(Date.now())?`<p class="meta" style="margin-top:12px">Hết ngày rồi, nên tải file sao lưu dữ liệu.</p><button type="button" class="pri" data-a="bkDown">Tải file sao lưu</button>`:''}</div>`:`<div class="box"><h2>Hết ca · ${fmtD(rd)}</h2><p class="meta">Ngày này chưa xuất gì ra quầy.</p></div>`;
   const xs=['xuat','het','phieu'].includes(D.me.xSub)?D.me.xSub:'xuat',sb=`<div class="chips subtabs">${[['xuat','Xuất ra quầy'],['het','Hết ca · hoàn kho'],['phieu','Phiếu đã tạo · in lại']].map(([k,l])=>`<button type="button" data-a="xSub" data-id="${k}" aria-pressed="${xs===k}">${l}</button>`).join('')}</div>`;
   if(xs==='phieu')return sb+prHist('kho',20);
   return sb+`<div class="box" style="max-width:340px"><label for="repDx" style="margin-top:0">Ngày</label><input id="repDx" type="date" value="${rd}" data-a="repDay"></div>
@@ -1757,7 +1759,7 @@ function docBM07(d){const a=dayStart(d),e=mainBal(a+864e5);
 
 function docBM08(s){const x=s?sesFacts(s):{c:{}};const L=()=>'<span class="ln"></span>';
   return pHead(true,'Mẫu số: BM-08')+pTitle('BIÊN BẢN GHI NHẬN SỰ CỐ VÀ XỬ LÝ AN TOÀN SÂN BẮN','Số: ......./BB-SC')
-  +pT(null,[[`Thời gian xảy ra: ..... giờ ....., ngày ${x.date||'...../...../20.....'}`,`Sân bắn / bệ bắn số: ${fv(x.st,18)}`],[`Chỉ huy an toàn trường bắn (RSO): ${dt(14)}`,`Trọng tài sân bắn: ${fv(x.ref,22)}`],[`Kỹ thuật viên trực: ${dt(28)}`,`Huấn luyện viên: ${fv(x.coach,24)}`],[`Người liên quan: ${fv(x.c.name,28)}`,`CCCD/Hộ chiếu: ${fv(x.c.cccd,20)}`]],{w:[52,48],cls:'info'})
+  +pT(null,[[`Thời gian xảy ra: ..... giờ ....., ngày ${x.date||'...../...../20.....'}`,`Sân bắn / bệ bắn số: ${fv(x.st,18)}`],[`Chỉ huy an toàn trường bắn (RSO): ${dt(14)}`,`Trọng tài sân bắn: ${fv(x.ref,22)}`],[`Kỹ thuật viên trực: ${dt(28)}`,`Huấn luyện viên: ${fv(x.coach,24)}`],[`Người liên quan: ${fv(x.c.name,28)}`,`CCCD/Hộ chiếu: ${fv(mC(x.c.cccd),20)}`]],{w:[52,48],cls:'info'})
   +pH('I. NỘI DUNG SỰ CỐ')+pP('Phân loại: ☐ Súng không nổ / kẹt đạn / đạn lép &nbsp; ☐ Hỏng thiết bị bệ bắn, máy phóng đĩa &nbsp; ☐ Vi phạm quy tắc an toàn &nbsp; ☐ Có người bị thương &nbsp; ☐ Thiếu hụt súng, đạn &nbsp; ☐ Khác: '+dt(20))
   +pP('Mô tả diễn biến (theo trình tự thời gian):')+L()+L()+L()+L()+L()
   +pH('II. BIỆN PHÁP XỬ LÝ VÀ KẾT LUẬN')+pP('Xử lý tại chỗ (ngừng bắn, sơ cứu, niêm phong súng, gọi 115 / 113...):')+L()+L()+L()
@@ -1825,7 +1827,7 @@ function docSo(n){n=Math.round(n);if(!n)return'Không đồng';const ch=['không
   const u=['','nghìn','triệu','tỷ'];let g=[],i=0;while(n>0){g.push(n%1000);n=Math.floor(n/1000)}let out=[];for(i=g.length-1;i>=0;i--){if(!g[i])continue;out.push(r3(g[i],i<g.length-1)+(u[i]?' '+u[i]:''))}const s=out.join(' ')+' đồng';return s[0].toUpperCase()+s.slice(1)}
 function formHTML(f){const me=D.me,o=me.pf||{};
   const s=o.ses&&D.ses.find(x=>x.id===o.ses),c=o.cus&&D.cus.find(x=>x.id===o.cus),d=o.d||day(Date.now()),mon=o.mon||d.slice(0,7);
-  const body={qd:docQD,qt:docQT,bm01:()=>docBM01(c),bm02:()=>docBM02(s),bm03:()=>docBM03(s),bm04:()=>docBM04(o.kind||'dan',mon),bm05:()=>docBM05(d),bm06:()=>docBM06(d,o.bt),hk:()=>docHK(d),sdk:()=>docSDK(),hd80:()=>docHD80(o.bill),bm07:()=>docBM07(d),bm08:()=>docBM08(s),hd:()=>docHD(o.bill),bm09:()=>docBM09(),bm10:()=>docBM10(o.kg||D.me.kg||'all'),pc:()=>docPC(o.cw),bm11:()=>docBM11(o.sh),bg:()=>docBG(o.qt),ca:()=>docCA(o.sh)}[f.id]();
+  const body={qd:docQD,qt:docQT,bm01:()=>docBM01(c),bm02:()=>docBM02(s),bm03:()=>docBM03(s),bm04:()=>docBM04(o.kind||'dan',mon),bm05:()=>docBM05(d),bm06:()=>docBM06(d,o.bt),hk:()=>docHK(d),sdk:()=>docSDK(),hd80:()=>docHD80(o.bill),bm07:()=>docBM07(d),bm08:()=>docBM08(s),hd:()=>docHD(o.bill),bm09:()=>docBM09(),bm10:()=>docBM10(o.kg||D.me.kg||'all'),pc:()=>docPC(o.cw),bm11:()=>docBM11(o.sh),bm12:()=>docBM12(o.d||day(Date.now())),bg:()=>docBG(o.qt),ca:()=>docCA(o.sh)}[f.id]();
   return body+`<p class="foot">${esc(f.code)} – ${esc(f.name)}</p>`}
 function printDoc(f){if(f.id==='hd80')return`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>${esc(f.code)}</title><style>@page{margin:2mm}body{margin:0}${PCSS}${R80CSS}@media screen{body{background:#888}.paper{margin:12px auto;background:#fff;padding:3mm;box-shadow:0 2px 12px rgba(0,0,0,.4)}}</style></head><body><div class="paper">${formHTML(f)}</div><script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`;const p=f.code.startsWith('BM')||f.id==='hd'||f.id==='hk'||f.id==='sdk'?['210mm','297mm','13mm']:PG.A4,html=formHTML(f);
   return`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>${esc(f.code+' '+f.name)}</title><style>@page{size:${p[0]} ${p[1]};margin:${p[2]}}body{margin:0}${PCSS}@media screen{body{background:#888}.paper{width:${p[0]};min-height:${p[1]};padding:${p[2]};margin:12px auto;box-shadow:0 2px 12px rgba(0,0,0,.4)}}</style></head><body><div class="paper ${f.pg} ${f.code.startsWith('BM')?'bm':''}">${html}</div><script>addEventListener('load',()=>setTimeout(()=>print(),300))<\/script></body></html>`}
@@ -1865,7 +1867,7 @@ function openPrint(){const o=D.me.pf||(D.me.pf={f:'bm02'}),f=FORMS.find(x=>x.id=
   if(f.src==='bill'&&!o.bill){const l=billList();o.bill=l.length?l[0][0]:''}
   $('dlgf').innerHTML=`<div class="pfdlg"><h3>${esc(f.code)} · ${esc(f.name)}</h3><div class="pfctl">${srcCtl(f,o)}<p class="hint">Chữ in đậm là app tự điền; chỗ chấm chấm để viết tay khi ký. Bản demo trong Claude chặn nút "In ngay", hãy bấm "Tải về để in" rồi mở file là hộp in hiện ra. Khi chạy trên web riêng của trường, "In ngay" in thẳng.</p></div>
     <div class="sheetwrap"><div class="paper sheet ${f.id==='hd80'?'p80':'A4'} ${f.code.startsWith('BM')||f.id==='hd'||f.id==='hk'||f.id==='sdk'?'bm':''}">${formHTML(f)}</div></div>
-    <div class="foot">${(f.id==='hd'||f.id==='hd80')&&(()=>{const L=billOf(o.bill);return L&&L[0].cus!=='walkin'})()?`<button type="button" class="nextbm" data-a="pfNext" data-id="bm01">Tiếp: in bản cam kết (BM-01) →</button>`:''}<button type="button" data-x>Đóng</button><button type="button" data-a="pfPrint">In ngay</button><button type="button" class="pri" data-a="pfDl">Tải về để in</button></div></div>`;
+    <div class="foot">${(f.id==='hd'||f.id==='hd80')&&(()=>{const L=billOf(o.bill);return L&&L[0].cus!=='walkin'})()?`<button type="button" class="nextbm" data-a="pfNext" data-id="bm01">Tiếp: in bản cam kết (BM-01) →</button>`:''}${f.id==='hk'||f.id==='ca'?`<button type="button" class="nextbm" data-a="pfDay12">Tiếp: in sổ tập luyện ngày (BM-12) →</button>`:''}<button type="button" data-x>Đóng</button><button type="button" data-a="pfPrint">In ngay</button><button type="button" class="pri" data-a="pfDl">Tải về để in</button></div></div>`;
   onSubmit=null;if(!$('dlg').open)$('dlg').showModal();fitSheet()}
 
 function fitSheet(){const w=document.querySelector('#dlg .sheetwrap'),s=w&&w.querySelector('.paper.sheet');if(!s)return;s.style.zoom=1;const z=Math.min(1,(w.clientWidth-32)/s.offsetWidth);s.style.zoom=z>0?z:1}
@@ -1925,7 +1927,7 @@ function vTq(){const me=D.me,td=day(Date.now()),a=dayStart(td),b=a+864e5,own=me.
 
 /* ---------- QUẢN LÝ KHÁCH HÀNG ---------- */
 const lastSes=id=>SC(id).reduce((m,s)=>Math.max(m,s.start),0);
-const maskC=x=>x?'•••• '+String(x).slice(-4):'—';
+const maskC=x=>x?'xxxx xxxx '+String(x).slice(-4):'—';
 const CPER=[['today','Hôm nay'],['7d','7 ngày'],['30d','30 ngày'],['month','Tháng này'],['lmonth','Tháng trước'],['mon','Chọn tháng'],['rng','Từ ngày – đến ngày'],['all','Tất cả']];
 function cRange(){const me=D.me,p=me.cp||'month',t0=dayStart(day(Date.now())),n=new Date(t0),E=864e5;
   if(p==='today')return[t0,t0+E,'hôm nay'];if(p==='7d')return[t0-6*E,t0+E,'7 ngày gần nhất'];if(p==='30d')return[t0-29*E,t0+E,'30 ngày gần nhất'];
@@ -1965,7 +1967,7 @@ function vKh(){const me=D.me,own=me.role==='owner',all=D.cus.filter(c=>c.id!=='w
     const body=kt==='vi'?(L.length?ledgerRows(L,10):'<p class="meta">Chưa có giao dịch.</p>')
       :kt==='mua'?(()=>{const G=billList().filter(([k,L])=>L[0].cus===c.id).slice(0,10);return G.length?`<div class="lst">${G.map(([k,L])=>lrow('PT','',L.map(b=>bLine(b)[0].replace(/<[^>]+>/g,'')).join(', '),`${dmy(L[0].ts)} ${hm(L[0].ts)} · ${L[0].ch==='online'?'Online':'Tại quầy · '+esc(L[0].staff||'')}`,`<button type="button" class="sm" data-a="pfOpen" data-f="${D.cfg.rcpt||'hd'}" data-bill="${esc(k)}">In phiếu</button>`,vnd(L.reduce((a,b)=>a+b.total,0)))).join('')}</div>`:'<p class="meta">Chưa mua gì.</p>'})()
       :kt==='ban'?lst(S.slice(0,10).map(sesRow),'Chưa bắn lượt nào.')
-      :`<dl class="kv big2"><dt>Số điện thoại</dt><dd>${esc(c.phone)}</dd><dt>CCCD</dt><dd>${own?esc(c.cccd||'—'):maskC(c.cccd)}</dd><dt>Ngày sinh</dt><dd>${c.dob?c.dob.split('-').reverse().join('/'):'—'}</dd><dt>Địa chỉ</dt><dd>${esc(c.addr||'—')}</dd><dt>Hồ sơ</dt><dd>${profStatus(c)}</dd><dt>Tài khoản</dt><dd>${c.unverified?'<span class="unv">Chưa xác minh</span>':c.verBy?'Đã xác minh · '+esc(c.verBy):'Đã xác minh tại quầy'}${(D.pw||{})[c.phone]?.tmp?' · đang dùng mã PIN tạm':''}</dd></dl>
+      :`<dl class="kv big2"><dt>Số điện thoại</dt><dd>${esc(c.phone)}</dd><dt>CCCD</dt><dd>${maskC(c.cccd)}</dd><dt>Ngày sinh</dt><dd>${c.dob?c.dob.split('-').reverse().join('/'):'—'}</dd><dt>Địa chỉ</dt><dd>${esc(c.addr||'—')}</dd><dt>Hồ sơ</dt><dd>${profStatus(c)}</dd><dt>Tài khoản</dt><dd>${c.unverified?'<span class="unv">Chưa xác minh</span>':c.verBy?'Đã xác minh · '+esc(c.verBy):'Đã xác minh tại quầy'}${(D.pw||{})[c.phone]?.tmp?' · đang dùng mã PIN tạm':''}</dd></dl>
         <button type="button" data-a="pwReset" data-k="cus" data-id="${esc(c.id)}" style="margin-top:12px">Đặt lại mật khẩu (cấp mã PIN mới)</button>
         ${bk.length?`<h3 style="margin-top:16px">Lịch đã đặt</h3>${lst(bk.map(bkRow),'')}`:''}`;
     return`<div class="khov" data-a="kSel" data-id=""><div class="khp" role="dialog" aria-modal="true" aria-label="${esc(c.name)}">
@@ -2042,6 +2044,14 @@ function shellBox(){const st=shellStat(),f=x=>(x||0).toLocaleString('vi-VN'),L=(
     <label for="shN">Ghi chú</label><input id="shN" placeholder="Số phiếu cân, người chứng kiến…">
     <button class="pri" style="margin-top:12px">Ghi & in biên bản</button></form>
   <div class="box"><h3>Lịch sử xử lý vỏ</h3>${L.length?`<div class="xrl">${L.map(x=>`<div class="xr"><div><b>${SHT[x.t]} · ${f(x.qty)} vỏ${x.kg?' · '+esc(x.kg)+' kg':''}${x.amt?' · thu '+vnd(x.amt):''}</b><small>${dmy(x.ts)} · ${esc(x.to||'')} · ${esc(x.by)}</small></div><button type="button" class="sm" data-a="pfOpen" data-f="bm11" data-sh="${esc(x.id)}">In lại</button></div>`).join('')}</div>`:'<p class="meta">Chưa xử lý lần nào.</p>'}</div>`}
+function docBM12(d){const a=dayStart(d),b=a+864e5,S=D.ses.filter(x=>x.start>=a&&x.start<b&&x.cus!=='walkin').sort((x,y)=>x.start-y.start),M=new Map();
+  S.forEach(x=>{const o=M.get(x.cus);if(o){o.n++;o.dan+=fired(x)}else M.set(x.cus,{c:cus(x.cus),t:x.start,n:1,dan:fired(x)})});const L=[...M.values()],dt=new Date(a),TH=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+  const rows=L.map((o,i)=>[String(i+1),`<b>${esc(o.c.name)}</b>`,o.c.dob?o.c.dob.split('-').reverse().join('/'):'',esc(o.c.cccd||''),hm(o.t),`${o.n>1?o.n+' lượt · ':''}${o.dan} viên`]);
+  for(let i=rows.length;i<Math.max(12,rows.length);i++)rows.push([String(i+1),'','','','','']);
+  return pHead(false,'Mẫu số: BM-12')+pTitle('SỔ TẬP LUYỆN HẰNG NGÀY',`${TH[dt.getDay()]}, ${nd(a)}`)
+  +pP(`Danh sách người tham gia tập luyện tại trường bắn trong ngày <b>${dd(a)}</b>. Tổng số: <b>${L.length}</b> người.`)
+  +pT(['STT','Họ và tên','Ngày tháng năm sinh','Số CCCD','Giờ bắn','Ghi chú'],rows,{w:[6,30,17,20,10,17],al:['c','','c','c','c','']})
+  +pSig([{top:'NGƯỜI LẬP'},{top:'QUẢN LÝ TRƯỜNG BẮN'}])}
 function docBM11(id){const x=(D.shells||[]).find(y=>y.id===id);if(!x)return'<p>Chưa chọn lần xử lý.</p>';const f=v=>(v||0).toLocaleString('vi-VN');
   return pHead(false,'Số: XLV-'+day(x.ts).replace(/-/g,''))+pTitle('BIÊN BẢN XỬ LÝ VỎ ĐẠN ĐÃ QUA SỬ DỤNG',nd(x.ts).replace(/^n/,'N'))
   +pP(`Hình thức: <b>${SHT[x.t]}</b>. Đơn vị nhận / nơi xử lý: <b>${esc(x.to||'....................................')}</b>`)
@@ -2289,6 +2299,7 @@ document.addEventListener('click',e=>{
   else if(a==='prRe'){const x=(D.prlog||[]).find(y=>y.id===id);if(!x)return;$('dlg').open&&$('dlg').close();me.pf=JSON.parse(JSON.stringify(x.o));openPrint()}
   else if(a==='prAll'){const L=prRows(id);dlg(`<h2>Phiếu đã tạo</h2><p class="meta">${L.length} phiếu · mới nhất ở trên</p><div class="scroll" style="max-height:62vh"><div class="lst">${L.map(prRow).join('')}</div></div>`,()=>{})}
   else if(a==='pfOpen'){me.pf={f:b.dataset.f,...(b.dataset.cw?{cw:b.dataset.cw}:{}),...(b.dataset.sh?{sh:b.dataset.sh}:{}),...(b.dataset.qt?{qt:b.dataset.qt}:{}),...(b.dataset.kg?{kg:b.dataset.kg}:{}),...(b.dataset.bill?{bill:b.dataset.bill}:{}),...(b.dataset.cus?{cus:b.dataset.cus}:{}),...(me.repDay&&view==='kho'?{d:me.repDay,mon:me.repDay.slice(0,7)}:{})};openPrint()}
+  else if(a==='pfDay12'){const o0=me.pf||{},sh=o0.sh&&D.shifts.find(x=>x.id===o0.sh),o={f:'bm12',d:o0.f==='hk'&&o0.d?o0.d:sh?day(sh.end):day(Date.now())};prLog(o);me.pf=o;openPrint()}
   else if(a==='pfNext'){const L=billOf((me.pf||{}).bill);if(!L)return;const o={f:id,cus:L[0].cus};prLog(o);me.pf=o;openPrint()}
   else if(a==='pfDl'){const f=FORMS.find(x=>x.id===(me.pf||{}).f)||FORMS[3];saveFile(`${f.code} ${f.name} ${day(Date.now())}.html`,new Blob([printDoc(f)],{type:'text/html'}))}
   else if(a==='pfPrint'){const f=FORMS.find(x=>x.id===(me.pf||{}).f)||FORMS[3],p=PG.A4;let st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st)}st.textContent=f.id==='hd80'?`@page{margin:2mm}`:`@page{size:210mm 297mm;margin:${f.code.startsWith('BM')?'13mm':'20mm'}}`;try{window.print()}catch(e){}}
