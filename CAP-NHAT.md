@@ -2,7 +2,16 @@
 
 ## 23/12/2026
 
-### Tính năng mới
+### Đợt 2
+- **Bán đạn lẻ, đĩa lẻ tại quầy**:
+  - Ở tab Gói tập có mục "3. Hoặc bán lẻ theo viên, theo đĩa": nhập số viên hoặc số đĩa rồi bấm Thêm.
+  - Quản lý đặt giá ở Quản lý → Gói tập luyện (mặc định 45.000 đ/viên, 15.000 đ/đĩa). Đặt 0 là tắt.
+  - Đạn, đĩa lẻ cộng vào ví khách như gói. Phiếu thu ghi riêng dòng "Đạn lẻ", "Đĩa lẻ"; báo cáo bán hàng có nhóm riêng.
+- **Ví HLV tính theo giá khách thực trả**: HLV nhận = giá khách trả mỗi buổi (sau giảm giá hạng, mã giảm) − phần trường giữ. Các buổi cũ tự tính lại. Lịch sử ví và phiếu chi ghi rõ "khách trả … /buổi".
+
+### Đợt 1
+
+#### Tính năng mới
 - **Thông báo trong app cho khách**: thanh toán, lượt bắn xong, lịch đặt, nhắc lịch, ví sắp hết.
 - **Bỏ ảnh CCCD**: chỉ lưu số CCCD 12 số (nhân viên thấy 4 số cuối, quản lý thấy đủ). Ảnh cũ tự xóa.
 - **Nút Đăng xuất** luôn hiện (máy tính: góc dưới thanh bên; điện thoại: góc trên).
@@ -15,7 +24,7 @@
   - Cảnh báo ở Tổng quan khi ví HLV còn tiền mà hơn 30 ngày chưa chi trả.
 - **Báo cáo doanh thu theo nhóm khách (BM-10)**: Tất cả, HV liên đoàn, HV công ty, Khách lẻ; in A4 và tải Excel. Nhóm "Tất cả" có thêm bảng tổng hợp 3 nhóm.
 
-### Giao diện
+#### Giao diện
 - Giao diện mới: nền xám nhạt, khung trắng; **cam chỉ cho nút hành động chính**, mục đang chọn dùng màu đen.
 - Tab chính là nút tròn một hàng; tab phụ là chữ gạch chân. Các hàng nút lọc vuốt ngang, mục đang chọn tự cuộn vào giữa.
 - HLV trong Quản lý: chọn từng người, chia 4 mục (Thông tin & giá, Chia tiền & ví, Tài khoản, Hồ sơ).
@@ -25,7 +34,7 @@
   - Kho súng gọn còn một nửa chiều dài; thẻ súng ở trang Mua gói thu nhỏ (ảnh bên trái).
   - Lịch đặt hôm nay ở Trạm bắn không còn bị dồn chữ.
 
-### Tối ưu
+#### Tối ưu
 - Trang Khách nhanh hơn khoảng 3 lần khi nhiều dữ liệu (thử với 400 khách, 6.000 giao dịch, 5.000 lượt bắn: 751 ms còn 239 ms).
 - Dữ liệu 1 năm như trên chiếm khoảng 1,9 MB bộ nhớ trình duyệt (giới hạn khoảng 5 MB; app cảnh báo khi vượt 4 MB).
 
