@@ -2,6 +2,11 @@
 
 ## 23/12/2026
 
+### Đợt 6
+- **Mua gói online**: thêm nút chọn số lượng gói (− / +), hiện luôn tổng số viên, số đĩa.
+- **Chọn được 2 khẩu súng** cho mỗi gói (online và tại quầy). Bấm lần nữa để bỏ. Phụ phí súng cộng theo từng khẩu, nhân với số gói. Phiếu thu ghi đủ tên 2 khẩu.
+- Thẻ súng đang chọn có viền đậm và nhãn "✓ Đã chọn".
+
 ### Đợt 5
 - **Tab dọc ở thanh bên (máy tính)**: bấm Quản lý, Kho hay Khách hàng thì danh sách mục của trang đó xổ xuống ngay dưới, xếp dọc. Kho có 2 tầng (VD Kho đạn → Tổng quan, Nhập & kiểm kê, Vỏ đạn…). Hàng tab ngang ở trên tự ẩn.
 - Trên điện thoại giữ hàng tab ngang vuốt được như cũ (không có thanh bên).
