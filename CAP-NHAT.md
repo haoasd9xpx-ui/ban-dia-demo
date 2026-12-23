@@ -1,5 +1,34 @@
 # Nhật ký cập nhật – Hà Nội Clay Shooting (bản demo)
 
+## 23/12/2026
+
+### Tính năng mới
+- **Thông báo trong app cho khách**: thanh toán, lượt bắn xong, lịch đặt, nhắc lịch, ví sắp hết.
+- **Bỏ ảnh CCCD**: chỉ lưu số CCCD 12 số (nhân viên thấy 4 số cuối, quản lý thấy đủ). Ảnh cũ tự xóa.
+- **Nút Đăng xuất** luôn hiện (máy tính: góc dưới thanh bên; điện thoại: góc trên).
+- **In bản cam kết ngay sau phiếu thu**: nút "Tiếp: in bản cam kết (BM-01)".
+- **Ví huấn luyện viên**:
+  - Quản lý đặt "Trường giữ / buổi"; mỗi buổi dạy ví HLV tự cộng phần còn lại.
+  - Chi trả, cộng thêm, trừ bớt; lịch sử ví.
+  - HLV tự xem ví khi đăng nhập.
+  - **Phiếu chi tiền dạy HLV (PC-HLV)** tự bật khi chi trả, in lại được từ lịch sử ví.
+  - Cảnh báo ở Tổng quan khi ví HLV còn tiền mà hơn 30 ngày chưa chi trả.
+- **Báo cáo doanh thu theo nhóm khách (BM-10)**: Tất cả, HV liên đoàn, HV công ty, Khách lẻ; in A4 và tải Excel. Nhóm "Tất cả" có thêm bảng tổng hợp 3 nhóm.
+
+### Giao diện
+- Giao diện mới: nền xám nhạt, khung trắng; **cam chỉ cho nút hành động chính**, mục đang chọn dùng màu đen.
+- Tab chính là nút tròn một hàng; tab phụ là chữ gạch chân. Các hàng nút lọc vuốt ngang, mục đang chọn tự cuộn vào giữa.
+- HLV trong Quản lý: chọn từng người, chia 4 mục (Thông tin & giá, Chia tiền & ví, Tài khoản, Hồ sơ).
+- Trên điện thoại:
+  - Bảng có ô nhập (gói tập, nhân viên…) thành thẻ có nhãn.
+  - Bảng số liệu nhiều cột (báo cáo bán hàng, theo dõi nhân viên, xuất nhập theo kỳ, báo cáo kho hàng…) thành thẻ 3 cột, không còn tràn ngang.
+  - Kho súng gọn còn một nửa chiều dài; thẻ súng ở trang Mua gói thu nhỏ (ảnh bên trái).
+  - Lịch đặt hôm nay ở Trạm bắn không còn bị dồn chữ.
+
+### Tối ưu
+- Trang Khách nhanh hơn khoảng 3 lần khi nhiều dữ liệu (thử với 400 khách, 6.000 giao dịch, 5.000 lượt bắn: 751 ms còn 239 ms).
+- Dữ liệu 1 năm như trên chiếm khoảng 1,9 MB bộ nhớ trình duyệt (giới hạn khoảng 5 MB; app cảnh báo khi vượt 4 MB).
+
 ## 22/12/2026
 
 ### Đợt 2 (cùng đêm)
