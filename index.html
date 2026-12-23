@@ -676,6 +676,13 @@ tbody tr:nth-child(even),tr:nth-child(even) td{background:transparent!important}
 .tag.t-act{background:#f4f4f5!important;color:#3f3f46!important;border-color:transparent!important}
 .lst .lr:nth-child(even),.lst>.lr{background:#fff!important}
 .ntf b,.ntf.new b,.ntf .nb{color:#18181b!important}.nti{background:#f4f4f5!important;color:#52525b!important}
+
+.ctabs.mtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:8px}
+.ctabs.mtabs::-webkit-scrollbar{display:none}
+.ctabs.mtabs button{flex:none!important;flex-direction:row!important;min-width:0!important;min-height:40px!important;padding:8px 14px!important;font-size:14px!important;border-radius:99px!important;gap:6px!important}
+.ctabs.mtabs i{position:static!important;background:#f4f4f5!important;color:#3f3f46!important;font-size:12px;padding:1px 8px;border-radius:99px;margin:0}
+.ctabs.mtabs button[aria-pressed=true] i{background:rgba(255,255,255,.2)!important;color:#fff!important}
+.fedstrip .acts{flex-wrap:wrap;gap:8px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <div class="shell"><aside id="side">
@@ -1500,6 +1507,7 @@ const FORMS=[
   {id:'bm07',code:'BM-07',name:'Biên bản kiểm kê kho',pg:'A4',src:'day'},
   {id:'bm08',code:'BM-08',name:'Biên bản ghi nhận sự cố an toàn',pg:'A4',src:'ses0'},
   {id:'hd',code:'PT',name:'Phiếu thu bán hàng',pg:'A4',src:'bill'},
+  {id:'bm10',code:'BM-10',name:'Báo cáo doanh thu theo nhóm khách (nội bộ)',pg:'A4',src:'fed'},
   {id:'bm09',code:'BM-09',name:'Báo cáo hội viên liên đoàn (hoa hồng theo kỳ)',pg:'A4',src:'fed'},
 ];
 
@@ -1758,7 +1766,7 @@ function docSo(n){n=Math.round(n);if(!n)return'Không đồng';const ch=['không
   const u=['','nghìn','triệu','tỷ'];let g=[],i=0;while(n>0){g.push(n%1000);n=Math.floor(n/1000)}let out=[];for(i=g.length-1;i>=0;i--){if(!g[i])continue;out.push(r3(g[i],i<g.length-1)+(u[i]?' '+u[i]:''))}const s=out.join(' ')+' đồng';return s[0].toUpperCase()+s.slice(1)}
 function formHTML(f){const me=D.me,o=me.pf||{};
   const s=o.ses&&D.ses.find(x=>x.id===o.ses),c=o.cus&&D.cus.find(x=>x.id===o.cus),d=o.d||day(Date.now()),mon=o.mon||d.slice(0,7);
-  const body={qd:docQD,qt:docQT,bm01:()=>docBM01(c),bm02:()=>docBM02(s),bm03:()=>docBM03(s),bm04:()=>docBM04(o.kind||'dan',mon),bm05:()=>docBM05(d),bm06:()=>docBM06(d,o.bt),hk:()=>docHK(d),sdk:()=>docSDK(),hd80:()=>docHD80(o.bill),bm07:()=>docBM07(d),bm08:()=>docBM08(s),hd:()=>docHD(o.bill),bm09:()=>docBM09()}[f.id]();
+  const body={qd:docQD,qt:docQT,bm01:()=>docBM01(c),bm02:()=>docBM02(s),bm03:()=>docBM03(s),bm04:()=>docBM04(o.kind||'dan',mon),bm05:()=>docBM05(d),bm06:()=>docBM06(d,o.bt),hk:()=>docHK(d),sdk:()=>docSDK(),hd80:()=>docHD80(o.bill),bm07:()=>docBM07(d),bm08:()=>docBM08(s),hd:()=>docHD(o.bill),bm09:()=>docBM09(),bm10:()=>docBM10(o.kg||D.me.kg||'all')}[f.id]();
   return body+`<p class="foot">${esc(f.code)} – ${esc(f.name)}</p>`}
 function printDoc(f){if(f.id==='hd80')return`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>${esc(f.code)}</title><style>@page{margin:2mm}body{margin:0}${PCSS}${R80CSS}@media screen{body{background:#888}.paper{margin:12px auto;background:#fff;padding:3mm;box-shadow:0 2px 12px rgba(0,0,0,.4)}}</style></head><body><div class="paper">${formHTML(f)}</div><script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`;const p=f.code.startsWith('BM')||f.id==='hd'||f.id==='hk'||f.id==='sdk'?['210mm','297mm','13mm']:PG.A4,html=formHTML(f);
   return`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>${esc(f.code+' '+f.name)}</title><style>@page{size:${p[0]} ${p[1]};margin:${p[2]}}body{margin:0}${PCSS}@media screen{body{background:#888}.paper{width:${p[0]};min-height:${p[1]};padding:${p[2]};margin:12px auto;box-shadow:0 2px 12px rgba(0,0,0,.4)}}</style></head><body><div class="paper ${f.pg} ${f.code.startsWith('BM')?'bm':''}">${html}</div><script>addEventListener('load',()=>setTimeout(()=>print(),300))<\/script></body></html>`}
@@ -1881,7 +1889,7 @@ function vKh(){const me=D.me,own=me.role==='owner',all=D.cus.filter(c=>c.id!=='w
       <select data-a="ks" aria-label="Sắp xếp">${[['new','Mới đến gần đây'],['ps','Chi nhiều nhất trong kỳ'],['sp','Chi tiêu nhiều nhất (tổng)'],['bal','Còn nhiều đạn nhất'],['name','Tên A→Z']].map(([v,l])=>`<option value="${v}" ${(me.ks||'new')===v?'selected':''}>${l}</option>`).join('')}</select>
       <select data-a="kft" aria-label="Lọc theo hạng"><option value="">Mọi hạng</option>${tiersAsc().map(t=>`<option value="t:${esc(t.name)}" ${me.kf==='t:'+t.name?'selected':''}>Hạng ${esc(t.name)}</option>`).join('')}</select>
       <button type="button" class="pri" data-a="newCus">+ Thêm khách</button></div>
-    <div class="ctabs mtabs">${[['all','Tất cả'],['ld','Hội viên liên đoàn'],['ct','Hội viên công ty'],['le','Khách lẻ']].map(([v,l])=>`<button type="button" data-a="kg" data-id="${v}" aria-pressed="${(me.kg||'all')===v}">${l} <i>${v==='all'?all.length:all.filter(c=>mtOf(c)===v).length}</i></button>`).join('')}</div>
+    <div class="ctabs mtabs">${[['all','Tất cả'],['ld','HV liên đoàn'],['ct','HV công ty'],['le','Khách lẻ']].map(([v,l])=>`<button type="button" data-a="kg" data-id="${v}" aria-pressed="${(me.kg||'all')===v}">${l} <i>${v==='all'?all.length:all.filter(c=>mtOf(c)===v).length}</i></button>`).join('')}</div>
     <div class="chips" style="margin:12px 0">${fls.map(([v,l])=>`<button type="button" class="sm" data-a="kf" data-id="${esc(v)}" aria-pressed="${(me.kf||'all')===v}">${esc(l)}</button>`).join('')}</div>
     <p class="meta" style="margin:0 0 8px">${A.length} khách</p>
     <div class="lst khl">${A.map(o=>`<button type="button" class="lr khr" data-a="kSel" data-id="${esc(o.c.id)}" aria-pressed="${sel&&sel.id===o.c.id}"><span class="bd ${o.ok?'':'o'}">${esc(o.c.name.trim().split(/\s+/).pop().slice(0,2).toUpperCase())}</span><span class="khn"><b>${esc(o.c.name)} ${mtTag(o.c)}</b><small>${esc(o.c.phone)} · ví ${o.b} viên, ${balD(o.c.id)} đĩa · ${o.ls?'bắn gần nhất '+dmy(o.ls):'chưa bắn'}${o.ok?'':' · <span class="miss">hồ sơ chưa đủ</span>'}${o.c.unverified?' · <span class="unv">chưa xác minh</span>':''}</small></span><span class="tier">${esc(o.t)}</span><span class="amt">${o.ps.tot?vnd(o.ps.tot):'<span class="meta">0 đ</span>'}<small style="display:block;font-weight:500">${o.ps.n?o.ps.n+' lần mua':'không mua'}</small></span></button>`).join('')||'<p class="none">Không có khách phù hợp.</p>'}</div>
@@ -1905,7 +1913,7 @@ function vKh(){const me=D.me,own=me.role==='owner',all=D.cus.filter(c=>c.id!=='w
       <div class="khbody">${body}</div></div></div>`})():'';
   const fr=kg==='ld'?fedRep():null;
   return`${cPerBar()}<div class="kpi"><div><b>${grp.length}</b><span>${kg==='all'?'Tổng số khách':esc(MT3[kg])}${kg==='ld'?' · '+grp.filter(c=>flv(c)==='cc').length+' cao cấp, '+grp.filter(c=>flv(c)==='tt').length+' thông thường':''}</span></div><div><b>${vnd(tot.rev)}</b><span>Khách chi ${esc(clb)}</span></div><div><b>${tot.buyers}</b><span>Khách có mua ${esc(clb)}${tot.buyers?' · TB '+vnd(Math.round(tot.rev/tot.buyers))+'/khách':''}</span></div>${fr?`<div><b>${vnd(fr.com)}</b><span>Hoa hồng trả liên đoàn (${fr.pct}% ${fr.base==='all'?'mọi khoản':'tiền gói'})</span></div>`:`<div class="${tot.miss?'bad':''}"><b>${tot.miss}</b><span>Hồ sơ chưa đủ 100%</span></div>`}</div>
-  ${fr?`<div class="box fedstrip"><div><b>Báo cáo hội viên liên đoàn · ${esc(clb)}</b><span class="meta">${fr.act}/${fr.rows.length} hội viên có mua · doanh thu tính hoa hồng ${vnd(fr.rev)} · hoa hồng ${vnd(fr.com)}</span></div><div class="acts" style="margin:0">${own?'<button type="button" class="pri" data-a="pfOpen" data-f="bm09">In báo cáo gửi LĐ</button><button type="button" data-a="csvFed">Tải Excel</button>':'<span class="meta">Quản lý in báo cáo ở mục này hoặc trang Quản lý.</span>'}</div></div>`:''}
+  ${(()=>{const g=kg||'all',r=grpRep(g);return`<div class="box fedstrip"><div><b>Báo cáo doanh thu ${esc(GRPN[g])} · ${esc(clb)}</b><span class="meta">${r.rows.length} khách có mua · tổng ${vnd(r.tot)}${fr?` · hoa hồng LĐ ${vnd(fr.com)}`:''}</span></div><div class="acts" style="margin:0">${own?`<button type="button" class="pri" data-a="pfOpen" data-f="bm10" data-kg="${g}">In báo cáo doanh thu</button><button type="button" data-a="csvGrp" data-id="${g}">Tải Excel</button>${fr?'<button type="button" data-a="pfOpen" data-f="bm09">In báo cáo gửi LĐ</button><button type="button" data-a="csvFed">Excel hoa hồng LĐ</button>':''}`:'<span class="meta">Quản lý in báo cáo ở mục này.</span>'}</div></div>`})()}
   ${list}${det}`}
 
 const V={tq:vTq,kh:vKh,kho:vKho,ban:()=>vBan()+prHist('ban',4),mua:vMua,day:vDay,login:vLogin,lich:vLich,khach:vKhach,hlv:vHLV,'nhan-vien':()=>vNV()+prHist('quay'),chu:vChu,anh:vAnh};
@@ -1936,6 +1944,24 @@ function fedBox(){const me=D.me,r=fedRep(),f=x=>(x||0).toLocaleString('vi-VN');
   <div class="scroll"><table class="stack"><thead><tr><th>Hội viên</th><th>Hạng hội viên</th><th class="n">Lần mua</th><th class="n">Đạn</th><th class="n">Đĩa</th><th class="n">Doanh thu</th><th class="n">Hoa hồng</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td data-l="Hội viên">${esc(x.c.name)}<br><small class="meta">${esc(x.c.phone)}</small></td><td data-l="Hạng hội viên">${FLV[flv(x.c)]}</td><td class="n" data-l="Lần mua">${x.n}</td><td class="n" data-l="Đạn">${f(x.dan)}</td><td class="n" data-l="Đĩa">${f(x.dia)}</td><td class="n" data-l="Doanh thu">${f(x.rev)}</td><td class="n" data-l="Hoa hồng"><b>${f(x.com)}</b></td></tr>`).join('')||'<tr><td colspan="7" class="meta">Chưa có khách nào là hội viên liên đoàn. Vào tab Khách hàng → Sửa hồ sơ → Loại khách.</td></tr>'}
   <tr class="sum"><td>Tổng</td><td></td><td class="n">${r.rows.reduce((s,x)=>s+x.n,0)}</td><td class="n">${f(r.rows.reduce((s,x)=>s+x.dan,0))}</td><td class="n">${f(r.rows.reduce((s,x)=>s+x.dia,0))}</td><td class="n">${f(r.rev)}</td><td class="n"><b>${f(r.com)}</b></td></tr></tbody></table></div>
   <div class="acts"><button type="button" class="pri" data-a="pfOpen" data-f="bm09">In báo cáo gửi liên đoàn</button><button type="button" data-a="csvFed">Tải bảng (Excel)</button></div></div>`}
+const GRPN={all:'khách hàng',ld:'hội viên liên đoàn',ct:'hội viên công ty',le:'khách lẻ'};
+function grpRep(kg){const[a,b,lb]=cRange();const L=D.cus.filter(c=>kg==='all'||(c.id==='walkin'?kg==='le':mtOf(c)===kg));
+  const rows=L.map(c=>{const x=cSpend(c.id,a,b);return{c,g:c.id==='walkin'?'le':mtOf(c),...x}}).filter(r=>r.tot>0||r.n>0).sort((x,y)=>y.tot-x.tot);
+  const sm=k=>rows.reduce((t,r)=>t+(r[k]||0),0);const G=['ld','ct','le'].map(g=>{const R=rows.filter(r=>r.g===g);return{g,cus:D.cus.filter(c=>c.id!=='walkin'&&mtOf(c)===g).length,buy:R.length,tot:R.reduce((t,r)=>t+r.tot,0),pk:R.reduce((t,r)=>t+r.pk,0),hlv:R.reduce((t,r)=>t+r.hlv,0),it:R.reduce((t,r)=>t+r.it,0)}});
+  return{rows,lb,G,cnt:L.filter(c=>c.id!=='walkin').length,tot:sm('tot'),pk:sm('pk'),hlv:sm('hlv'),it:sm('it'),disc:sm('disc'),n:sm('n'),dan:sm('pkDan'),dia:sm('pkDia')}}
+const cNm=c=>c.id==='walkin'?'Khách vãng lai (không hồ sơ)':c.name;
+function docBM10(kg){const r=grpRep(kg),f=x=>f0(x||0),K=r.lb.charAt(0).toUpperCase()+r.lb.slice(1),N=GRPN[kg]||GRPN.all;
+  const sum=kg==='all'?pP('<b>I. Tổng hợp theo nhóm khách</b>')+pT(['Nhóm khách','Số khách','Có mua','Gói tập (đ)','Thuê HLV (đ)','Phụ kiện, nước (đ)','Tổng (đ)'],[...r.G.map(x=>[MT3[x.g],String(x.cus),String(x.buy),f(x.pk),f(x.hlv),f(x.it),f(x.tot)]),[{span:3,t:'<b>TỔNG CỘNG</b>',cls:'r'},`<b>${f(r.pk)}</b>`,`<b>${f(r.hlv)}</b>`,`<b>${f(r.it)}</b>`,`<b>${f(r.tot)}</b>`]],{w:[22,10,10,15,14,15,14],al:['','c','c','r','r','r','r']})+pP('<b>II. Chi tiết từng khách</b>'):'';
+  const hd=['STT','Họ và tên',...(kg==='all'?['Nhóm']:kg==='ld'?['Hạng']:kg==='ct'?['Công ty / mã HV']:[]),'Lần mua','Đạn / đĩa','Gói tập (đ)','HLV (đ)','Phụ kiện, nước (đ)','Tổng (đ)'];
+  const ex=x=>kg==='all'?[MT3S[x.g]]:kg==='ld'?[FLV[flv(x.c)]||'']:kg==='ct'?[esc(x.c.coNo||'')]:[];
+  const w=kg==='le'?[6,26,8,12,13,11,12,12]:[5,21,12,7,11,12,10,11,11];
+  return pHead(true,'Số: ......./BC-DT')+pTitle('BÁO CÁO DOANH THU '+N.toUpperCase(),`Kỳ báo cáo: ${esc(K)}`)
+  +pP(`Kính gửi: <b>Giám đốc ${esc(org().co)}</b>`)
+  +pP(`Bộ phận bán hàng báo cáo doanh thu từ ${esc(N)} tại trường bắn Hà Nội Clay Shooting trong kỳ ${esc(r.lb)}: ${r.rows.length} khách phát sinh mua${r.cnt?` trên tổng ${r.cnt} khách`:''}, tổng doanh thu <b>${f(r.tot)} đồng</b>${r.disc?` (đã trừ giảm giá ${f(r.disc)} đồng)`:''}.`)
+  +sum
+  +pT(hd,[...r.rows.map((x,i)=>[String(i+1),esc(cNm(x.c))+(x.c.phone&&x.c.id!=='walkin'?`<br><small>${esc(x.c.phone)}</small>`:''),...ex(x),String(x.n),`${x.pkDan} / ${x.pkDia}`,f(x.pk),f(x.hlv),f(x.it),f(x.tot)]),[{span:hd.length-4,t:'<b>TỔNG CỘNG</b>',cls:'r'},`<b>${f(r.pk)}</b>`,`<b>${f(r.hlv)}</b>`,`<b>${f(r.it)}</b>`,`<b>${f(r.tot)}</b>`]],{w,al:['c','',...(kg==='le'?[]:['c']),'c','c','r','r','r','r']})
+  +pP(`Tổng doanh thu bằng chữ: <i>${docSo(r.tot)}</i>.`)
+  +pSig([{top:'NGƯỜI LẬP BÁO CÁO'},{top:'KẾ TOÁN'},{top:'GIÁM ĐỐC'}])}
 function docBM09(){const r=fedRep(),f=x=>f0(x||0),K=r.lb.charAt(0).toUpperCase()+r.lb.slice(1);
   return pHead(true,'Số: ......./BC-HV')+pTitle('BÁO CÁO DOANH THU HỘI VIÊN LIÊN ĐOÀN',`Kỳ báo cáo: ${esc(K)} · Tỷ lệ hoa hồng: ${r.pct}% · Tính trên ${r.base==='all'?'mọi khoản thu':'tiền gói tập luyện'}`)
   +pP(`Kính gửi: <b>${esc(org().ld)}</b>`)
@@ -1943,7 +1969,7 @@ function docBM09(){const r=fedRep(),f=x=>f0(x||0),K=r.lb.charAt(0).toUpperCase()
   +pT(['STT','Họ và tên','Hạng hội viên','Số điện thoại','Lần mua','Đạn / đĩa','Doanh thu (đ)','Hoa hồng (đ)'],[...r.rows.map((x,i)=>[String(i+1),esc(x.c.name),FLV[flv(x.c)],esc(x.c.phone),String(x.n),`${x.dan} / ${x.dia}`,f(x.rev),f(x.com)]),[{span:6,t:'<b>TỔNG CỘNG</b>',cls:'r'},`<b>${f(r.rev)}</b>`,`<b>${f(r.com)}</b>`]],{w:[6,20,14,13,8,11,14,14],al:['c','','c','c','c','c','r','r']})
   +pP(`Số tiền hoa hồng chuyển về liên đoàn: <b class="fv">${f(r.com)} đồng</b> (<i>${docSo(r.com)}</i>).`)
   +pSig([{top:'ĐẠI DIỆN LIÊN ĐOÀN'},{top:'NGƯỜI LẬP BÁO CÁO'},{top:'GIÁM ĐỐC'}])}
-function edTables(){document.querySelectorAll('main table').forEach(t=>{if(t.classList.contains('stack')||t.closest('.paper,.sheet'))return;if(!t.querySelector('tbody input,tbody select'))return;const H=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());t.classList.add('edt');t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>{if(H[i])c.dataset.l=H[i]}))})}
+function edTables(){document.querySelectorAll('.ctabs.mtabs,.chips,.chunav,.pickrow').forEach(r=>{const x=r.querySelector('[aria-pressed=true]');if(x&&r.scrollWidth>r.clientWidth+4)r.scrollLeft=Math.max(0,x.offsetLeft-r.offsetLeft-(r.clientWidth-x.offsetWidth)/2)});document.querySelectorAll('main table').forEach(t=>{if(t.classList.contains('stack')||t.closest('.paper,.sheet'))return;if(!t.querySelector('tbody input,tbody select'))return;const H=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());t.classList.add('edt');t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>{if(H[i])c.dataset.l=H[i]}))})}
 function chuNav(){const n=$('chunav');if(!n)return;const H=[...document.querySelectorAll('#v-chu .box>h2,#v-chu .box>.lane>h2,#v-chu .box>h3:first-child')];
   let S=H.map(h=>({b:h.closest('.box'),t:h.textContent.replace(/\s*·.*$/,'').trim()}));S=S.filter(x=>!S.some(y=>y.b!==x.b&&y.b.contains(x.b)));
   const cur=S.find(x=>x.t===D.me.chuT)||S[0];S.forEach(x=>x.b.hidden=x!==cur);const k=document.querySelector('#v-chu>.kpi');if(k)k.hidden=cur!==S[0];
@@ -2049,7 +2075,7 @@ document.addEventListener('click',e=>{
   else if(a==='prHK'){me.pf={f:'hk',d:id};openPrint()}
   else if(a==='prRe'){const x=(D.prlog||[]).find(y=>y.id===id);if(!x)return;$('dlg').open&&$('dlg').close();me.pf=JSON.parse(JSON.stringify(x.o));openPrint()}
   else if(a==='prAll'){const L=prRows(id);dlg(`<h2>Phiếu đã tạo</h2><p class="meta">${L.length} phiếu · mới nhất ở trên</p><div class="scroll" style="max-height:62vh"><div class="lst">${L.map(prRow).join('')}</div></div>`,()=>{})}
-  else if(a==='pfOpen'){me.pf={f:b.dataset.f,...(b.dataset.bill?{bill:b.dataset.bill}:{}),...(b.dataset.cus?{cus:b.dataset.cus}:{}),...(me.repDay&&view==='kho'?{d:me.repDay,mon:me.repDay.slice(0,7)}:{})};openPrint()}
+  else if(a==='pfOpen'){me.pf={f:b.dataset.f,...(b.dataset.kg?{kg:b.dataset.kg}:{}),...(b.dataset.bill?{bill:b.dataset.bill}:{}),...(b.dataset.cus?{cus:b.dataset.cus}:{}),...(me.repDay&&view==='kho'?{d:me.repDay,mon:me.repDay.slice(0,7)}:{})};openPrint()}
   else if(a==='pfNext'){const L=billOf((me.pf||{}).bill);if(!L)return;const o={f:id,cus:L[0].cus};prLog(o);me.pf=o;openPrint()}
   else if(a==='pfDl'){const f=FORMS.find(x=>x.id===(me.pf||{}).f)||FORMS[3];saveFile(`${f.code} ${f.name} ${day(Date.now())}.html`,new Blob([printDoc(f)],{type:'text/html'}))}
   else if(a==='pfPrint'){const f=FORMS.find(x=>x.id===(me.pf||{}).f)||FORMS[3],p=PG.A4;let st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st)}st.textContent=f.id==='hd80'?`@page{margin:2mm}`:`@page{size:210mm 297mm;margin:${f.code.startsWith('BM')?'13mm':'20mm'}}`;try{window.print()}catch(e){}}
@@ -2087,6 +2113,7 @@ document.addEventListener('click',e=>{
   else if(a==='kf'){me.kf=id;render()}
   else if(a==='kg'){me.kg=id;render()}
   else if(a==='cp'){me.cp=id;render()}
+  else if(a==='csvGrp'){const r=grpRep(id),[ra,rb]=cRange();saveCSV('doanh-thu-'+(id==='all'?'khach-hang':id==='ld'?'hv-lien-doan':id==='ct'?'hv-cong-ty':'khach-le')+'-'+day(ra+3600e3)+'_'+day(Math.min(rb,Date.now()+864e5)-3600e3)+'.csv',[['Họ tên','Nhóm','Số điện thoại','Lần mua','Đạn','Đĩa','Gói tập','Thuê HLV','Phụ kiện, nước','Giảm giá','Tổng'],...r.rows.map(x=>[cNm(x.c),MT3[x.g],x.c.id==='walkin'?'':x.c.phone,x.n,x.pkDan,x.pkDia,x.pk,x.hlv,x.it,x.disc,x.tot]),['Tổng','','',r.n,r.dan,r.dia,r.pk,r.hlv,r.it,r.disc,r.tot]])}
   else if(a==='csvFed'){const r=fedRep(),[ra,rb]=cRange();saveCSV('hoi-vien-lien-doan-'+day(ra+3600e3)+'_'+day(Math.min(rb,Date.now()+864e5)-3600e3)+'.csv',[['Họ tên','Hạng hội viên','Số điện thoại','Lần mua','Đạn','Đĩa','Doanh thu','Hoa hồng ('+r.pct+'%)'],...r.rows.map(x=>[x.c.name,FLV[flv(x.c)],x.c.phone,x.n,x.dan,x.dia,x.rev,x.com]),['Tổng','','','','','',r.rev,r.com]])}
   else if(a==='kSel'){if(id&&id!==me.kSel)me.kTab='vi';if(!id&&e.target.closest('.khp')&&!e.target.closest('.khx'))return;me.kSel=id||null;render()}
   else if(a==='kTab'){me.kTab=id;render()}
