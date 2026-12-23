@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 7
+- **Nút trừ "−" ngay trên ô gói, hàng hóa, HLV ở quầy bán hàng**: ô nào đã thêm vào giỏ thì hiện nút đỏ "−" ở góc, bấm để bớt 1, không phải cuộn xuống giỏ hàng.
+
 ### Đợt 6
 - **Mua gói online**: thêm nút chọn số lượng gói (− / +), hiện luôn tổng số viên, số đĩa.
 - **Chọn được 2 khẩu súng** cho mỗi gói (online và tại quầy). Bấm lần nữa để bỏ. Phụ phí súng cộng theo từng khẩu, nhân với số gói. Phiếu thu ghi đủ tên 2 khẩu.
