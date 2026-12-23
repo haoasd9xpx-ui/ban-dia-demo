@@ -549,6 +549,15 @@ nav a[aria-current]{box-shadow:0 3px 10px rgba(249,115,22,.25)}
 .nextbm{margin-right:auto;background:#fff1e6!important;color:#c2410c!important;border-color:#fdba74!important;font-weight:700}
 .who{flex-wrap:wrap}.who button.lobtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;min-height:36px;padding:6px 10px;font-size:13px;font-weight:700;color:#b91c1c!important;background:#fff!important;border:1px solid #fecaca!important;border-radius:10px;box-shadow:none}.who button.lobtn:hover{background:#fef2f2}
 @media(max-width:700px){.who button.lobtn{width:auto;margin:0 0 0 6px;padding:6px 10px;min-height:34px}}
+
+.cwbox{margin-top:8px;padding:10px;border:1px solid #fed7aa;background:#fff7ed;border-radius:12px}
+.cwset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cwset label{margin:0;font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px}.cwset b{font-size:15px;color:var(--ink,#111);padding:8px 0}.cwset input{margin:0}
+.cwln{margin-top:8px;flex-wrap:wrap;gap:8px}.cwln>span{margin-right:auto}.cwln b{background:none!important;padding:0!important;box-shadow:none!important;font-size:16px}
+.cwl{display:grid}.cwr{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.cwr>div{flex:1;min-width:0}.cwr b{display:block;font-size:14px}.cwr small{color:var(--mute);font-size:12px}.cwr>span{font-weight:700;white-space:nowrap}
+.cwp{color:#15803d!important}.cwm{color:#b91c1c!important}
+.cwhero{background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.cwhero span{font-size:13px;opacity:.9}.cwhero b{font-size:28px}.cwhero small{font-size:12px;opacity:.9}
+.cwwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}.kpi.cwk{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px}@media(max-width:860px){.cwwrap{grid-template-columns:1fr}}.kpi.cwk b{font-size:16px}
+@media(max-width:560px){.kpi.cwk b{font-size:14px}.kpi.cwk>div{padding:10px}.cwset{grid-template-columns:1fr 1fr}.cwset label:first-child{grid-column:1/-1}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <div class="shell"><aside id="side">
@@ -675,6 +684,13 @@ const wTxt=id=>`${bal(id)} viên · ${balD(id)} đĩa`;
 const coach=id=>D.coaches.find(h=>h.id===id)||{name:'HLV cơ bản',price:0,note:''};
 const yrs=h=>h.since?Math.max(1,new Date().getFullYear()-h.since):0;
 const coachOn=()=>D.coaches.filter(h=>h.on);
+const cShare=h=>Math.max(0,(h.price||0)-(h.cut||0));
+const cwOf=id=>(D.cw||[]).filter(x=>x.coach===id).sort((a,b)=>b.ts-a.ts);
+const cwSg=x=>x.t==='pay'||x.t==='sub'?-x.amt:x.amt;
+const cBal=id=>cwOf(id).reduce((a,x)=>a+cwSg(x),0);
+const CWT={earn:'Dạy buổi',pay:'Đã chi trả',add:'Cộng thêm',sub:'Trừ bớt'};
+function cEarn(hx){const h=coach(hx.coach);if(!h.price)return;if(!D.cw)D.cw=[];D.cw.push({id:uid(),coach:h.id,t:'earn',amt:cShare(h),cus:hx.cus,hire:hx.id,ts:Date.now(),by:meName()})}
+function cwTable(id,lim){const L=cwOf(id).slice(0,lim||1e9);return L.length?`<div class="cwl">${L.map(x=>`<div class="cwr"><div><b>${CWT[x.t]}${x.t==='earn'?' · '+esc(cus(x.cus).name):''}</b><small>${dmy(x.ts)} ${hm(x.ts)}${x.pay?' · '+esc(x.pay):''}${x.by?' · '+esc(x.by):''}${x.note?' · '+esc(x.note):''}</small></div><span class="${cwSg(x)<0?'cwm':'cwp'}">${cwSg(x)<0?'−':'+'}${vnd(x.amt)}</span></div>`).join('')}</div>`:'<p class="meta">Chưa có giao dịch.</p>'}
 const coachOpts=sel=>coachOn().map(h=>`<option value="${esc(h.id)}" ${h.id===sel?'selected':''}>${esc(h.name)} – ${h.price?'+'+vnd(h.price):'miễn phí'}</option>`).join('');
 const paidCoaches=()=>coachOn().filter(h=>h.price>0);
 const hires=cid=>D.buys.filter(x=>x.kind==='hlv'&&x.cus===cid);
@@ -727,7 +743,7 @@ const mvSum=(type,d)=>{const o={dan:0,dia:0};D.moves.forEach(m=>{if(m.type===typ
 function openSes(cid,st,q,gunId,hireId,guide,qd,tyD,tyC){const kn=dayRep(day(Date.now())).now,bl=bal(cid),bd=balD(cid);qd=qd??q;tyD=tyD||ty0('dan');tyC=tyC||ty0('dia');const e=tyStock(q,tyD,qd,tyC);if(e)return e;
   if(q<0||q>bl)return'Số đạn phải từ 0 đến '+bl;if(qd<0||qd>bd)return'Số đĩa phải từ 0 đến '+bd;if(!q&&!qd)return'Chọn số đạn hoặc số đĩa';if(q>kn.dan||qd>kn.dia)return`Kho ngày ở quầy không đủ (còn ${kn.dan} đạn, ${kn.dia} đĩa). Báo quản lý xuất thêm`;
   if(D.ses.some(x=>!x.end&&x.st===st))return'Trạm '+st+' đang có khách';
-  const hx=hireId&&D.buys.find(x=>x.id===hireId&&x.kind==='hlv'&&hireLeft(x)>0);if(hx)hx.used=(hx.used||0)+1;
+  const hx=hireId&&D.buys.find(x=>x.id===hireId&&x.kind==='hlv'&&hireLeft(x)>0);if(hx){hx.used=(hx.used||0)+1;cEarn(hx)}
   D.ses.push({id:uid(),log:[{ts:Date.now(),t:'phat',q,qd,by:meName()}],cus:cid,st,gun:gunId,tyDan:tyD,tyDia:tyC,issued:q,issuedD:qd,ret:0,retD:0,cas:0,nt:0,start:Date.now(),end:null,staff:meName(),guide:guide||meName(),coach:hx?hx.coach:'h0',...(hx?{hire:hx.id}:{})});return''}
 function tyStock(q,tyD,qd,tyC){const d=day(Date.now()),A=dayTy(d,'dan')[tyD],C=dayTy(d,'dia')[tyC];if(q&&A&&q>A.now)return`${tyN('dan',tyD)} ở quầy chỉ còn ${Math.max(0,A.now)}. Báo quản lý xuất thêm`;if(qd&&C&&qd>C.now)return`${tyN('dia',tyC)} ở quầy chỉ còn ${Math.max(0,C.now)}. Báo quản lý xuất thêm`;return''}
 function addMore(s,q,qd){{const e=tyStock(q,sTy(s,'dan'),qd,sTy(s,'dia'));if(e)return e}const kn=dayRep(day(Date.now())).now;if(!q&&!qd)return'Nhập số đạn hoặc số đĩa';if(q>bal(s.cus))return'Ví chỉ còn '+bal(s.cus)+' viên';if(qd>balD(s.cus))return'Ví chỉ còn '+balD(s.cus)+' đĩa';if(q>kn.dan||qd>kn.dia)return`Kho ngày ở quầy không đủ (còn ${kn.dan} đạn, ${kn.dia} đĩa)`;
@@ -828,7 +844,7 @@ const gunOpts=sel=>D.guns.filter(g=>g.on!==false||g.id===sel).map(g=>`<option va
 const pwHash=(ph,pw)=>{let h=2166136261;const t='bd:'+ph+':'+pw;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}let g=h>>>0;for(let k=0;k<3;k++){g=Math.imul(g^(g>>>13),2654435761)>>>0}return(h>>>0).toString(36)+g.toString(36)};
 const newPin=()=>String(Math.floor(100000+Math.random()*900000));
 function setPw(ph,pw,tmp){D.pw=D.pw||{};D.pw[ph]={h:pwHash(ph,pw),tmp:!!tmp,fail:0,lock:0}}
-function ensurePw(){TY('dan');ARM();if(!D.cfg.noImg){D.cus.forEach(c=>{delete c.imgF;delete c.imgB});D.cfg.noImg=1}if(D.cfg&&D.cfg.fedPct===undefined){D.cfg.fedPct=10;D.cfg.fedBase='pk';const S={c1:{mt:'ld',fedLv:'cc'},c3:{mt:'ld',fedLv:'tt'},c2:{mt:'ct',coNo:'CTY-012'}};D.cus.forEach(c=>{if(S[c.id]&&!c.mt)Object.assign(c,S[c.id])})}
+function ensurePw(){TY('dan');ARM();if(!D.cw){D.cw=[];D.coaches.forEach(h=>{if(h.price&&h.cut==null)h.cut=100000});D.buys.filter(x=>x.kind==='hlv').forEach(hx=>{const h=coach(hx.coach);if(!h.price)return;for(let i=0;i<(hx.used||0);i++)D.cw.push({id:uid(),coach:h.id,t:'earn',amt:cShare(h),cus:hx.cus,hire:hx.id,ts:Math.min(Date.now()-6e4,hx.ts+(i+1)*36e5),by:hx.staff||''})})}if(!D.cfg.noImg){D.cus.forEach(c=>{delete c.imgF;delete c.imgB});D.cfg.noImg=1}if(D.cfg&&D.cfg.fedPct===undefined){D.cfg.fedPct=10;D.cfg.fedBase='pk';const S={c1:{mt:'ld',fedLv:'cc'},c3:{mt:'ld',fedLv:'tt'},c2:{mt:'ct',coNo:'CTY-012'}};D.cus.forEach(c=>{if(S[c.id]&&!c.mt)Object.assign(c,S[c.id])})}
   if(D.pw)return;D.pw={};[...D.staff,...D.coaches,...D.cus].forEach(x=>{if(x.phone&&x.id!=='walkin')setPw(x.phone,'123456',false)})}
 function issuePin(c){const pin=newPin();setPw(c.phone,pin,true);c.pinTmp=pin;return pin}
 function vLogin(){
@@ -1139,9 +1155,11 @@ function vChu(){
           <label>Mô tả ngắn</label><input value="${esc(g.note||'')}" data-e="gun.note" data-id="${esc(g.id)}" placeholder="VD: cỡ 12, hai nòng chồng, hợp bắn Trap">
           <div class="lane" style="margin-top:6px"><label class="chk" style="margin:0"><input type="checkbox" ${g.on!==false?'checked':''} data-e="gun.on" data-id="${esc(g.id)}"> Cho khách chọn</label><span class="meta">${D.buys.filter(x=>x.gun===g.id).length} gói đã bán</span><button type="button" class="sm danger" data-a="delGun" data-id="${esc(g.id)}" ${D.guns.length>1?'':'disabled'}>Xóa</button></div></div>`).join('')}</div>
         <button type="button" class="full" data-a="addGun">+ Thêm súng</button></div>
-      <div class="box"><h2>Huấn luyện viên</h2><p class="meta">Khách thuê HLV ở mục Thuê HLV, giá tính theo buổi. Giá 0 là HLV có sẵn trong gói. Chỉ quản lý được thêm, sửa, xóa HLV. Bỏ tích "Cho khách chọn" để ẩn HLV và khóa tài khoản của HLV đó. HLV đã có học viên hoặc lịch sử dạy thì chỉ ẩn được, không xóa.</p>
+      <div class="box"><h2>Huấn luyện viên</h2><p class="meta">Khách thuê HLV ở mục Thuê HLV, giá tính theo buổi. Giá 0 là HLV có sẵn trong gói. Với HLV thuê riêng, đặt "Trường giữ / buổi": mỗi buổi dạy, phần còn lại tự cộng vào ví HLV (ví dụ giá 500.000đ, trường giữ 100.000đ thì HLV nhận 400.000đ). Chỉ quản lý được thêm, sửa, xóa HLV. Bỏ tích "Cho khách chọn" để ẩn HLV và khóa tài khoản của HLV đó. HLV đã có học viên hoặc lịch sử dạy thì chỉ ẩn được, không xóa.</p>
         ${D.coaches.map(h=>`<div style="border-bottom:1px solid var(--line);padding:8px 0"><div class="row2"><input value="${esc(h.name)}" data-e="hlv.name" data-id="${esc(h.id)}" aria-label="Tên HLV"><input inputmode="numeric" value="${h.price.toLocaleString('vi-VN')}" data-e="hlv.price" data-id="${esc(h.id)}" aria-label="Giá thêm"></div>
           <div class="row2" style="margin-top:6px"><input inputmode="tel" value="${esc(h.phone||'')}" data-e="hlv.phone" data-id="${esc(h.id)}" aria-label="SĐT đăng nhập của HLV" placeholder="SĐT đăng nhập của HLV"><span class="meta" style="align-self:center">${h.phone?`HLV đăng nhập bằng số này và mật khẩu riêng <button type="button" class="sm" data-a="pwReset" data-k="coach" data-id="${esc(h.id)}">Cấp mã PIN</button>`:'Chưa có tài khoản, nhập SĐT để tạo'}</span></div>
+          ${h.price?`<div class="cwbox"><div class="cwset"><label>Giá khách trả<b>${vnd(h.price)}/buổi</b></label><label>Trường giữ / buổi<input inputmode="numeric" value="${(h.cut||0).toLocaleString('vi-VN')}" data-e="hlv.cut" data-id="${esc(h.id)}" aria-label="Trường giữ mỗi buổi"></label><label>HLV nhận / buổi<b class="cwp">${vnd(cShare(h))}</b></label></div>
+            <div class="lane cwln"><span>Ví HLV: <b class="${cBal(h.id)<0?'cwm':'cwp'}">${vnd(cBal(h.id))}</b> <small class="meta">· ${cwOf(h.id).filter(x=>x.t==='earn').length} buổi đã dạy</small></span><button type="button" class="sm pri" data-a="cwPay" data-id="${esc(h.id)}">Chi trả / điều chỉnh</button><button type="button" class="sm" data-a="cwHist" data-id="${esc(h.id)}">Lịch sử ví</button></div></div>`:''}
           ${profEditor(h)}
           <div class="lane" style="margin-top:6px"><label class="chk" style="margin:0"><input type="checkbox" ${h.on?'checked':''} data-e="hlv.on" data-id="${esc(h.id)}"> Cho khách chọn</label><span class="meta">${h.price?`${D.buys.filter(x=>x.kind==='hlv'&&x.coach===h.id).reduce((a,x)=>a+x.k,0)} buổi đã thuê · ${vnd(D.buys.filter(x=>x.kind==='hlv'&&x.coach===h.id).reduce((a,x)=>a+x.total,0))}`:'có sẵn trong gói'}</span><button type="button" class="sm danger" data-a="delCoach" data-id="${esc(h.id)}" ${D.coaches.length>1?'':'disabled'}>Xóa</button></div></div>`).join('')}
         <button type="button" class="full" data-a="addCoach">+ Thêm huấn luyện viên</button></div>
@@ -1240,8 +1258,11 @@ function vDay(){
   return`<div class="kpi">
     <div><b>${on(today).length}</b><span>Lịch hôm nay</span></div>
     <div><b>${wk}</b><span>Lịch 7 ngày tới</span></div>
-    <div><b>${tm.length}</b><span>Buổi đã dạy tháng này</span></div>
+    <div><b>${h.price?cwOf(h.id).filter(x=>x.t==='earn'&&day(x.ts).slice(0,7)===mth).length:tm.length}</b><span>Buổi đã dạy tháng này</span></div>
     ${h.price?`<div><b>${studs.filter(id=>openHires(id).some(x=>x.coach===h.id)).length}</b><span>Học viên còn buổi</span></div>`:''}</div>
+    ${h.price?(()=>{const W=cwOf(h.id),mE=W.filter(x=>x.t==='earn'&&day(x.ts).slice(0,7)===mth),mP=W.filter(x=>x.t==='pay'&&day(x.ts).slice(0,7)===mth);return`<div class="box"><h3>Ví của tôi</h3><div class="cwwrap"><div><div class="cwhero"><span>Số dư chưa nhận</span><b>${vnd(cBal(h.id))}</b><small>${vnd(cShare(h))} mỗi buổi dạy (giá ${vnd(h.price)}, trường giữ ${vnd(h.cut||0)})</small></div>
+      <div class="kpi cwk"><div><b>${mE.length}</b><span>Buổi tháng này</span></div><div><b>${vnd(mE.reduce((a,x)=>a+x.amt,0))}</b><span>Tiền dạy tháng này</span></div><div><b>${vnd(mP.reduce((a,x)=>a+x.amt,0))}</b><span>Đã nhận tháng này</span></div></div>
+      </div><div><h3 style="margin-top:0">Giao dịch gần đây</h3>${cwTable(h.id,5)}</div></div><p class="hint">Mỗi buổi quầy mở lượt bắn cho học viên thuê bạn, ví tự cộng tiền. Quản lý chi trả thì ví trừ đi.</p></div>`})():''}
   <div class="grid2 rev"><div><div class="box"><h2>Lịch dạy</h2>
     ${h.price?'':'<p class="meta">Bạn là HLV cơ bản: đây là các lịch khách đặt không thuê HLV riêng.</p>'}
     <div class="days">${days.map(d=>{const x=new Date(dayStart(d)),n=on(d).length;return`<button type="button" data-a="cDay" data-id="${d}" aria-pressed="${d===me.cday}">${d===today?'Hôm nay':WD[x.getDay()]}<b>${p2(x.getDate())}</b><small>${n?n+' lịch':'trống'}</small></button>`}).join('')}</div>
@@ -1888,7 +1909,7 @@ document.addEventListener('click',e=>{
       if(busy.includes(st)){toast('Trạm '+st+' đang có khách');return false}
       const kn=dayRep(day(Date.now())).now;if(q>kn.dan||qd>kn.dia){toast(`Kho ngày ở quầy không đủ (còn ${kn.dan} đạn, ${kn.dia} đĩa). Báo quản lý xuất thêm từ kho tổng`);return false}
       const tyD=$('xTD').value,tyC=$('xTC').value,te=tyStock(q,tyD,qd,tyC);if(te){toast(te);return false}
-      me.pickHire=null;D.ses.push({id:uid(),log:[{ts:Date.now(),t:'phat',q,qd,by:meName()}],cus:me.pick,st,gun:$('xG').value,tyDan:tyD,tyDia:tyC,issued:q,issuedD:qd,ret:0,retD:0,cas:0,nt:0,start:Date.now(),end:null,staff:meName(),guide:$('xH').value,...(()=>{const v=$('xHc').value,hx=D.buys.find(x=>x.id===v);if(hx){hx.used=(hx.used||0)+1;return{coach:hx.coach,hire:hx.id}}return{coach:'h0'}})()});toast(`Trạm ${st}: phát ${q} viên, ${qd} đĩa · ví còn ${wTxt(me.pick)}`)});
+      me.pickHire=null;D.ses.push({id:uid(),log:[{ts:Date.now(),t:'phat',q,qd,by:meName()}],cus:me.pick,st,gun:$('xG').value,tyDan:tyD,tyDia:tyC,issued:q,issuedD:qd,ret:0,retD:0,cas:0,nt:0,start:Date.now(),end:null,staff:meName(),guide:$('xH').value,...(()=>{const v=$('xHc').value,hx=D.buys.find(x=>x.id===v);if(hx){hx.used=(hx.used||0)+1;cEarn(hx);return{coach:hx.coach,hire:hx.id}}return{coach:'h0'}})()});toast(`Trạm ${st}: phát ${q} viên, ${qd} đĩa · ví còn ${wTxt(me.pick)}`)});
     const uw=()=>{const q=num($('xQ').value),qd=num($('xQD').value),bd=balD(me.pick);$('xW').innerHTML=`<div><b>${bl} · ${bd}</b><span>ví hiện có (đạn · đĩa)</span></div><div class="bad"><b>−${q} · −${qd}</b><span>trừ ví khi phát</span></div><div><b>${bl-q} · ${bd-qd}</b><span>ví còn lại</span></div>`};$('xW').addEventListener('upd',uw);uw()}
   else if(a==='umenu'){const m=$('umenu');m.hidden=!m.hidden}
   else if(a==='reset2'){resetData()}
@@ -1999,7 +2020,14 @@ document.addEventListener('click',e=>{
   else if(a==='dl'){downloadPhoto(id,+b.dataset.i)}
   else if(a==='delPhoto'){const al=D.albums.find(x=>x.id===id);if(al){al.photos.splice(+b.dataset.i,1);$('dlg').close();render();toast('Đã xóa ảnh')}}
   else if(a==='delAlbum'){if(b.dataset.arm){D.albums=D.albums.filter(x=>x.id!==id);render();toast('Đã xóa album')}else{b.dataset.arm=1;b.textContent='Bấm lần nữa để xóa'}}
-  else if(a==='addCoach'){D.coaches.push({id:uid(),name:'HLV mới',price:300000,note:'',on:false,phone:'',photo:'',since:0,cert:'',awards:[]});render();toast('Đã thêm HLV mới (đang ẩn). Điền hồ sơ rồi tích "Cho khách chọn"')}
+  else if(a==='cwPay'){if(me.role!=='owner')return;const h=coach(id),bl=cBal(id);dlg(`<h2>Ví HLV · ${esc(h.name)}</h2><p class="meta">Số dư hiện tại: <b>${vnd(bl)}</b></p>
+      <label for="cwT">Loại</label><select id="cwT"><option value="pay">Chi trả cho HLV (trừ ví)</option><option value="add">Cộng thêm: thưởng, bù buổi (cộng ví)</option><option value="sub">Trừ bớt: phạt, ứng trước (trừ ví)</option></select>
+      <label for="cwA">Số tiền</label><input id="cwA" inputmode="numeric" value="${Math.max(0,bl).toLocaleString('vi-VN')}">
+      <label for="cwM">Hình thức</label><select id="cwM"><option>Tiền mặt</option><option>Chuyển khoản</option></select>
+      <label for="cwN">Ghi chú</label><input id="cwN" placeholder="Ví dụ: lương dạy tháng 12">`,()=>{const t=$('cwT').value,amt=num($('cwA').value);if(!amt){toast('Nhập số tiền');return false}
+      D.cw.push({id:uid(),coach:id,t,amt,pay:t==='pay'?$('cwM').value:'',note:$('cwN').value.trim(),ts:Date.now(),by:meName()});render();toast(`${CWT[t]} ${vnd(amt)} · ví ${h.name} còn ${vnd(cBal(id))}`)})}
+  else if(a==='cwHist'){const h=coach(id);dlg(`<h2>Lịch sử ví · ${esc(h.name)}</h2><p class="meta">Số dư: <b>${vnd(cBal(id))}</b></p>${cwTable(id)}`,()=>{})}
+  else if(a==='addCoach'){D.coaches.push({id:uid(),name:'HLV mới',price:300000,cut:100000,note:'',on:false,phone:'',photo:'',since:0,cert:'',awards:[]});render();toast('Đã thêm HLV mới (đang ẩn). Điền hồ sơ rồi tích "Cho khách chọn"')}
   else if(a==='delCoach'){const h=D.coaches.find(x=>x.id===id);if(!h)return;
     const busy=D.buys.some(x=>x.kind==='hlv'&&x.coach===id&&hireLeft(x)>0)||D.books.some(x=>x.status==='booked'&&!slotPast(x.date,x.time)&&bkCoach(x)===id);
     if(busy){toast(h.name+' còn học viên chưa tập hết buổi hoặc còn lịch đặt. Hãy bỏ tích "Cho khách chọn" để ẩn thay vì xóa');return}
@@ -2072,7 +2100,7 @@ document.addEventListener('change',e=>{
     if(k==='hlv'&&f==='cert'){o.cert=t.value.trim();render();toast('Đã lưu');return}
     if(k==='hlv'&&f==='since'){const v=num(t.value),y=new Date().getFullYear();if(t.value.trim()&&(v<1950||v>y)){toast('Năm không hợp lệ');render();return}o.since=v||0;render();toast('Đã lưu');return}
     if(f==='phone'){const ph=t.value.replace(/\s/g,'');if(ph&&(ph.length<9||D.staff.some(u=>u.phone===ph)||D.cus.some(c=>c.phone===ph)||D.coaches.some(h=>h!==o&&h.phone===ph))){toast('Số điện thoại không hợp lệ hoặc đã có người dùng');render();return}o.phone=ph;render();toast(ph?'Đã lưu tài khoản HLV':'Đã bỏ tài khoản HLV');return}
-    o[f]=f==='on'?t.checked:f==='name'?t.value.trim()||o[f]:f==='note'?t.value.trim():f==='to'?t.value:(['extra','disc','min','limit'].includes(f)||(k==='pk'&&(f==='n'||f==='nd'))||(k==='hlv'&&f==='price'))?Math.min(f==='disc'?100:1e12,num(t.value)):num(t.value)||o[f];render();toast('Đã lưu')}
+    o[f]=f==='on'?t.checked:f==='name'?t.value.trim()||o[f]:f==='note'?t.value.trim():f==='to'?t.value:(['extra','disc','min','limit'].includes(f)||(k==='pk'&&(f==='n'||f==='nd'))||(k==='hlv'&&(f==='price'||f==='cut')))?Math.min(f==='disc'?100:1e12,num(t.value)):num(t.value)||o[f];render();toast('Đã lưu')}
 });
 document.addEventListener('input',e=>{const a=e.target.dataset.a;if(a==='bkN'){D.me.bk.note=e.target.value;return}if(a==='q'){D.me.q=e.target.value;render()}else if(a==='kq'){D.me.kq=e.target.value;render()}else if(a==='cq'){D.me.cq=e.target.value;render()}});
 document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f)return;e.preventDefault();const me=D.me;
