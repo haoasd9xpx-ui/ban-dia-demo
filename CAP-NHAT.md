@@ -2,6 +2,19 @@
 
 ## 23/12/2026
 
+### Đợt 3: bổ sung cho vận hành thật
+- **Hủy phiếu thu** (Quản lý → Hủy phiếu thu): chỉ quản lý, bắt buộc ghi lý do. Ví đạn, đĩa và kho hàng tự trừ lại. Không cho hủy khi khách đã dùng đạn của phiếu, gói HLV đã dùng hoặc đặt lịch, hay giao dịch online. Phiếu đã hủy vẫn lưu để đối chiếu.
+- **Đếm tiền mặt khi chốt ca**: nhân viên nhập số tiền đếm được, app so với số thu theo máy, ra thừa hoặc thiếu, in phiếu chốt ca và bàn giao tiền (BG-CA). Quản lý thấy cột "Đếm được / Lệch" và cảnh báo khi lệch.
+- **Số phát và bảo dưỡng từng khẩu súng** (Kho súng): ước tính số phát theo ngày súng ra quầy, nhắc bảo dưỡng sau mỗi 3.000 phát (đổi được), nút "Ghi bảo dưỡng".
+- **Vỏ đạn** (Kho đạn → Vỏ đạn): tổng vỏ thu về, đã xử lý, đang tồn. Ghi bán phế liệu, tiêu hủy hoặc trả nhà cung cấp và in **Biên bản xử lý vỏ đạn (BM-11)**.
+- **Nhật ký thao tác** (Quản lý): tự ghi ai bán hàng, mở và kết thúc lượt, xuất nhập kho, sửa giá, hủy phiếu, chi trả HLV, chốt ca… Lọc theo người, tìm theo chữ. Không ai sửa hay xóa được.
+- **Đồ cho thuê chưa trả**: kính, áo… thuê xong hiện ở Trạm bắn tới khi bấm "Đã trả"; nhắc khi chốt ca; cảnh báo nếu từ hôm trước chưa trả.
+- **Ngày nghỉ** (Quản lý → Đặt lịch): khách không đặt được ngày nghỉ; lịch đã đặt tự hủy, khách được báo trong app, buổi HLV được trả lại.
+- **Khách đánh giá buổi bắn**: chấm 1–5 sao và góp ý trong 7 ngày sau lượt bắn. Quản lý xem điểm theo HLV, theo nhân viên; cảnh báo khi có đánh giá 1–2 sao.
+- **Sinh nhật khách**: khách nhận lời chúc trong app; quản lý thấy cảnh báo "Hôm nay sinh nhật".
+- **Báo giá cho đoàn** (Quản lý): chọn số người, gói, súng, HLV, nước, giảm giá %; in báo giá có logo; lưu danh sách để in lại.
+- **Lãi lỗ theo tháng** (Quản lý): doanh thu trừ giá vốn đạn, đĩa, hàng hóa, tiền HLV, hoa hồng liên đoàn và chi phí khác. Có chỗ ghi chi phí và nhập giá vốn.
+
 ### Đợt 2
 - **Bán đạn lẻ, đĩa lẻ tại quầy**:
   - Ở tab Gói tập có mục "3. Hoặc bán lẻ theo viên, theo đĩa": nhập số viên hoặc số đĩa rồi bấm Thêm.
