@@ -2,6 +2,11 @@
 
 ## 23/12/2026
 
+### Đợt 8
+- **Bản tiếng Anh cho khách**: nút 🇬🇧 English ở trang đăng nhập và trong menu tài khoản khách. Dịch đăng nhập, đăng ký, ví, mua gói, đặt lịch, thuê HLV, ảnh, thông báo, hộp thoại. Ngôn ngữ được nhớ theo tài khoản khách.
+- Nhân viên, quản lý, HLV giữ tiếng Việt.
+- **BM-01 song ngữ Việt – Anh** cho khách nước ngoài (trong In biểu mẫu); bán xong cho khách dùng tiếng Anh thì nút "Tiếp" tự mở bản song ngữ.
+
 ### Đợt 7
 - **Chọn súng không bắt buộc** (online và tại quầy): mặc định không chọn khẩu nào; khách cần thì bấm chọn (tối đa 2 khẩu), bấm lại để bỏ. Gói không lấy súng ghi "Không lấy súng của trường".
 - **Nút trừ "−" ngay trên ô gói, hàng hóa, HLV ở quầy bán hàng**: ô nào đã thêm vào giỏ thì hiện nút đỏ "−" ở góc, bấm để bớt 1, không phải cuộn xuống giỏ hàng.
