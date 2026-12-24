@@ -2,6 +2,12 @@
 
 ## 23/12/2026
 
+### Đợt 9
+- **Mở lượt bắn với 2 khẩu súng**: chọn tối đa 2 khẩu khi phát đạn ra trạm (hoặc không lấy súng). Khẩu đang ở trạm khác không chọn được. Kết thúc lượt thì nhập số phát của khẩu 1 (để trống = chia đôi). BM-02 in từng khẩu và số phát; số phát từng súng dùng để tính bảo dưỡng.
+- **Đặt lịch theo 5 làn**: khách không chọn làn, mỗi khung 1 tiếng tối đa 5 người đặt ("Còn N chỗ" / "Hết chỗ"). Số làn sửa được trong Quản lý.
+- **Kho đạn ngày chỉ trừ khi khách bắn xong**: phát ra trạm thì trừ ví ngay, kho ngày chỉ trừ số đã bắn thật lúc kết thúc lượt. Kho ngày hiện thêm "Đang ở trạm, chưa trừ".
+- **Kho → Ví đạn khách**: tổng đạn, đĩa trong ví khách so với tồn kho, số trống sau khi trừ ví, đủ dùng khoảng bao nhiêu ngày, cảnh báo thiếu; danh sách ví từng khách (tìm, sắp xếp, tải CSV).
+
 ### Đợt 8
 - **Bản tiếng Anh cho khách**: nút 🇬🇧 English ở trang đăng nhập và trong menu tài khoản khách. Dịch đăng nhập, đăng ký, ví, mua gói, đặt lịch, thuê HLV, ảnh, thông báo, hộp thoại. Ngôn ngữ được nhớ theo tài khoản khách.
 - Nhân viên, quản lý, HLV giữ tiếng Việt.

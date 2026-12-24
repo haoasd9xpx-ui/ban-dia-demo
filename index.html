@@ -798,7 +798,7 @@ function seed(){
       {id:'c3',mt:'ld',fedLv:'tt',name:'Đỗ Minh Khang',phone:'0903555010',cccd:'036088004321',dob:'1988-01-25',addr:'TP Nam Định',imgF:card('mặt trước'),imgB:card('mặt sau'),consent:true},
       {id:'c4',name:'Trần Văn Bình',phone:'0938222333',cccd:'',dob:'',addr:'',imgF:'',imgB:'',consent:false}],
     shifts:[],
-    cfg:{open:7,close:18,slot:60,stations:6,lowDan:300,lowDia:300,noshowFee:false,fedPct:10,fedBase:'pk'},
+    cfg:{open:7,close:18,slot:60,stations:5,lowDan:300,lowDia:300,noshowFee:false,fedPct:10,fedBase:'pk'},
     books:[{id:'k1',cus:'c2',date:day(now),time:'15:00',hire:'b5',note:'Đi cùng 1 người bạn',status:'booked',ts:now-D},
       {id:'k2',cus:'c1',date:day(now+D),time:'09:00',hire:'',note:'',status:'booked',ts:now-2*H},
       {id:'k3',cus:'c3',date:day(now),time:'16:00',hire:'',note:'',status:'booked',ts:now-5*H}],
@@ -850,7 +850,7 @@ const issD=s=>s.issuedD??s.issued,retD=s=>s.retD??s.ret,firedD=s=>s.end?Math.max
 const pD=p=>p.nd??p.n,bD=b=>b.nd??b.n;
 function ledger(id){const L=[];
   D.buys.filter(b=>b.cus===id&&(b.n>0||bD(b)>0)).forEach(b=>L.push({ts:b.ts,d:b.n,dd:bD(b),t:b.le?'Mua '+buyLabel(b):`Mua ${b.qty>1?b.qty+'× gói':'gói'} ${b.n/(b.qty||1)} viên · ${bD(b)/(b.qty||1)} đĩa`,m:b.ch==='online'?'Online':'Tại quầy'+(b.staff?' · NV '+b.staff:'')}));
-  D.ses.filter(s=>s.cus===id).forEach(s=>{L.push({ts:s.start,d:-s.issued,dd:-issD(s),t:`Phát ra trạm ${s.st}`,m:`${gun(s.gun).name}${s.nt?' · '+s.nt+' no target (không trừ ví)':''}${s.end?'':' · đang bắn'}`});
+  D.ses.filter(s=>s.cus===id).forEach(s=>{L.push({ts:s.start,d:-s.issued,dd:-issD(s),t:`Phát ra trạm ${s.st}`,m:`${sGN(s)}${s.nt?' · '+s.nt+' no target (không trừ ví)':''}${s.end?'':' · đang bắn'}`});
     if(s.end&&(s.ret||retD(s)))L.push({ts:s.end,d:s.ret,dd:retD(s),t:'Trả lại chưa bắn',m:'Trạm '+s.st})});
   L.sort((a,b)=>a.ts-b.ts);let r=0,rd=0;L.forEach(x=>{r+=x.d;rd+=x.dd;x.bal=r;x.balD=rd});return L.reverse()}
 const sg=x=>(x>0?'+':'')+x;
@@ -899,6 +899,7 @@ function checkCode(raw){const c=(raw||'').trim().toUpperCase();if(!c)return{};co
   if(!k)return{err:'Mã '+c+' không tồn tại'};if(!k.on)return{err:'Mã '+c+' đang tắt'};if(k.to&&day(Date.now())>k.to)return{err:'Mã '+c+' đã hết hạn'};
   if(k.limit&&codeUses(c)>=k.limit)return{err:'Mã '+c+' đã hết lượt dùng'};return{k}}
 const r1k=x=>Math.round(x/1000)*1000;
+const sGuns=s=>(s.guns&&s.guns.length?s.guns:[s.gun]).filter(Boolean),sGN=s=>gnames(sGuns(s))||'Không lấy súng';
 const gx=L=>(L||[]).reduce((a,id)=>a+(gun(id).extra||0),0),gnames=L=>(L||[]).map(id=>gun(id).name).join(' + ');
 const quote=(pkId,gunId,hId,cusId,raw)=>quoteAmt(price(pkId,gunId,hId),cusId,raw);
 function quoteAmt(base,cusId,raw){const t=tierOf(cusId),tierDisc=r1k(base*t.disc/100),r=base-tierDisc,cc=checkCode(raw);
@@ -924,17 +925,17 @@ function dayTy(d,k){const a=dayStart(d),b=a+864e5,prev=day(a-12*3600e3),pc=D.cou
   const g=id=>o[id]||(o[id]={open:0,inn:0,used:0,ret:0,act:null});
   if(pc.byTy&&pc.byTy[k])Object.entries(pc.byTy[k]).forEach(([t,v])=>g(t).open+=v);else if(pc[k]!=null)g(ty0(k)).open+=pc[k];
   D.moves.forEach(m=>{if(m.kind!==k)return;if(m.type==='return'&&m.day===prev)g(tyOf(m)).open-=m.qty;if(m.type==='issue'&&m.day===d)g(tyOf(m)).inn+=m.qty;if(m.type==='return'&&m.day===d)g(tyOf(m)).ret+=m.qty});
-  D.ses.forEach(s=>{if(s.start>=a&&s.start<b)g(sTy(s,k)).used+=k==='dan'?fired(s):firedD(s)+s.nt});
+  D.ses.forEach(s=>{if(s.start>=a&&s.start<b){if(s.end)g(sTy(s,k)).used+=k==='dan'?fired(s):firedD(s)+s.nt;else g(sTy(s,k)).pend=(g(sTy(s,k)).pend||0)+(k==='dan'?s.issued:issD(s))}});
   if(act.byTy&&act.byTy[k])Object.entries(act.byTy[k]).forEach(([t,v])=>g(t).act=v);else if(act[k]!=null)g(ty0(k)).act=act[k];
-  Object.values(o).forEach(x=>{x.open=Math.max(0,x.open);x.bk=x.open+x.inn-x.used;x.miss=x.act==null?null:x.bk-x.act;x.now=(x.act==null?x.bk:x.act)-x.ret});return o}
+  Object.values(o).forEach(x=>{x.open=Math.max(0,x.open);x.bk=x.open+x.inn-x.used;x.miss=x.act==null?null:x.bk-x.act;x.now=(x.act==null?x.bk:x.act)-x.ret;x.pend=x.pend||0;x.avail=x.now-x.pend});return o}
 const mvSum=(type,d)=>{const o={dan:0,dia:0};D.moves.forEach(m=>{if(m.type===type&&m.day===d)o[m.kind]+=m.qty});return o};
-function openSes(cid,st,q,gunId,hireId,guide,qd,tyD,tyC){const kn=dayRep(day(Date.now())).now,bl=bal(cid),bd=balD(cid);qd=qd??q;tyD=tyD||ty0('dan');tyC=tyC||ty0('dia');const e=tyStock(q,tyD,qd,tyC);if(e)return e;
+function openSes(cid,st,q,gunId,hireId,guide,qd,tyD,tyC){const gL=(Array.isArray(gunId)?gunId:[gunId]).filter(Boolean).slice(0,2);gunId=gL[0]||'';const kn=dayRep(day(Date.now())).avail,bl=bal(cid),bd=balD(cid);qd=qd??q;tyD=tyD||ty0('dan');tyC=tyC||ty0('dia');const e=tyStock(q,tyD,qd,tyC);if(e)return e;
   if(q<0||q>bl)return'Số đạn phải từ 0 đến '+bl;if(qd<0||qd>bd)return'Số đĩa phải từ 0 đến '+bd;if(!q&&!qd)return'Chọn số đạn hoặc số đĩa';if(q>kn.dan||qd>kn.dia)return`Kho ngày ở quầy không đủ (còn ${kn.dan} đạn, ${kn.dia} đĩa). Báo quản lý xuất thêm`;
-  if(D.ses.some(x=>!x.end&&x.st===st))return'Trạm '+st+' đang có khách';
+  if(D.ses.some(x=>!x.end&&x.st===st))return'Trạm '+st+' đang có khách';{const bz=gL.find(g=>D.ses.some(x=>!x.end&&sGuns(x).includes(g)));if(bz)return gun(bz).name+' đang ở trạm khác'}
   const hx=hireId&&D.buys.find(x=>x.id===hireId&&x.kind==='hlv'&&hireLeft(x)>0);if(hx){hx.used=(hx.used||0)+1;cEarn(hx)}
-  D.ses.push({id:uid(),log:[{ts:Date.now(),t:'phat',q,qd,by:meName()}],cus:cid,st,gun:gunId,tyDan:tyD,tyDia:tyC,issued:q,issuedD:qd,ret:0,retD:0,cas:0,nt:0,start:Date.now(),end:null,staff:meName(),guide:guide||meName(),coach:hx?hx.coach:'h0',...(hx?{hire:hx.id}:{})});return''}
-function tyStock(q,tyD,qd,tyC){const d=day(Date.now()),A=dayTy(d,'dan')[tyD],C=dayTy(d,'dia')[tyC];if(q&&A&&q>A.now)return`${tyN('dan',tyD)} ở quầy chỉ còn ${Math.max(0,A.now)}. Báo quản lý xuất thêm`;if(qd&&C&&qd>C.now)return`${tyN('dia',tyC)} ở quầy chỉ còn ${Math.max(0,C.now)}. Báo quản lý xuất thêm`;return''}
-function addMore(s,q,qd){{const e=tyStock(q,sTy(s,'dan'),qd,sTy(s,'dia'));if(e)return e}const kn=dayRep(day(Date.now())).now;if(!q&&!qd)return'Nhập số đạn hoặc số đĩa';if(q>bal(s.cus))return'Ví chỉ còn '+bal(s.cus)+' viên';if(qd>balD(s.cus))return'Ví chỉ còn '+balD(s.cus)+' đĩa';if(q>kn.dan||qd>kn.dia)return`Kho ngày ở quầy không đủ (còn ${kn.dan} đạn, ${kn.dia} đĩa)`;
+  D.ses.push({id:uid(),log:[{ts:Date.now(),t:'phat',q,qd,by:meName()}],cus:cid,st,gun:gunId,guns:gL,tyDan:tyD,tyDia:tyC,issued:q,issuedD:qd,ret:0,retD:0,cas:0,nt:0,start:Date.now(),end:null,staff:meName(),guide:guide||meName(),coach:hx?hx.coach:'h0',...(hx?{hire:hx.id}:{})});return''}
+function tyStock(q,tyD,qd,tyC){const d=day(Date.now()),A=dayTy(d,'dan')[tyD],C=dayTy(d,'dia')[tyC];if(q&&A&&q>A.avail)return`${tyN('dan',tyD)} ở quầy chỉ còn ${Math.max(0,A.avail)} (chưa tính số đang ở trạm). Báo quản lý xuất thêm`;if(qd&&C&&qd>C.avail)return`${tyN('dia',tyC)} ở quầy chỉ còn ${Math.max(0,C.avail)} (chưa tính số đang ở trạm). Báo quản lý xuất thêm`;return''}
+function addMore(s,q,qd){{const e=tyStock(q,sTy(s,'dan'),qd,sTy(s,'dia'));if(e)return e}const kn=dayRep(day(Date.now())).avail;if(!q&&!qd)return'Nhập số đạn hoặc số đĩa';if(q>bal(s.cus))return'Ví chỉ còn '+bal(s.cus)+' viên';if(qd>balD(s.cus))return'Ví chỉ còn '+balD(s.cus)+' đĩa';if(q>kn.dan||qd>kn.dia)return`Kho ngày ở quầy không đủ (còn ${kn.dan} đạn, ${kn.dia} đĩa)`;
   s.issued+=q;s.issuedD=issD(s)+qd;slog(s).push({ts:Date.now(),t:'them',q,qd,by:meName()});return''}
 const slog=s=>{if(!s.log){s.log=[{ts:s.start,t:'phat',q:s.issued,qd:issD(s),by:s.staff}];if(s.end&&(s.ret||retD(s)))s.log.push({ts:s.end,t:'tra',q:s.ret,qd:retD(s),by:s.staff})}return s.log};
 const LT={phat:'Phát ra trạm',them:'Phát thêm',tra:'Trả lại chưa bắn'};
@@ -946,13 +947,13 @@ function dayRep(d){
   const a=dayStart(d),b=a+864e5,prev=day(a-12*3600e3),pc=D.counts[prev]||{},pr=mvSum('return',prev);
   const open={},now={},miss={},act=D.counts[d]||null,ak={};
   const inn=mvSum('issue',d),ret=mvSum('return',d);
-  let shot=0,shotD=0,nt=0,cas=0,closedShot=0;D.ses.forEach(s=>{if(s.start>=a&&s.start<b){shot+=fired(s);shotD+=firedD(s);nt+=s.nt;if(s.end){closedShot+=fired(s);cas+=s.cas}}});
+  let shot=0,shotD=0,nt=0,cas=0,closedShot=0;const pend={dan:0,dia:0};D.ses.forEach(s=>{if(s.start>=a&&s.start<b){if(s.end){shot+=fired(s);shotD+=firedD(s);nt+=s.nt;closedShot+=fired(s);cas+=s.cas}else{pend.dan+=s.issued;pend.dia+=issD(s)}}});
   KK.forEach(k=>open[k]=pc[k]!=null?Math.max(0,pc[k]-pr[k]):0);
   const bk={dan:open.dan+inn.dan-shot,dia:open.dia+inn.dia-shotD-nt};
   KK.forEach(k=>{ak[k]=!!(act&&act[k]!=null);let base=bk[k];
-    if(ak[k]){const ts=act['ts_'+k]||act.ts;base=act[k];D.ses.forEach(s=>{if(s.start>=Math.max(a,ts)&&s.start<b)base-=k==='dia'?firedD(s)+s.nt:fired(s)})}
+    if(ak[k]){const ts=act['ts_'+k]||act.ts;base=act[k];D.ses.forEach(s=>{if(s.end&&s.start>=Math.max(a,ts)&&s.start<b)base-=k==='dia'?firedD(s)+s.nt:fired(s)})}
     now[k]=base-ret[k];miss[k]=ak[k]?bk[k]-act[k]:null});
-  return{open,inn,ret,shot,shotD,nt,bk,act:ak.dan||ak.dia?act:null,ak,now,miss,shell:closedShot-cas,openFromCount:pc.dan!=null||pc.dia!=null};
+  const avail={dan:now.dan-pend.dan,dia:now.dia-pend.dia};return{open,inn,ret,shot,shotD,nt,bk,pend,avail,act:ak.dan||ak.dia?act:null,ak,now,miss,shell:closedShot-cas,openFromCount:pc.dan!=null||pc.dia!=null};
 }
 const KK=['dan','dia'],KN2={dan:{n:'Đạn',u:'viên',l:'đạn'},dia:{n:'Đĩa',u:'cái',l:'đĩa'}};
 
@@ -1033,7 +1034,7 @@ const gunOpts=sel=>D.guns.filter(g=>g.on!==false||g.id===sel).map(g=>`<option va
 const pwHash=(ph,pw)=>{let h=2166136261;const t='bd:'+ph+':'+pw;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}let g=h>>>0;for(let k=0;k<3;k++){g=Math.imul(g^(g>>>13),2654435761)>>>0}return(h>>>0).toString(36)+g.toString(36)};
 const newPin=()=>String(Math.floor(100000+Math.random()*900000));
 function setPw(ph,pw,tmp){D.pw=D.pw||{};D.pw[ph]={h:pwHash(ph,pw),tmp:!!tmp,fail:0,lock:0}}
-function ensurePw(){TY('dan');ARM();if(!D.cfg.rentMig){const t0=dayStart(day(Date.now()));D.buys.forEach(b=>{if(b.kind==='item'&&!b.back&&b.ts<t0&&isRent(item(b.item)))b.back=b.ts});D.cfg.rentMig=1}if(D.cfg.leDan==null){D.cfg.leDan=45000;D.cfg.leDia=15000}if(D.cw&&!D.cfg.cwReal){D.cw.forEach(x=>{if(x.t==='earn'&&x.hire){const hx=D.buys.find(y=>y.id===x.hire),h=coach(x.coach);if(hx){x.price=hirePer(hx);x.amt=cShareOf(h,hx)}}});D.cfg.cwReal=1}if(!D.cw){D.cw=[];D.coaches.forEach(h=>{if(h.price&&h.cut==null)h.cut=100000});D.buys.filter(x=>x.kind==='hlv').forEach(hx=>{const h=coach(hx.coach);if(!h.price)return;for(let i=0;i<(hx.used||0);i++)D.cw.push({id:uid(),coach:h.id,t:'earn',amt:cShare(h),cus:hx.cus,hire:hx.id,ts:Math.min(Date.now()-6e4,hx.ts+(i+1)*36e5),by:hx.staff||''})})}if(!D.cfg.noImg){D.cus.forEach(c=>{delete c.imgF;delete c.imgB});D.cfg.noImg=1}if(D.cfg&&D.cfg.fedPct===undefined){D.cfg.fedPct=10;D.cfg.fedBase='pk';const S={c1:{mt:'ld',fedLv:'cc'},c3:{mt:'ld',fedLv:'tt'},c2:{mt:'ct',coNo:'CTY-012'}};D.cus.forEach(c=>{if(S[c.id]&&!c.mt)Object.assign(c,S[c.id])})}
+function ensurePw(){TY('dan');ARM();if(!D.cfg.rentMig){const t0=dayStart(day(Date.now()));D.buys.forEach(b=>{if(b.kind==='item'&&!b.back&&b.ts<t0&&isRent(item(b.item)))b.back=b.ts});D.cfg.rentMig=1}if(!D.cfg.lane5){if(D.cfg.stations===6)D.cfg.stations=5;D.cfg.lane5=1}if(D.cfg.leDan==null){D.cfg.leDan=45000;D.cfg.leDia=15000}if(D.cw&&!D.cfg.cwReal){D.cw.forEach(x=>{if(x.t==='earn'&&x.hire){const hx=D.buys.find(y=>y.id===x.hire),h=coach(x.coach);if(hx){x.price=hirePer(hx);x.amt=cShareOf(h,hx)}}});D.cfg.cwReal=1}if(!D.cw){D.cw=[];D.coaches.forEach(h=>{if(h.price&&h.cut==null)h.cut=100000});D.buys.filter(x=>x.kind==='hlv').forEach(hx=>{const h=coach(hx.coach);if(!h.price)return;for(let i=0;i<(hx.used||0);i++)D.cw.push({id:uid(),coach:h.id,t:'earn',amt:cShare(h),cus:hx.cus,hire:hx.id,ts:Math.min(Date.now()-6e4,hx.ts+(i+1)*36e5),by:hx.staff||''})})}if(!D.cfg.noImg){D.cus.forEach(c=>{delete c.imgF;delete c.imgB});D.cfg.noImg=1}if(D.cfg&&D.cfg.fedPct===undefined){D.cfg.fedPct=10;D.cfg.fedBase='pk';const S={c1:{mt:'ld',fedLv:'cc'},c3:{mt:'ld',fedLv:'tt'},c2:{mt:'ct',coNo:'CTY-012'}};D.cus.forEach(c=>{if(S[c.id]&&!c.mt)Object.assign(c,S[c.id])})}
   if(D.pw)return;D.pw={};[...D.staff,...D.coaches,...D.cus].forEach(x=>{if(x.phone&&x.id!=='walkin')setPw(x.phone,'123456',false)})}
 function issuePin(c){const pin=newPin();setPw(c.phone,pin,true);c.pinTmp=pin;return pin}
 function vLogin(){
@@ -1094,7 +1095,7 @@ function vKhach(){
   </div>
   <div>
     <div class="box"><h3>Sổ ví đạn</h3><p class="meta">Mua gói thì cộng vào ví. Mở lượt bắn thì trừ số viên phát ra, bắn xong trả lại viên chưa bắn thì cộng lại. Đĩa no target ném bù không trừ ví.</p>${ledger(me.uid).length?ledgerRows(ledger(me.uid),10):'<p class="meta">Chưa có biến động.</p>'}</div>
-    <div class="box"><h3>Lịch sử bắn</h3>${myS.length?`<table class="stack"><thead><tr><th>Ngày</th><th>Trạm</th><th>Súng</th><th>HLV</th><th class="n">Đã bắn</th><th class="n">No target</th></tr></thead><tbody>${myS.map(s=>`<tr><td>${dmy(s.start)} ${hm(s.start)}</td><td>${esc(s.st)}</td><td>${esc(gun(s.gun).name)}</td><td>${esc(coach(s.coach).name)}</td><td class="n">${fired(s)}${s.end?'':' (đang bắn)'}</td><td class="n">${s.nt}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Chưa có lượt bắn nào.</p>'}</div>
+    <div class="box"><h3>Lịch sử bắn</h3>${myS.length?`<table class="stack"><thead><tr><th>Ngày</th><th>Trạm</th><th>Súng</th><th>HLV</th><th class="n">Đã bắn</th><th class="n">No target</th></tr></thead><tbody>${myS.map(s=>`<tr><td>${dmy(s.start)} ${hm(s.start)}</td><td>${esc(s.st)}</td><td>${esc(sGN(s))}</td><td>${esc(coach(s.coach).name)}</td><td class="n">${fired(s)}${s.end?'':' (đang bắn)'}</td><td class="n">${s.nt}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Chưa có lượt bắn nào.</p>'}</div>
     <div class="box"><h3>Lịch sử mua</h3>${myB.length?`<table class="stack"><thead><tr><th>Ngày</th><th>Gói</th><th>Kênh</th><th class="n">Số tiền</th></tr></thead><tbody>${myB.map(x=>`<tr><td>${dmy(x.ts)}</td><td>${buyLabel(x)}</td><td>${x.ch==='online'?'Online':'Tại quầy'}</td><td class="n">${vnd(x.total)}${x.code?'<br><small class="meta">mã '+esc(x.code)+'</small>':''}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Chưa mua gói nào.</p>'}</div>
   </div></div>`;
 }
@@ -1142,12 +1143,13 @@ function vBan(){
   if(!ps.st||busy.includes(ps.st))ps.st=stl.find(x=>!busy.includes(x))||'';
   const bld=pc?balD(pc.id):0,qq=Math.min(ps.q??25,bl),qqd=Math.min(ps.qd??25,bld),oh=pc?openHires(pc.id):[];
   const chq=(max,cur,a)=>[0,...new Set([5,10,15,20,25,50,max])].filter(n=>n<=max).sort((x,y)=>x-y).map(n=>`<button type="button" data-a="${a}" data-id="${n}" aria-pressed="${n===cur}">${n&&n===max?'Hết ('+n+')':n}</button>`).join('');
-  const fireBox=pc&&!wk&&ok?((bl||bld)&&!ps.fire?`<div class="box"><label class="chk firetg" style="margin:0"><input type="checkbox" data-a="posFireT"> <span><b>Rút đạn từ ví</b><small class="meta">Ví còn ${bl} viên · ${bld} đĩa · tích vào để chọn số đạn, số đĩa và trạm</small></span></label></div>`:`<div class="box fire"><div class="lane"><h3 style="margin:0">Phát đạn ra trạm</h3>${bl||bld?'<button type="button" class="sm" data-a="posFireT">Đóng</button>':''}</div>${bl||bld?`<p class="meta">Ví còn <b>${bl}</b> viên · <b>${bld}</b> đĩa. Trừ ví và trừ kho ngày.</p>
+  const fireBox=pc&&!wk&&ok?((bl||bld)&&!ps.fire?`<div class="box"><label class="chk firetg" style="margin:0"><input type="checkbox" data-a="posFireT"> <span><b>Rút đạn từ ví</b><small class="meta">Ví còn ${bl} viên · ${bld} đĩa · tích vào để chọn số đạn, số đĩa và trạm</small></span></label></div>`:`<div class="box fire"><div class="lane"><h3 style="margin:0">Phát đạn ra trạm</h3>${bl||bld?'<button type="button" class="sm" data-a="posFireT">Đóng</button>':''}</div>${bl||bld?`<p class="meta">Ví còn <b>${bl}</b> viên · <b>${bld}</b> đĩa. Trừ ví ngay; kho ngày chỉ trừ khi khách bắn xong (kết thúc lượt).</p>
       <label>Số đạn</label><div class="chips">${chq(bl,qq,'posQ')}</div>
       <label>Số đĩa</label><div class="chips">${chq(bld,qqd,'posQD')}</div>
       ${KK.map(k=>TYon(k).length>1?`<label>Loại ${KN2[k].l}</label><div class="chips">${TYon(k).map(t=>`<button type="button" data-a="posTy" data-k="${k}" data-id="${t.id}" aria-pressed="${(ps['ty_'+k]||ty0(k))===t.id}">${esc(t.name)}</button>`).join('')}</div>`:'').join('')}
       <label>Trạm</label><div class="chips">${stl.map(x=>`<button type="button" data-a="posSt" data-id="${x}" aria-pressed="${x===ps.st}" ${busy.includes(x)?'disabled':''}>${x}${busy.includes(x)?' (bận)':''}</button>`).join('')}</div>
-      <p class="hint">Súng: ${esc((gnames(ps.guns||[])||'không lấy súng'))} · HLV: ${oh.length?esc(coach(oh[0].coach).name)+' (trừ 1 buổi)':'cơ bản'}</p>
+      <label>Súng ra trạm <small class="meta" style="font-weight:400">không bắt buộc · tối đa 2 khẩu</small></label><div class="chips">${(()=>{if(!Array.isArray(ps.fg))ps.fg=(ps.guns||[]).slice();const bz=D.ses.filter(x=>!x.end).flatMap(sGuns);return gunsOn().map(g=>`<button type="button" data-a="posFG" data-id="${g.id}" aria-pressed="${ps.fg.includes(g.id)}" ${bz.includes(g.id)?'disabled':''}>${esc(g.name)}${bz.includes(g.id)?' (đang bắn)':''}</button>`).join('')})()}</div>
+      <p class="hint">Súng: ${esc((gnames(ps.fg||[])||'không lấy súng của trường'))} · HLV: ${oh.length?esc(coach(oh[0].coach).name)+' (trừ 1 buổi)':'cơ bản'}</p>
       <button type="button" class="pri full" data-a="posFire" ${ps.st&&(qq>0||qqd>0)?'':'disabled'}>${ps.st?`Phát ${qq} đạn · ${qqd} đĩa · Trạm ${ps.st}`:'Hết trạm trống'}</button>`
       :'<p class="meta">Ví đang hết. Bấm gói bên trái để bán thêm, thu tiền xong phát luôn ở đây.</p>'}</div>`):'';
   const cusBox=wk?`<div class="box"><div class="lane"><h3 style="margin:0">Khách lẻ</h3><button type="button" class="sm" data-a="posClear">Đổi khách</button></div><p class="meta">Chỉ bán hàng hóa (nước, bịt tai, thuê kính, áo…). Gói tập luyện và HLV phải chọn khách có hồ sơ.</p>${L0.some(l=>l.t!=='item')?'<p class="miss">Giỏ có gói tập luyện hoặc HLV, cần chọn khách có hồ sơ.</p>':''}</div>`
@@ -1216,14 +1218,14 @@ function vNV(){
   <div>
     <h2>Đang bắn (${act.length})</h2>
     ${act.length?`<div class="cards">${act.map(s=>`<article class="card">
-      <div class="lane"><b>Trạm ${esc(s.st)}</b><span class="tagc">${esc(gun(s.gun).name)}</span></div>
+      <div class="lane"><b>Trạm ${esc(s.st)}</b><span class="tagc">${esc(sGN(s))}</span></div>
       <h3 style="margin:4px 0 0">${esc(cus(s.cus).name)}</h3><p class="meta">Từ ${hm(s.start)} · ${esc(coach(s.coach).name)} · NV ${esc(guideOf(s))}</p>
       <div class="big" style="font-size:30px;white-space:nowrap">${s.issued} <span>đạn</span> · ${issD(s)} <span>đĩa</span></div><p class="meta" style="margin:0">đã phát ra trạm · ${esc(tyN('dan',sTy(s,'dan')))} · ${esc(tyN('dia',sTy(s,'dia')))}</p>
       <div class="nt"><button type="button" class="sm" data-a="nt-" data-id="${esc(s.id)}" aria-label="Bớt một no target">−1</button><b>${s.nt}<br><small class="meta" style="font:500 12px 'Be Vietnam Pro'">no target</small></b><button type="button" class="clay" data-a="nt+" data-id="${esc(s.id)}">No target +1</button></div>
       <div class="acts"><span class="meta" style="align-self:center">Thêm đạn:</span>${[5,10].map(n=>`<button type="button" class="sm" data-a="more1" data-k="dan" data-id="${esc(s.id)}" data-n="${n}" ${bal(s.cus)>=n?'':'disabled'}>+${n}</button>`).join('')}</div><div class="acts"><span class="meta" style="align-self:center">Thêm đĩa:</span>${[5,10].map(n=>`<button type="button" class="sm" data-a="more1" data-k="dia" data-id="${esc(s.id)}" data-n="${n}" ${balD(s.cus)>=n?'':'disabled'}>+${n}</button>`).join('')}</div><div class="acts"><button type="button" class="sm" data-a="more" data-id="${esc(s.id)}">Phát thêm số khác…</button></div>
       <div class="acts"><button type="button" data-a="pfSes" data-f="bm02" data-id="${esc(s.id)}">In BM-02</button><button type="button" class="pri" data-a="close" data-id="${esc(s.id)}">Kết thúc & thu vỏ</button></div>
     </article>`).join('')}</div>`:'<div class="empty">Không có trạm nào đang bắn. Tìm khách bên trái để mở lượt.</div>'}
-    <div class="box" style="margin-top:24px"><h3>Kho ngày ở quầy (theo sổ)</h3><div class="mini"><div><b class="${r.now.dan<30?'miss':''}">${r.now.dan}</b><span>Đạn còn</span></div><div><b class="${r.now.dia<30?'miss':''}">${r.now.dia}</b><span>Đĩa còn</span></div><div><b>${r.inn.dan}/${r.inn.dia}</b><span>Đã nhận từ kho tổng (đạn/đĩa)</span></div></div>
+    <div class="box" style="margin-top:24px"><h3>Kho ngày ở quầy (theo sổ)</h3><div class="mini"><div><b class="${r.now.dan<30?'miss':''}">${r.now.dan}</b><span>Đạn còn</span></div><div><b class="${r.now.dia<30?'miss':''}">${r.now.dia}</b><span>Đĩa còn</span></div><div><b>${r.inn.dan}/${r.inn.dia}</b><span>Đã nhận từ kho tổng (đạn/đĩa)</span></div>${r.pend.dan||r.pend.dia?`<div><b>${r.pend.dan}/${r.pend.dia}</b><span>Đang ở trạm, chưa trừ (đạn/đĩa)</span></div>`:''}</div><p class="hint">Kho ngày chỉ trừ khi khách bắn xong: kết thúc lượt, trả lại số chưa bắn thì trừ số đã bắn thật.</p>
       ${r.now.dan<30||r.now.dia<30?'<p class="miss" style="margin-top:8px">Quầy sắp hết, báo quản lý xuất thêm từ kho tổng.</p>':''}<p class="hint">Nhập kho, xuất kho và kiểm đếm do quản lý làm ở tab Kho.</p></div>
     ${prBox('In biểu mẫu tại quầy',['bm01','bm02','bm03','bm08'],'Chọn khách hoặc lượt bắn là app tự điền tên, CCCD, trạm, súng, số đạn, vỏ, đĩa.')}
   </div></div>`;
@@ -1232,11 +1234,12 @@ function vNV(){
 /* ---------- KHO ---------- */
 function vKho(){
   const td=day(Date.now()),mb=mainBal(),c=D.cfg,rd=D.me.repDay||td,rr=dayRep(rd),isT=rd===td,me=D.me;
-  const tab=['dia','hang','xh','sung'].includes(me.khoTab)?me.khoTab:'dan';
+  const tab=['dia','hang','xh','sung','vi'].includes(me.khoTab)?me.khoTab:'dan';
   const f=x=>(x||0).toLocaleString('vi-VN');
-  const tabs=`<div class="chips ktabs">${[['xh','Xuất ngày & hoàn kho'],['dan','Kho đạn'],['dia','Kho đĩa'],['sung','Kho súng'],['hang','Kho hàng hóa']].map(([k,l])=>`<button type="button" data-a="khoTab" data-id="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
+  const tabs=`<div class="chips ktabs">${[['xh','Xuất ngày & hoàn kho'],['dan','Kho đạn'],['dia','Kho đĩa'],['sung','Kho súng'],['hang','Kho hàng hóa'],['vi','Ví đạn khách']].map(([k,l])=>`<button type="button" data-a="khoTab" data-id="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
   if(tab==='xh')return tabs+xhTab(rd);
   if(tab==='sung')return tabs+gunKho();
+  if(tab==='vi')return tabs+walletKho();
   if(tab==='hang')return tabs+`<div class="box" style="max-width:320px"><label for="repD2" style="margin-top:0">Ngày báo cáo</label><input id="repD2" type="date" value="${rd}" data-a="repDay"></div>`+goodsKho(rd);
   const k=tab,N=KN2[k],low=mb[k]<(k==='dan'?c.lowDan:c.lowDia),tr=dayRep(td);
   const mv=D.moves.filter(m=>m.kind===k).sort((a,b)=>a.ts-b.ts);let run=0;const hist=mv.map(m=>({m,bal:run+=sgn(m)})).reverse().slice(0,25);
@@ -1383,7 +1386,7 @@ function vChu(){
       <p class="hint">${tiersAsc().map(t=>`${esc(t.name)}: ${D.cus.filter(c=>tierOf(c.id).id===t.id).length} khách`).join(' · ')}</p></div>
     <div class="box"><h2>Đặt lịch</h2><p class="meta">Khách đặt theo ca. Mỗi ca nhận tối đa bằng số trạm.</p>
       <div class="row2"><div><label for="cfO">Mở cửa (giờ)</label><input id="cfO" type="number" min="0" max="23" value="${D.cfg.open}" data-e="cfg.open"></div><div><label for="cfC">Đóng cửa (giờ)</label><input id="cfC" type="number" min="1" max="24" value="${D.cfg.close}" data-e="cfg.close"></div></div>
-      <div class="row2"><div><label for="cfS">Mỗi ca (phút)</label><select id="cfS" data-e="cfg.slot">${[30,45,60,90,120].map(m=>`<option ${m===D.cfg.slot?'selected':''}>${m}</option>`).join('')}</select></div><div><label for="cfT">Số trạm bắn</label><input id="cfT" type="number" min="1" value="${D.cfg.stations}" data-e="cfg.stations"></div></div>
+      <div class="row2"><div><label for="cfS">Mỗi ca (phút)</label><select id="cfS" data-e="cfg.slot">${[30,45,60,90,120].map(m=>`<option ${m===D.cfg.slot?'selected':''}>${m}</option>`).join('')}</select></div><div><label for="cfT">Số làn bắn (= số người đặt tối đa mỗi khung giờ)</label><input id="cfT" type="number" min="1" value="${D.cfg.stations}" data-e="cfg.stations"></div></div>
        <h3 style="margin-top:16px">Ngày nghỉ</h3><p class="meta">Lễ, bảo trì, thời tiết xấu… Khách không đặt được ngày này; lịch đã đặt tự hủy và khách được báo trong app.</p>
       <div class="row2"><div><label for="offD">Ngày</label><input id="offD" type="date" min="${day(Date.now())}"></div><div><label for="offW">Lý do</label><input id="offW" placeholder="VD: Nghỉ Tết, bảo trì máy ném"></div></div><button type="button" class="sm" data-a="offAdd" style="margin-top:8px">+ Thêm ngày nghỉ</button>
       ${(D.cfg.off||[]).filter(x=>x.d>=day(Date.now())).sort((a,b)=>a.d<b.d?-1:1).map(x=>`<div class="xr"><div><b>${fmtD(x.d)}</b><small>${esc(x.why)}</small></div><button type="button" class="sm" data-a="offDel" data-id="${x.d}">Bỏ</button></div>`).join('')}
@@ -1435,10 +1438,10 @@ function vLich(){
     ${past.length?`<div class="box"><h3>Lịch đã qua</h3>${past.slice(0,10).map(x=>`<div class="bk"><b>${x.time}</b><div>${fmtD(x.date)}</div>${bkTag(x)}</div>`).join('')}</div>`:''}`;
   if(!full(c))return`<div class="grid2"><div class="box"><h2>Đặt lịch bắn</h2><p class="meta">Bạn cần hoàn thiện hồ sơ ở mục <a href="#khach">Tài khoản &amp; ví đạn</a> trước khi đặt lịch.</p></div><div>${right}</div></div>`;
   return`<div class="grid2 rev"><div class="box"><h2>Đặt lịch bắn</h2>
-    <p class="meta">Mỗi ca ${D.cfg.slot} phút, trường có ${D.cfg.stations} trạm bắn. Bạn đang còn <b>${b} lượt</b>${b?'':' – hãy mua gói trước hoặc mua tại quầy khi đến'}.</p>
+    <p class="meta">Trường có ${D.cfg.stations} làn bắn. Mỗi khung ${D.cfg.slot} phút nhận tối đa ${D.cfg.stations} người đặt, bạn không cần chọn làn: đến nơi nhân viên xếp làn trống. Bạn đang còn <b>${b} lượt</b>${b?'':' – hãy mua gói trước hoặc mua tại quầy khi đến'}.</p>
     <label>Ngày</label><div class="days">${days.map(d=>{const x=new Date(dayStart(d));return`<button type="button" data-a="bkDay" data-id="${d}" aria-pressed="${d===bk.date}" class="${offOf(d)?'off':''}" ${offOf(d)?'title="Trường nghỉ"':''}>${d===days[0]?'Hôm nay':WD[x.getDay()]}<b>${p2(x.getDate())}</b><small>th ${x.getMonth()+1}</small></button>`}).join('')}</div>
     <label>Giờ</label>${offOf(bk.date)?`<p class="miss">Trường nghỉ ngày ${fmtD(bk.date)}: ${esc(offOf(bk.date).why)}. Mời bạn chọn ngày khác.</p>`:''}<div class="slots" ${offOf(bk.date)?'hidden':''}>${slots().map(t=>{const left=D.cfg.stations-taken(bk.date,t),past=slotPast(bk.date,t),mineHere=mine.some(x=>liveBk(x)&&x.date===bk.date&&x.time===t),cb=hc&&coachBusy(hc,bk.date,t,me.uid);
-      return`<button type="button" data-a="bkTime" data-id="${t}" aria-pressed="${t===bk.time}" ${past||left<=0||mineHere||cb?'disabled':''}>${t}<small>${past?'Đã qua':mineHere?'Bạn đã đặt':left<=0?'Hết trạm':cb?'HLV bận':'Còn '+left+' trạm'}</small></button>`}).join('')}</div>
+      return`<button type="button" data-a="bkTime" data-id="${t}" aria-pressed="${t===bk.time}" ${past||left<=0||mineHere||cb?'disabled':''}>${t}<small>${past?'Đã qua':mineHere?'Bạn đã đặt':left<=0?'Hết chỗ':cb?'HLV bận':'Còn '+left+' chỗ'}</small></button>`}).join('')}</div>
     <label for="bkH">Huấn luyện viên</label><select id="bkH" data-a="bkH"><option value="">HLV cơ bản (có sẵn trong gói)</option>${oh.map(x=>{const k=canBook(x),h=held(x);return`<option value="${esc(x.id)}" ${bk.hire===x.id?'selected':''} ${k?'':'disabled'}>${esc(coach(x.coach).name)} – còn ${hireLeft(x)} buổi${h?` (đã đặt lịch ${h}, đặt thêm được ${k})`:''}</option>`}).join('')}</select>
     ${hx?`<p class="hint">Mỗi lịch đặt với ${esc(coach(hc).name)} giữ trước 1 buổi trong gói thuê. Hủy lịch thì buổi được trả lại. Buổi chỉ bị trừ hẳn khi bạn tới bắn.</p>
     <label for="bkW">Đặt luôn nhiều buổi (cùng giờ, mỗi tuần 1 buổi)</label><select id="bkW" data-a="bkW">${[...Array(maxW)].map((_,i)=>`<option value="${i+1}" ${bk.wk===i+1?'selected':''}>${i?`${i+1} tuần liên tiếp`:'Chỉ buổi này'}</option>`).join('')}</select>`:''}
@@ -1650,12 +1653,12 @@ function docBM01(c,bi){c=c||{};const now=Date.now(),dob=c.dob?c.dob.split('-').r
   +pSig([{top:'HLV / GIÁM SÁT AN TOÀN'},{top:'NGƯỜI CAM KẾT',name:c.name}])+(c.pinTmp?`<div style="margin-top:3mm;border:1px dashed #000;padding:1.5mm 3mm;font-size:10pt">Tài khoản ứng dụng: đăng nhập bằng số <b>${esc(c.phone)}</b> · Mã PIN tạm: <b style="font-size:12pt;letter-spacing:1px">${c.pinTmp}</b> · Đổi mật khẩu riêng khi đăng nhập lần đầu.</div>`:'')}
 
 function sesFacts(s){const c=cus(s.cus),L=slog(s),out=L.filter(x=>x.t!=='tra').reduce((a,x)=>a+x.q,0),outD=L.filter(x=>x.t!=='tra').reduce((a,x)=>a+(x.qd??x.q),0),f=fired(s);
-  return{c,date:dd(s.start),st:s.st,gun:gun(s.gun).name,coach:s.coach&&s.coach!=='h0'?coach(s.coach).name:'HLV cơ bản',ref:guideOf(s),out:s.end?out:null,shot:s.end?f:null,cas:s.end?s.cas:null,ret:s.end?s.ret:null,outD:s.end?outD:null,retD:s.end?retD(s):null,clay:s.end?firedD(s)+s.nt:null,nt:s.nt,staff:s.staff,start:s.start,end:s.end}}
+  return{c,date:dd(s.start),st:s.st,gun:sGuns(s).map(gun).map(g=>g.name).join(' + '),coach:s.coach&&s.coach!=='h0'?coach(s.coach).name:'HLV cơ bản',ref:guideOf(s),out:s.end?out:null,shot:s.end?f:null,cas:s.end?s.cas:null,ret:s.end?s.ret:null,outD:s.end?outD:null,retD:s.end?retD(s):null,clay:s.end?firedD(s)+s.nt:null,nt:s.nt,staff:s.staff,start:s.start,end:s.end}}
 function docBM02(s){const x=s?sesFacts(s):{c:{}};const c=x.c;
   return pHead(false,'Mẫu số: BM-02')+pTitle('PHIẾU BÀN GIAO SÚNG ĐẠN VÀ THU HỒI VỎ ĐẠN',`Số phiếu: ${s?'PBG-'+esc(s.id.toUpperCase()):'PBG-20..../........'} | Ngày: ${x.date||'...../...../20.....'} | Bệ bắn số: ${x.st?esc(x.st):'......'}`)
   +pH('I. THÔNG TIN NGƯỜI BẮN')+pT(null,[[`Họ và tên: ${fv(c.name,30)}`,`CCCD/Hộ chiếu: ${fv(mC(c.cccd),16)}`],[`Số điện thoại: ${fv(c.phone,24)}`,`Huấn luyện viên: ${fv(x.coach,20)}`],[{span:2,t:`Trọng tài sân bắn: ${fv(x.ref,40)}`}]],{w:[52,48],cls:'info'})
   +pH('II. CHI TIẾT BÀN GIAO VÀ THU HỒI')+pT(['STT','Trang thiết bị / vật tư','ĐVT','Số xuất','Số thu hồi / đã dùng'],[
-    ['1',`Súng bắn đĩa bay: ${x.gun?`<b class="fv">${esc(x.gun)}</b>`:''}, số hiệu: ${dt(10)}`,'Khẩu','01','☐ Trả đủ, nguyên trạng'],
+    ...(s&&sGuns(s).length>1?sGuns(s).map((g,i)=>[`1.${i+1}`,`Súng bắn đĩa bay khẩu ${i+1}: <b class="fv">${esc(gun(g).name)}</b>, số hiệu: ${gun(g).no?`<b class="fv">${esc(gun(g).no)}</b>`:dt(10)}`,'Khẩu','01',`${s.end?`Đã bắn: <b class="fv">${gShots(s)[g]}</b> · `:''}☐ Trả đủ, nguyên trạng`]):[['1',`Súng bắn đĩa bay: ${x.gun?`<b class="fv">${esc(x.gun)}</b>`:'<i>không lấy súng của trường</i>'}, số hiệu: ${s&&sGuns(s)[0]&&gun(sGuns(s)[0]).no?`<b class="fv">${esc(gun(sGuns(s)[0]).no)}</b>`:dt(10)}`,'Khẩu',s&&!sGuns(s).length?'—':'01','☐ Trả đủ, nguyên trạng']]),
     ['2',`Đạn thể thao bắn đĩa bay, số lô: ${dt(8)}`,'Viên',x.out!=null?`<b class="fv">${x.out}</b>`:(s?`<b class="fv">${s.issued}</b>`:''),`Đã bắn: ${fv(x.shot,6)}`],
     ['3','Vỏ đạn thu hồi tại bệ bắn','Cái','—',`Thu hồi: ${fv(x.cas,6)}`],
     ['4','Đạn còn thừa trả lại kho','Viên','—',`Trả lại: ${fv(x.ret,6)}`],
@@ -1906,7 +1909,7 @@ const lrow=(bd,cls,t,sub,tag,amt,ac='')=>`<div class="lr"><span class="bd ${cls}
 const lst=(rows,none)=>`<div class="lst">${rows.length?rows.join(''):`<p class="none">${none}</p>`}</div>`;
 const sech=(t,href,lbl='Xem tất cả')=>`<div class="sech"><h2>${t}</h2>${href?`<a href="#${href}">${lbl}</a>`:''}</div>`;
 const buyRow=x=>lrow(x.kind==='hlv'?'HLV':x.kind==='item'?'SP':'GÓI',x.kind==='hlv'?'v':x.kind==='item'?'g':'',esc(cus(x.cus).name),`${dmy(x.ts)} ${hm(x.ts)} · ${buyLabel(x)}`,x.ch==='online'?'<span class="tag t-ok">Online</span>':'<span class="tag t-act">Tại quầy</span>',vnd(x.total));
-const sesRow=s=>lrow('T'+esc(s.st),'o',esc(cus(s.cus).name),`${hm(s.start)} · ${esc(gun(s.gun).name)} · NV ${esc(guideOf(s))}`,stTag(s),fired(s)+' viên');
+const sesRow=s=>lrow('T'+esc(s.st),'o',esc(cus(s.cus).name),`${hm(s.start)} · ${esc(sGN(s))} · NV ${esc(guideOf(s))}`,stTag(s),fired(s)+' viên');
 const bkRow=b=>{const c=cus(b.cus);return lrow(esc(b.time),'',esc(c.name),`${esc(c.phone)}${b.note?' · '+esc(b.note):''}`,b.status==='arrived'?'<span class="tag t-ok">Đã đến</span>':b.status==='noshow'?'<span class="tag t-bad">Không đến</span>':'<span class="tag t-act">Chờ đến</span>','')};
 function ownerAlerts(td){const W=[],f=x=>(x||0).toLocaleString('vi-VN'),mb=mainBal();
   KK.forEach(k=>{const low=k==='dan'?D.cfg.lowDan:D.cfg.lowDia;if(mb[k]<low)W.push(['bad',`Kho tổng ${KN2[k].l} còn ${f(mb[k])}, dưới mức cảnh báo ${f(low)}`,`kho:${k}:nhap`,'Nhập thêm']);
@@ -2055,8 +2058,9 @@ function voidBox(){const me=D.me,q=(me.vq||'').toLowerCase().trim(),since=Date.n
   ${V.length?`<h3 style="margin-top:18px">Phiếu đã hủy</h3><div class="xrl">${V.map(v=>`<div class="xr"><div><b>${esc(cus(v.cus).name)} · ${vnd(v.total)}</b><small>Bán ${dmy(v.bts)} ${hm(v.bts)} · hủy ${dmy(v.ts)} ${hm(v.ts)} bởi ${esc(v.by)} · Lý do: ${esc(v.why)}</small></div><span class="tag">Đã hủy</span></div>`).join('')}</div>`:''}</div>`}
 
 /* súng: số phát và bảo dưỡng */
+function gShots(s){const L=sGuns(s),f=fired(s),o={};if(!L.length)return o;if(L.length===1){o[L[0]]=f;return o}const a=s.gshot&&s.gshot[L[0]]!=null?Math.min(f,s.gshot[L[0]]):Math.ceil(f/2);o[L[0]]=a;o[L[1]]=f-a;return o}
 function armShots(){const R={},byDay={},fd={};(D.gmv||[]).forEach(m=>{if(m.type==='out')(byDay[m.day]=byDay[m.day]||new Set()).add(m.gid)});
-  D.ses.forEach(x=>{const d=day(x.start);if(byDay[d])fd[d]=(fd[d]||0)+fired(x)});Object.entries(byDay).forEach(([d,S])=>{const per=Math.round((fd[d]||0)/S.size);S.forEach(g=>R[g]=(R[g]||0)+per)});return R}
+  D.ses.forEach(x=>{if(sGuns(x).length){Object.entries(gShots(x)).forEach(([g,n])=>R[g]=(R[g]||0)+n);return}const d=day(x.start);if(byDay[d])fd[d]=(fd[d]||0)+fired(x)});Object.entries(byDay).forEach(([d,S])=>{const per=Math.round((fd[d]||0)/S.size);S.forEach(g=>R[g]=(R[g]||0)+per)});return R}
 const svcEvery=()=>D.cfg.svcEvery||3000;
 const svcDue=(g,R)=>{const n=(R[g.id]||0)-(g.svc||0);return n>=svcEvery()?'bad':n>=svcEvery()*.85?'warn':''};
 
@@ -2191,7 +2195,7 @@ const EN={
 'HLV cơ bản có sẵn trong mọi gói. Muốn HLV riêng, vào mục':'A basic coach is included in every package. For a private coach, go to','Mã giảm giá':'Discount code','Áp dụng':'Apply','Nhập mã nếu có':'Enter code if any','Giá gốc':'Price','Khách trả':'You pay','Thanh toán bằng chuyển khoản':'Pay by bank transfer','Ví đạn hiện có':'Current wallet',
 'Cách mua':'How to buy','1. Chọn gói và súng. 2. Chuyển khoản theo mã VietQR. 3. Tiền về, đạn được cộng ngay vào ví. Đến trường chỉ cần đọc số điện thoại.':'1. Choose a package and gun. 2. Pay by VietQR bank transfer. 3. Rounds are added to your wallet as soon as payment arrives. At the range, just give your phone number.',
 'Bớt':'Less','Thêm':'More','Đặt lịch bắn':'Book a shooting session','Hôm nay':'Today','Giờ':'Time','HLV cơ bản (có sẵn trong gói)':'Basic coach (included)','Muốn HLV riêng? Thuê ở mục':'Want a private coach? Hire one in','rồi quay lại chọn.':'and come back.','Ghi chú cho trường bắn':'Note for the range','Chọn giờ để đặt lịch':'Choose a time to book',
-'Hủy được trước giờ bắn. Không đến mà không hủy sẽ bị ghi "Không đến".':'You can cancel before your time slot. Missing a booking without cancelling is recorded as a no-show.','Lịch sắp tới':'Upcoming bookings','Lịch đã qua':'Past bookings','Hủy':'Cancel','VD: đi cùng bạn, lần đầu bắn':'e.g. coming with a friend, first time','Chưa có lịch nào.':'No bookings yet.','Đã qua':'Past','Hết trạm':'Full','HLV bận':'Coach busy','Bạn đã đặt':'Booked',
+'Hủy được trước giờ bắn. Không đến mà không hủy sẽ bị ghi "Không đến".':'You can cancel before your time slot. Missing a booking without cancelling is recorded as a no-show.','Lịch sắp tới':'Upcoming bookings','Lịch đã qua':'Past bookings','Hủy':'Cancel','VD: đi cùng bạn, lần đầu bắn':'e.g. coming with a friend, first time','Chưa có lịch nào.':'No bookings yet.','Đã qua':'Past','Hết chỗ':'Full','HLV bận':'Coach busy','Bạn đã đặt':'Booked',
 'Thuê huấn luyện viên':'Hire a coach','HLV cơ bản có sẵn trong mọi gói. Thuê HLV riêng để được kèm sát hơn, giá tính theo buổi.':'A basic coach is included in every package. Hire a private coach for closer guidance, priced per session.','Kèm riêng người mới, chỉnh tư thế và cách ngắm':'One-on-one for beginners: stance and aiming','Luyện kỹ thuật nâng cao, bắn đĩa đôi':'Advanced technique and doubles',
 'HLV tôi đã thuê':'My coaches','Chưa thuê HLV nào.':'No coaches hired yet.','Chứng chỉ:':'Certificate:','Tuổi nghề (từ 2015)':'Years coaching (since 2015)','Học viên tại CLB':'Students at the club','Buổi đã dạy tại CLB':'Sessions taught at the club','Thành tích':'Achievements','Số buổi':'Sessions','Ngày muốn tập':'Preferred date','Thuê và thanh toán':'Hire and pay',
 'Ảnh trường bắn chụp cho bạn và các buổi tập chung. Bấm vào ảnh để xem lớn và tải về máy.':'Photos of you and club sessions. Tap a photo to enlarge and download.','Buổi tập sáng':'Morning session',
@@ -2214,7 +2218,7 @@ const ENR=[
 [/^Chi tiêu thêm (.+?) để lên hạng (.+?) \(giảm (\d+)%\)\.$/,(m,c,d,e)=>`Spend ${c} more to reach ${EN[d]||d} (${e}% off).`],[/^Giảm (\d+)% mọi gói$/,'$1% off every package'],[/^Ưu đãi hạng (.+?) \((.+)\)$/,(m,a,b)=>`${EN[a]||a} tier discount (${b})`],
 [/^Phát ra trạm (\S+)$/,'Issued to station $1'],[/^Trả lại từ trạm (\S+)$/,'Returned from station $1'],[/^Mua gói (\d+) viên · (\d+) đĩa$/,'Package $1 rounds · $2 clays'],[/^Mua (\d+)× gói (\d+) viên · (\d+) đĩa$/,'$1× package $2 rounds · $3 clays'],[/^Gói (\d+) viên · (\d+) đĩa$/,'Package $1 rounds · $2 clays'],[/^(\d+)× gói (\d+) viên · (\d+) đĩa$/,'$1× package $2 rounds · $3 clays'],
 [/^=? ?(\d+) viên · (\d+) đĩa$/,(m,a,b)=>(m.startsWith('=')?'= ':'')+a+' rounds · '+b+' clays'],[/^(\d+) viên đạn · (\d+) đĩa$/,'$1 rounds · $2 clays'],[/^· (\d+)$/,'· $1'],
-[/^Mỗi ca (\d+) phút, trường có (\d+) trạm bắn\. Bạn đang còn$/,'Each slot is $1 minutes; the range has $2 stations. You have'],[/^(\d+) lượt$/,'$1 rounds'],[/^Còn (\d+) trạm$/,'$1 stations left'],[/^Đặt lịch (\d\d:\d\d) · (CN|T[2-7]) (.+)$/,(m,a,b,c)=>`Book ${a} · ${WDE[b]} ${c}`],
+[/^Trường có (\d+) làn bắn\. Mỗi khung (\d+) phút nhận tối đa (\d+) người đặt, bạn không cần chọn làn: đến nơi nhân viên xếp làn trống\. Bạn đang còn$/,'The range has $1 lanes. Each $2-minute slot takes up to $3 bookings; no need to pick a lane, staff will assign one on arrival. You have'],[/^(\d+) lượt$/,'$1 rounds'],[/^Còn (\d+) chỗ$/,'$1 places left'],[/^Đặt lịch (\d\d:\d\d) · (CN|T[2-7]) (.+)$/,(m,a,b,c)=>`Book ${a} · ${WDE[b]} ${c}`],
 [/^(\d+) năm kinh nghiệm$/,'$1 years of experience'],[/^\+(\d+) thành tích$/,'+$1 achievements'],[/^(.+) \/ buổi$/,'$1 / session'],[/^\/ buổi$/,'/ session'],[/^(\d+) năm$/,'$1 yrs'],[/^(.+) · (\d+) buổi$/,'$1 · $2 sessions'],
 [/^Đến trường bắn, nhân viên sẽ xếp (.+) kèm bạn và trừ dần số buổi\.$/,(m,a)=>'At the range, staff will pair you with '+a.replace(/^HLV /,'Coach ')+' and deduct sessions as you go.'],
 [/^(\d\d\/\d\d\/\d{4}) · (\d+) ảnh · ảnh riêng của bạn$/,'$1 · $2 photos · private to you'],[/^(\d\d\/\d\d\/\d{4}) · (\d+) ảnh$/,'$1 · $2 photos'],[/^Ảnh riêng của (.+)$/,'Private photos of $1'],[/^Xem ảnh (\d+)$/,'View photo $1'],[/^(\d) sao$/,'$1 stars'],
@@ -2231,6 +2235,24 @@ function trEN(t){if(!t)return t;const k=t.trim();if(!k)return t;if(EN[k]!=null)r
 function applyEN(root){if(!enOn())return;const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);const L=[];let n;while(n=w.nextNode()){const el=n.parentElement;if(el&&!el.closest('script,style,.sheet,.paper'))L.push(n)}
   L.forEach(n=>{const v=trEN(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});(root||document.body).querySelectorAll('[placeholder],[aria-label],[title]').forEach(e=>['placeholder','aria-label','title'].forEach(a=>{const v=e.getAttribute(a);if(v){const t=trEN(v);if(t!==v)e.setAttribute(a,t)}}));document.documentElement.lang='en'}
 function langBtn(){const en=D.me.lang==='en';return`<button type="button" class="langbtn" data-a="lang" aria-label="${en?'Tiếng Việt':'English'}">${en?'🇻🇳 Tiếng Việt':'🇬🇧 English'}</button>`}
+
+/* ví đạn của khách: số đạn, đĩa trường còn nợ khách, để cân đối nhập hàng */
+function walletRows(){return D.cus.filter(c=>c.id!=='walkin').map(c=>{const S=SC(c.id),B=BC(c.id).filter(b=>b.n>0||bD(b)>0);return{c,dan:bal(c.id),dia:balD(c.id),lastS:S.reduce((a,x)=>Math.max(a,x.start),0),lastB:B.reduce((a,x)=>Math.max(a,x.ts),0)}}).filter(r=>r.dan>0||r.dia>0)}
+function walletKho(){const f=x=>(x||0).toLocaleString('vi-VN'),me=D.me,q=(me.viQ||'').toLowerCase(),srt=me.viS||'dan';
+  const all=walletRows(),owe={dan:all.reduce((a,r)=>a+r.dan,0),dia:all.reduce((a,r)=>a+r.dia,0)},mb=mainBal(),tr=dayRep(day(Date.now()));
+  const stock={dan:mb.dan+tr.now.dan-tr.pend.dan,dia:mb.dia+tr.now.dia-tr.pend.dia},free={dan:stock.dan-owe.dan,dia:stock.dia-owe.dia};
+  const a30=Date.now()-30*864e5,S30=D.ses.filter(x=>x.end&&x.start>=a30),use={dan:S30.reduce((a,x)=>a+fired(x),0)/30,dia:S30.reduce((a,x)=>a+firedD(x)+(x.nt||0),0)/30};
+  const d60=Date.now()-60*864e5,idle=all.filter(r=>Math.max(r.lastS,r.lastB)<d60);
+  let L=all.filter(r=>!q||(r.c.name+' '+r.c.phone).toLowerCase().includes(q));L.sort(srt==='dia'?(a,b)=>b.dia-a.dia:srt==='old'?(a,b)=>Math.max(a.lastS,a.lastB)-Math.max(b.lastS,b.lastB):(a,b)=>b.dan-a.dan);
+  const card=(k,u)=>`<div><b class="${free[k]<0?'miss':''}">${f(free[k])}</b><span>${KN2[k].n} trống sau khi trừ ví khách · ${use[k]?'đủ dùng ~'+Math.max(0,Math.floor(free[k]/use[k]))+' ngày':'chưa có số liệu 30 ngày'}</span></div>`;
+  return`<div class="box"><h2 style="margin-top:0">Ví đạn của khách</h2><p class="meta">Đạn, đĩa khách đã trả tiền nhưng chưa bắn. Số này trường phải giữ sẵn trong kho. Dùng để tính lượng cần nhập thêm.</p>
+    <div class="kpi"><div><b>${f(owe.dan)}</b><span>Đạn trong ví khách (${all.filter(r=>r.dan>0).length} khách)</span></div><div><b>${f(owe.dia)}</b><span>Đĩa trong ví khách</span></div><div><b>${f(stock.dan)}</b><span>Đạn đang có (kho tổng + kho ngày)</span></div><div><b>${f(stock.dia)}</b><span>Đĩa đang có (kho tổng + kho ngày)</span></div></div>
+    <div class="kpi" style="margin-top:10px">${card('dan')}${card('dia')}<div><b>${f(Math.round(use.dan))}/${f(Math.round(use.dia))}</b><span>Trung bình bắn mỗi ngày, 30 ngày qua (đạn/đĩa)</span></div></div>
+    ${free.dan<0||free.dia<0?`<p class="miss" style="margin-top:10px">Kho đang ít hơn số đã bán vào ví khách${free.dan<0?`: thiếu ${f(-free.dan)} đạn`:''}${free.dia<0?`${free.dan<0?',':':'} thiếu ${f(-free.dia)} đĩa`:''}. Cần nhập thêm.</p>`:''}
+    ${idle.length?`<p class="hint">${idle.length} khách còn ví nhưng hơn 60 ngày chưa bắn, chưa mua (${f(idle.reduce((a,r)=>a+r.dan,0))} đạn, ${f(idle.reduce((a,r)=>a+r.dia,0))} đĩa). Có thể nhắc khách quay lại.</p>`:''}</div>
+  <div class="box"><div class="lane" style="flex-wrap:wrap;gap:8px"><h3 style="margin:0">Danh sách ví (${L.length})</h3><button type="button" class="sm" data-a="csvVi">Tải CSV</button></div>
+    <div class="row2" style="margin-top:8px"><div><label for="viQ">Tìm khách</label><input id="viQ" data-a="viQ" value="${esc(me.viQ||'')}" placeholder="Tên hoặc số điện thoại"></div><div><label>Sắp xếp</label><div class="chips">${[['dan','Nhiều đạn nhất'],['dia','Nhiều đĩa nhất'],['old','Lâu chưa đến']].map(([k,l])=>`<button type="button" data-a="viSort" data-id="${k}" aria-pressed="${srt===k}">${l}</button>`).join('')}</div></div></div>
+    ${L.length?`<table class="rdt"><thead><tr><th>Khách</th><th>Loại</th><th class="n">Đạn</th><th class="n">Đĩa</th><th>Bắn gần nhất</th><th>Mua gần nhất</th></tr></thead><tbody>${L.map(r=>`<tr><td><b>${esc(r.c.name)}</b><br><small class="meta">${esc(r.c.phone)}</small></td><td>${MT3S[mtOf(r.c)]}</td><td class="n"><b>${f(r.dan)}</b></td><td class="n"><b>${f(r.dia)}</b></td><td>${r.lastS?dmy(r.lastS):'Chưa bắn'}</td><td>${r.lastB?dmy(r.lastB):'—'}</td></tr>`).join('')}<tr class="sum"><td><b>Tổng</b></td><td></td><td class="n"><b>${f(L.reduce((a,r)=>a+r.dan,0))}</b></td><td class="n"><b>${f(L.reduce((a,r)=>a+r.dia,0))}</b></td><td></td><td></td></tr></tbody></table>`:'<p class="meta">Không có khách nào còn đạn, đĩa trong ví.</p>'}</div>`}
 function fedRep(){const[a,b,lb]=cRange(),pct=D.cfg.fedPct??10,base=D.cfg.fedBase||'pk';
   const rows=D.cus.filter(c=>mtOf(c)==='ld').map(c=>{const B=BC(c.id).filter(x=>x.ts>=a&&x.ts<b),inB=B.filter(x=>base==='all'||(!x.kind||x.kind==='pk'));const pk=inB.filter(x=>!x.kind||x.kind==='pk');
     const rev=inB.reduce((s,x)=>s+(x.total||0),0);return{c,n:new Set(B.map(x=>x.ts)).size,dan:pk.reduce((s,x)=>s+(x.n||0),0),dia:pk.reduce((s,x)=>s+(bD(x)||0),0),rev,com:Math.round(rev*pct/100)}}).sort((x,y)=>y.rev-x.rev);
@@ -2378,7 +2400,7 @@ document.addEventListener('click',e=>{
     <p class="hint">${busy.length?'Trạm đang có khách: '+busy.map(esc).join(', '):'Tất cả trạm đang trống.'}</p>`,()=>{
       const q=num($('xQ').value),qd=num($('xQD').value),bd=balD(me.pick),st=$('xS').value.trim();if(!st){toast('Nhập trạm');return false}if(q>bl){toast('Ví chỉ còn '+bl+' viên');return false}if(qd>bd){toast('Ví chỉ còn '+bd+' đĩa');return false}if(!q&&!qd){toast('Nhập số đạn hoặc số đĩa');return false}
       if(busy.includes(st)){toast('Trạm '+st+' đang có khách');return false}
-      const kn=dayRep(day(Date.now())).now;if(q>kn.dan||qd>kn.dia){toast(`Kho ngày ở quầy không đủ (còn ${kn.dan} đạn, ${kn.dia} đĩa). Báo quản lý xuất thêm từ kho tổng`);return false}
+      const kn=dayRep(day(Date.now())).avail;if(q>kn.dan||qd>kn.dia){toast(`Kho ngày ở quầy không đủ (còn ${kn.dan} đạn, ${kn.dia} đĩa). Báo quản lý xuất thêm từ kho tổng`);return false}
       const tyD=$('xTD').value,tyC=$('xTC').value,te=tyStock(q,tyD,qd,tyC);if(te){toast(te);return false}
       me.pickHire=null;D.ses.push({id:uid(),log:[{ts:Date.now(),t:'phat',q,qd,by:meName()}],cus:me.pick,st,gun:$('xG').value,tyDan:tyD,tyDia:tyC,issued:q,issuedD:qd,ret:0,retD:0,cas:0,nt:0,start:Date.now(),end:null,staff:meName(),guide:$('xH').value,...(()=>{const v=$('xHc').value,hx=D.buys.find(x=>x.id===v);if(hx){hx.used=(hx.used||0)+1;cEarn(hx);return{coach:hx.coach,hire:hx.id}}return{coach:'h0'}})()});toast(`Trạm ${st}: phát ${q} viên, ${qd} đĩa · ví còn ${wTxt(me.pick)}`)});
     const uw=()=>{const q=num($('xQ').value),qd=num($('xQD').value),bd=balD(me.pick);$('xW').innerHTML=`<div><b>${bl} · ${bd}</b><span>ví hiện có (đạn · đĩa)</span></div><div class="bad"><b>−${q} · −${qd}</b><span>trừ ví khi phát</span></div><div><b>${bl-q} · ${bd-qd}</b><span>ví còn lại</span></div>`};$('xW').addEventListener('upd',uw);uw()}
@@ -2404,6 +2426,8 @@ document.addEventListener('click',e=>{
   else if(a==='pfDl'){const f=FORMS.find(x=>x.id===(me.pf||{}).f)||FORMS[3];saveFile(`${f.code} ${f.name} ${day(Date.now())}.html`,new Blob([printDoc(f)],{type:'text/html'}))}
   else if(a==='pfPrint'){const f=FORMS.find(x=>x.id===(me.pf||{}).f)||FORMS[3],p=PG.A4;let st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st)}st.textContent=f.id==='hd80'?`@page{margin:2mm}`:`@page{size:210mm 297mm;margin:${f.code.startsWith('BM')?'13mm':'20mm'}}`;try{window.print()}catch(e){}}
   else if(a==='pfSes'){me.pf={f:b.dataset.f||'bm02',ses:b.dataset.id};openPrint()}
+  else if(a==='viSort'){me.viS=id;render()}
+  else if(a==='csvVi'){saveCSV(`vi-dan-khach-${day(Date.now())}.csv`,[['Khách','SĐT','Loại','Đạn trong ví','Đĩa trong ví','Bắn gần nhất','Mua gần nhất'],...walletRows().sort((a,b)=>b.dan-a.dan).map(r=>[r.c.name,r.c.phone,MT3[mtOf(r.c)],r.dan,r.dia,r.lastS?dmy(r.lastS):'',r.lastB?dmy(r.lastB):''])])}
   else if(a==='csvDay'){const d=me.repDay||day(Date.now());saveCSV(`kho-ngay-${d}.csv`,[['Giờ','Khách','SĐT','Trạm','Việc','Đạn','Đĩa','Nhân viên'],...dayLog(d).reverse().map(x=>[fdt(x.ts),cus(x.cus).name,cus(x.cus).phone,x.st,x.t,x.dan,x.dia,x.by||''])])}
   else if(a==='csvMain'){saveCSV(`so-kho-tong-${day(Date.now())}.csv`,[['Thời gian','Phiếu','Loại','Số lượng','Ghi chú','Người làm'],...[...D.moves].sort((x,y)=>x.ts-y.ts).map(m=>[fdt(m.ts),MT[m.type],m.kind==='dan'?'Đạn':'Đĩa',sgn(m),m.note||'',m.by||''])])}
   else if(a==='csvRev'){const t0=dayStart(day(Date.now()).slice(0,8)+'01');saveCSV(`doanh-thu-${day(Date.now()).slice(0,7)}.csv`,[['Thời gian','Khách','SĐT','Mặt hàng','Kênh','Thanh toán','Giá gốc','Giảm hạng','Mã','Giảm mã','Thực thu','Nhân viên'],...D.buys.filter(x=>x.ts>=t0).sort((x,y)=>x.ts-y.ts).map(x=>[fdt(x.ts),cus(x.cus).name,cus(x.cus).phone,buyLabel(x).replace(/<[^>]+>/g,''),x.ch==='online'?'Online':'Tại quầy',x.ch==='online'?'Chuyển khoản':x.pay||'',x.base||x.total,x.tierDisc||0,x.code||'',x.codeDisc||0,x.total,x.staff||''])])}
@@ -2413,12 +2437,12 @@ document.addEventListener('click',e=>{
   else if(a==='more'&&s){dlg(`<h2>Phát thêm</h2><p class="meta">Trạm ${esc(s.st)} · ${esc(cus(s.cus).name)} · ví còn ${wTxt(s.cus)}</p><div class="row2"><div><label for="xQ">Số đạn thêm</label><input id="xQ" type="number" min="0" max="${bal(s.cus)}" value="0"></div><div><label for="xQD">Số đĩa thêm</label><input id="xQD" type="number" min="0" max="${balD(s.cus)}" value="0"></div></div>`,()=>{
     const err=addMore(s,num($('xQ').value),num($('xQD').value));if(err){toast(err);return false}toast(`Đã phát thêm · ví còn ${wTxt(s.cus)}`)})}
   else if(a==='close'&&s){dlg(`<h2>Kết thúc & thu vỏ</h2><p class="meta">Trạm ${esc(s.st)} · ${esc(cus(s.cus).name)} · đã phát ${s.issued} viên, ${issD(s)} đĩa · ${s.nt} no target</p>
-    <div class="row2"><div><label for="xR">Đạn trả lại (chưa bắn)</label><input id="xR" type="number" min="0" value="0"></div><div><label for="xRD">Đĩa trả lại (chưa ném)</label><input id="xRD" type="number" min="0" value="0"></div></div><div class="row2"><div><label for="xV">Vỏ thu hồi</label><input id="xV" type="number" min="0" required></div></div>
+    <div class="row2"><div><label for="xR">Đạn trả lại (chưa bắn)</label><input id="xR" type="number" min="0" value="0"></div><div><label for="xRD">Đĩa trả lại (chưa ném)</label><input id="xRD" type="number" min="0" value="0"></div></div><div class="row2"><div><label for="xV">Vỏ thu hồi</label><input id="xV" type="number" min="0" required></div>${sGuns(s).length>1?`<div><label for="xG1">Số phát bắn bằng ${esc(gun(sGuns(s)[0]).name)}</label><input id="xG1" type="number" min="0" placeholder="Để trống = chia đôi"><small class="meta" id="xG2"></small></div>`:''}</div>
     <button type="button" class="sm" id="xFull" style="margin-top:8px">Thu đủ vỏ (bằng số đã bắn)</button>
     <div class="calc" data-live id="xK"></div><p class="hint">Đạn và đĩa trả lại được cộng lại vào ví của khách.</p>`,()=>{
       const r=num($('xR').value),rd=num($('xRD').value);if(r>s.issued){toast('Đạn trả lại nhiều hơn số đã phát');return false}if(rd>issD(s)){toast('Đĩa trả lại nhiều hơn số đã phát');return false}
-      s.ret=r;s.retD=rd;s.cas=num($('xV').value);s.end=Date.now();if(r||rd)slog(s).push({ts:s.end,t:'tra',q:r,qd:rd,by:meName()});const m=fired(s)-s.cas;toast(m>0?`Trạm ${s.st}: thiếu ${m} vỏ`:`Trạm ${s.st}: đủ vỏ`);autoPr({f:'bm02',ses:s.id})});
-    const u=()=>{const f=Math.max(0,s.issued-num($('xR').value)),v=num($('xV').value),m=f-v;$('xK').innerHTML=`<div><b>${f}</b><span>đã bắn</span></div><div><b>${v}</b><span>vỏ thu</span></div><div class="${m>0?'bad':''}"><b>${m<0?'+'+(-m):m}</b><span>${m>0?'thiếu vỏ':m<0?'thừa vỏ':'chênh lệch'}</span></div>`};$('xK').addEventListener('upd',u);$('xFull').onclick=()=>{$('xV').value=Math.max(0,s.issued-num($('xR').value));u()};u()}
+      s.ret=r;s.retD=rd;s.cas=num($('xV').value);if($('xG1')&&$('xG1').value!==''){const f=Math.max(0,s.issued-r),a=num($('xG1').value);if(a>f){toast('Số phát khẩu 1 nhiều hơn số đã bắn ('+f+')');return false}s.gshot={[sGuns(s)[0]]:a}}s.end=Date.now();if(r||rd)slog(s).push({ts:s.end,t:'tra',q:r,qd:rd,by:meName()});const m=fired(s)-s.cas;toast(m>0?`Trạm ${s.st}: thiếu ${m} vỏ`:`Trạm ${s.st}: đủ vỏ`);autoPr({f:'bm02',ses:s.id})});
+    const u=()=>{const f=Math.max(0,s.issued-num($('xR').value)),v=num($('xV').value),m=f-v;$('xK').innerHTML=`<div><b>${f}</b><span>đã bắn</span></div><div><b>${v}</b><span>vỏ thu</span></div><div class="${m>0?'bad':''}"><b>${m<0?'+'+(-m):m}</b><span>${m>0?'thiếu vỏ':m<0?'thừa vỏ':'chênh lệch'}</span></div>`;if($('xG2')){const L=sGuns(s),a=$('xG1').value===''?Math.ceil(f/2):Math.min(f,num($('xG1').value));$('xG2').textContent=`${gun(L[0]).name}: ${a} phát · ${gun(L[1]).name}: ${f-a} phát`}};$('xK').addEventListener('upd',u);if($('xG1'))$('xG1').addEventListener('input',u);$('xFull').onclick=()=>{$('xV').value=Math.max(0,s.issued-num($('xR').value));u()};u()}
   else if(a==='addPk'){D.pk.push({id:uid(),n:30,nd:30,price:1500000,on:true});render()}
   else if(a==='delPk'){D.pk=D.pk.filter(p=>p.id!==id);render()}
   else if(a==='cDay'){me.cday=id;render()}
@@ -2448,9 +2472,9 @@ document.addEventListener('click',e=>{
   else if(a==='posQD'){me.pos.qd=+id;render()}
   else if(a==='posTy'){me.pos['ty_'+b.dataset.k]=id;render()}
   else if(a==='posSt'){me.pos.st=id;render()}
-  else if(a==='posFire'){const ps=me.pos;ps.fire=false;const bl=bal(me.pick),bd=balD(me.pick),q=Math.min(ps.q??25,bl),qd=Math.min(ps.qd??25,bd),oh=openHires(me.pick);const err=openSes(me.pick,ps.st,q,ps.gun,oh[0]&&oh[0].id,null,qd,ps.ty_dan,ps.ty_dia);if(err){toast(err);return}
-    toast(`Trạm ${ps.st}: phát ${q} viên, ${qd} đĩa · ví còn ${wTxt(me.pick)}`);me.lastSale=null;ps.st='';render()}
-  else if(a==='posGun'){const ps=me.pos,L=ps.guns=(ps.guns||[]).filter(Boolean);if(L.includes(id)){L.splice(L.indexOf(id),1)}else{if(L.length>=2){toast('Tối đa 2 khẩu, bỏ bớt 1 khẩu trước');return}L.push(id)}ps.gun=L[0]||'';render()}
+  else if(a==='posFire'){const ps=me.pos;ps.fire=false;const bl=bal(me.pick),bd=balD(me.pick),q=Math.min(ps.q??25,bl),qd=Math.min(ps.qd??25,bd),oh=openHires(me.pick);const err=openSes(me.pick,ps.st,q,ps.fg||ps.guns||[],oh[0]&&oh[0].id,null,qd,ps.ty_dan,ps.ty_dia);if(err){toast(err);return}
+    toast(`Trạm ${ps.st}: phát ${q} viên, ${qd} đĩa · ví còn ${wTxt(me.pick)}`);me.lastSale=null;ps.st='';ps.fg=undefined;render()}
+  else if(a==='posGun'){const ps=me.pos,L=ps.guns=(ps.guns||[]).filter(Boolean);ps.fg=undefined;if(L.includes(id)){L.splice(L.indexOf(id),1)}else{if(L.length>=2){toast('Tối đa 2 khẩu, bỏ bớt 1 khẩu trước');return}L.push(id)}ps.gun=L[0]||'';render()}
   else if(a==='posCat'){me.pos.cat=id;render()}
   else if(a==='posAdd'){const c=me.cart,gl=(me.pos.guns||[]).filter(Boolean),gk=gl.join('+'),l=c.find(x=>x.t==='pk'&&x.pk===id&&(x.guns||[x.gun]).join('+')===gk);if(l)l.qty++;else c.push({t:'pk',pk:id,gun:gl[0]||'',guns:gl,qty:1});me.lastSale=null;render()}
   else if(a==='voidBill'){if(me.role!=='owner')return;const B=billOf(id);if(!B)return;const w=voidCheck(B);if(w){toast(w);return}const t=B.reduce((x,y)=>x+y.total,0);
@@ -2468,6 +2492,7 @@ document.addEventListener('click',e=>{
   else if(a==='expDel'){D.exp=(D.exp||[]).filter(x=>x.id!==id);render()}
   else if(a==='posSub'){const t=b.dataset.t,c=me.cart||[],gk=(me.pos.guns||[]).join('+'),m=x=>x.t===t&&(t==='pk'?x.pk===id:t==='item'?x.item===id:x.coach===id);let i=-1;if(t==='pk')i=c.findIndex(x=>m(x)&&(x.guns||[x.gun]).join('+')===gk);if(i<0)for(let k=c.length-1;k>=0;k--)if(m(c[k])){i=k;break}if(i<0)return;c[i].qty--;if(c[i].qty<=0)c.splice(i,1);me.lastSale=null;render()}
   else if(a==='lang'){me.lang=me.lang==='en'?'vi':'en';if(me.role==='customer'){const c=D.cus.find(x=>x.id===me.uid);if(c)c.lang=me.lang}route()}
+  else if(a==='posFG'){const ps=me.pos,L=ps.fg=(ps.fg||[]).filter(Boolean);if(L.includes(id))L.splice(L.indexOf(id),1);else{if(L.length>=2){toast('Tối đa 2 khẩu, bỏ bớt 1 khẩu trước');return}L.push(id)}render()}
   else if(a==='posLe'){const n=num(($('le_'+id)||{}).value);if(!n||n<1){toast('Nhập số '+(id==='dan'?'viên':'đĩa'));return}const c=me.cart,l=c.find(x=>x.t==='le'&&x.k===id);if(l)l.qty+=n;else c.push({t:'le',k:id,qty:n});me.lastSale=null;render();toast('Đã thêm '+n+(id==='dan'?' viên đạn lẻ':' đĩa lẻ'))}
   else if(a==='posHlv'){const c=me.cart,l=c.find(x=>x.t==='hlv'&&x.coach===id);if(l)l.qty++;else c.push({t:'hlv',coach:id,qty:1});me.lastSale=null;render()}
   else if(a==='cQ+'){const l=me.cart[+b.dataset.i];if(!l)return;if(l.t==='item'){const it=item(l.item);if(it.track&&inCart(l.item)>=stk(it)){toast(it.name+' chỉ còn '+stk(it));return}}l.qty++;render()}
@@ -2543,8 +2568,8 @@ document.addEventListener('click',e=>{
   else if(a==='delItem'){const x=D.items.find(y=>y.id===id);if(!x)return;if(D.buys.some(y=>y.item===id)||D.imoves.some(y=>y.item===id)){toast(x.name+' đã có lịch sử bán hoặc nhập, không xóa. Bỏ tích "Đang bán" để ẩn');return}if(b.dataset.arm){D.items=D.items.filter(y=>y.id!==id);render();toast('Đã xóa '+x.name)}else{b.dataset.arm=1;b.textContent='Bấm lần nữa để xóa'}}
   else if(a==='addGun'){D.guns.push({id:uid(),name:'Súng mới',extra:0,on:false,note:'',photo:''});render();toast('Đã thêm súng mới (đang ẩn). Thêm ảnh, giá rồi tích "Cho khách chọn"')}
   else if(a==='delGun'){const g=D.guns.find(x=>x.id===id);if(!g)return;
-    if(D.ses.some(x=>!x.end&&x.gun===id)){toast(g.name+' đang được dùng ở trạm bắn, chưa xóa được');return}
-    if(D.buys.some(x=>x.gun===id)||D.ses.some(x=>x.gun===id)){toast(g.name+' đã có lịch sử bán, không xóa để giữ báo cáo. Bỏ tích "Cho khách chọn" để ẩn');return}
+    if(D.ses.some(x=>!x.end&&sGuns(x).includes(id))){toast(g.name+' đang được dùng ở trạm bắn, chưa xóa được');return}
+    if(D.buys.some(x=>x.gun===id)||D.ses.some(x=>sGuns(x).includes(id))){toast(g.name+' đã có lịch sử bán, không xóa để giữ báo cáo. Bỏ tích "Cho khách chọn" để ẩn');return}
     if(gunsOn().length<=1&&g.on!==false){toast('Cần giữ ít nhất 1 súng cho khách chọn');return}
     if(b.dataset.arm){D.guns=D.guns.filter(x=>x.id!==id);render();toast('Đã xóa '+g.name)}else{b.dataset.arm=1;b.textContent='Bấm lần nữa để xóa'}}
   else if(a==='buyGunPick'){const L=me.buy.guns=(me.buy.guns||[]).filter(Boolean);if(L.includes(id)){L.splice(L.indexOf(id),1)}else{if(L.length>=2){toast('Tối đa 2 khẩu, bỏ bớt 1 khẩu trước');return}L.push(id)}me.buy.gun=L[0]||'';render()}
@@ -2598,7 +2623,7 @@ document.addEventListener('change',e=>{
     if(f==='phone'){const ph=t.value.replace(/\s/g,'');if(ph&&(ph.length<9||D.staff.some(u=>u.phone===ph)||D.cus.some(c=>c.phone===ph)||D.coaches.some(h=>h!==o&&h.phone===ph))){toast('Số điện thoại không hợp lệ hoặc đã có người dùng');render();return}o.phone=ph;render();toast(ph?'Đã lưu tài khoản HLV':'Đã bỏ tài khoản HLV');return}
     o[f]=f==='on'?t.checked:f==='name'?t.value.trim()||o[f]:f==='note'?t.value.trim():f==='to'?t.value:(['extra','disc','min','limit'].includes(f)||(k==='pk'&&(f==='n'||f==='nd'))||(k==='hlv'&&(f==='price'||f==='cut')))?Math.min(f==='disc'?100:1e12,num(t.value)):num(t.value)||o[f];render();toast('Đã lưu')}
 });
-document.addEventListener('input',e=>{const a=e.target.dataset.a;if(a==='bkN'){D.me.bk.note=e.target.value;return}if(a==='vq'||a==='aq'){D.me[a]=e.target.value;render();return}if(a==='q'){D.me.q=e.target.value;render()}else if(a==='kq'){D.me.kq=e.target.value;render()}else if(a==='cq'){D.me.cq=e.target.value;render()}});
+document.addEventListener('input',e=>{const a=e.target.dataset.a;if(a==='bkN'){D.me.bk.note=e.target.value;return}if(a==='vq'||a==='aq'||a==='viQ'){D.me[a]=e.target.value;render();return}if(a==='q'){D.me.q=e.target.value;render()}else if(a==='kq'){D.me.kq=e.target.value;render()}else if(a==='cq'){D.me.cq=e.target.value;render()}});
 document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f)return;e.preventDefault();const me=D.me;
   if(f==='shell'){const st=shellStat(),q=num($('shQ').value);if(!q||q>st.left){toast('Số vỏ không hợp lệ (tồn '+st.left+')');return}D.shells=D.shells||[];const x={id:uid(),ts:Date.now(),by:meName(),t:$('shT').value,qty:q,kg:$('shK').value.trim(),amt:num($('shM').value),to:$('shW').value.trim(),note:$('shN').value.trim(),before:st.left};D.shells.push(x);toast('Đã ghi xử lý '+q+' vỏ');autoPr({f:'bm11',sh:x.id});return}
   if(f==='rate'){const x=D.ses.find(y=>y.id===e.target.dataset.id);if(!x||!me.rv)return;x.rate={v:me.rv,cm:$('rvC').value.trim(),ts:Date.now()};me.rv=0;render();toast('Cảm ơn bạn đã đánh giá');return}
