@@ -3,6 +3,7 @@
 ## 23/12/2026
 
 ### Đợt 11
+- Sửa: màn hình hẹp (điện thoại xoay ngang, máy tính bảng) thanh bên chỉ còn biểu tượng nên danh sách mục con bị bóp méo; nay dùng nút bấm mở bảng chọn dọc như trên điện thoại.
 - **Thẻ quà tặng**: Bán hàng → Thẻ quà tặng (bán gói làm quà, in thẻ có mã và QR, hạn đổi mặc định 365 ngày). Khách online tích "Mua làm quà tặng". Người nhận đổi mã ở quầy hoặc trong app (Mua gói → Đổi thẻ quà tặng), mỗi mã dùng một lần. Quản lý xem danh sách thẻ, số chưa đổi.
 - **Xuất Excel cho kế toán**: Sổ quỹ → "Xuất Excel cho kế toán" (file .xlsx theo kỳ đang chọn, 9 trang: doanh thu chi tiết, theo ngày, theo nhóm; nhập xuất tồn kho tổng; sổ kho tổng; kho ngày; sổ quỹ; công nợ NCC; phiếu nhập hàng).
 - **Đánh giá sau buổi bắn**: khách chấm riêng dịch vụ của trường và HLV/người hướng dẫn; Quản lý xem điểm từng phần, từng HLV.
