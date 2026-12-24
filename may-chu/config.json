@@ -1,5 +1,8 @@
 {
   "port": 8080,
   "backupDir2": "",
-  "keepDays": 90
+  "keepDays": 90,
+  "matKhau": "",
+  "tuXa": true,
+  "secret": ""
 }

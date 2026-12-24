@@ -18,8 +18,19 @@ BƯỚC 2 - CHẠY
         http://192.168.1.10:8080
   ĐỪNG ĐÓNG CỬA SỔ ĐEN. Đóng là máy chủ tắt.
 
-BƯỚC 3 - MỞ TRÊN MÁY KHÁC / ĐIỆN THOẠI
-  Bắt cùng wifi với máy chủ, mở Chrome, gõ đúng địa chỉ ở cửa sổ đen (http://192.168...:8080).
+BƯỚC 3 - MỞ TRÊN MÁY KHÁC / ĐIỆN THOẠI (cùng wifi hay khác mạng đều được)
+  Khoảng 20 giây sau khi chạy, cửa sổ đen hiện thêm:
+        DÙNG TỪ MỌI MẠNG (wifi khác, 4G):  https://xxxx.trycloudflare.com
+        Mã truy cập: xxxx-xxxx-xxxx
+  (địa chỉ và mã cũng được ghi vào file DIA-CHI-TU-XA.txt)
+  - Cách nhanh nhất: trên máy chủ mở app > Quản lý > "Dữ liệu & sao lưu",
+    có mã QR. Điện thoại quét QR là mở được.
+  - Hoặc gõ địa chỉ https đó vào Chrome trên điện thoại.
+  - Lần đầu mỗi máy phải nhập MÃ TRUY CẬP. Nhập một lần là máy đó được nhớ.
+  - Cùng wifi thì dùng địa chỉ http://192.168...:8080 cũng được (nhanh hơn), cũng cần mã.
+  LƯU Ý: địa chỉ https ĐỔI MỖI LẦN chạy lại máy chủ (tắt máy, mất điện...).
+  Khi đó lấy địa chỉ mới ở cửa sổ đen hoặc quét lại QR. Muốn địa chỉ cố định
+  cần mua tên miền (khoảng 300-800 nghìn/năm), báo để làm tiếp.
   Góc màn hình có chấm xanh "Máy chủ" là đang dùng chung dữ liệu.
   Chữ đỏ "Mất kết nối máy chủ" là máy đó tạm lưu riêng, có mạng lại sẽ tự gửi lên.
 
@@ -40,10 +51,19 @@ TỰ CHẠY KHI BẬT MÁY
 
 LƯU Ý KHI CHẠY THỬ
   - Lần đầu máy chủ chưa có dữ liệu, máy mở app đầu tiên sẽ đưa dữ liệu mẫu lên.
-  - Đây là bản thử trong mạng nội bộ, chưa có mật khẩu thật. Không cho khách
-    bắt wifi chung với máy chủ, và chưa mở ra Internet.
+  - Mã truy cập là chìa khóa vào toàn bộ dữ liệu (cả CCCD khách). Chỉ đưa cho
+    nhân viên tin cậy, không gửi vào nhóm chat đông người.
+  - Nghỉ việc / mất điện thoại: mở config.json, xóa phần trong "matKhau": ""
+    (để trống), lưu, chạy lại máy chủ. Máy chủ tạo mã mới, mọi máy cũ phải nhập lại.
+  - Chính máy chủ không cần nhập mã.
+  - Bản này cho nhân viên và quản lý. Khách mua online cần làm phần riêng sau
+    (không đưa mã truy cập cho khách).
+  - Muốn tắt đường dùng từ xa: sửa "tuXa": false trong config.json.
   - Bấm "Làm lại dữ liệu mẫu" sẽ làm lại dữ liệu cho TẤT CẢ các máy.
   - Muốn xóa sạch để thử lại từ đầu: tắt máy chủ, xóa thư mục data, chạy lại.
   - Đổi cổng 8080: sửa "port" trong config.json.
 
 Node.js (node\node.exe) là phần mềm miễn phí, giấy phép MIT, xem node\LICENSE.
+cloudflared (cloudflared\cloudflared.exe) của Cloudflare, miễn phí, giấy phép Apache 2.0,
+xem cloudflared\LICENSE. Đường dùng từ xa miễn phí của Cloudflare dành cho dùng thử,
+không cam kết luôn chạy.

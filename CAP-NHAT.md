@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 14
+- **Máy chủ dùng được từ mọi mạng** (wifi khác, 4G): máy chủ tự mở địa chỉ https miễn phí qua Cloudflare, có mã QR trong Quản lý > Dữ liệu & sao lưu. Thêm **mã truy cập máy chủ**: máy lạ phải nhập mã một lần mới xem được dữ liệu, chặn dò mã. Địa chỉ đổi mỗi lần chạy lại máy chủ (muốn cố định cần tên miền).
+
 ### Đợt 13
 - **Máy chủ chạy thử trên máy ở trường** (thư mục `may-chu/`, bản Windows tải ở `tai-ve/HNClay-MayChu.zip`): bấm đúp là chạy, dữ liệu lưu trên ổ cứng máy đó, các máy cùng wifi dùng chung một dữ liệu, tự sao lưu mỗi ngày. Hai máy ghi cùng lúc được gộp lại, máy mất mạng lưu tạm rồi tự gửi lên. Bản trên GitHub Pages vẫn chạy như cũ.
 
