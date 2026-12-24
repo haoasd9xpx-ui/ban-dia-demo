@@ -2,6 +2,12 @@
 
 ## 23/12/2026
 
+### Đợt 10
+- **Phân quyền nhân viên**: Quản lý → Tài khoản nhân viên, tích quyền riêng cho từng người (tổng quan, bán hàng, phát đạn ra trạm, hồ sơ khách, xuất kho ngày/hoàn kho/xuất súng, sổ quỹ). Nhân viên chỉ thấy mục được tích; thay đổi ghi vào nhật ký.
+- **Thẻ hội viên mã QR**: khách xem thẻ trong Tài khoản & ví đạn (phóng to để quét). Quầy bấm "Quét thẻ" (camera trên Android/Chrome, hoặc máy quét cầm tay, hoặc gõ số thẻ) → ra hồ sơ, ví đạn, đĩa. Cấp lại thẻ khi mất.
+- **Sổ quỹ & nhà cung cấp** (tab mới): sổ thu chi tự cộng bán hàng, chi phí, trả ví HLV, trả NCC; ghi thu chi khác; tồn tiền mặt; CSV. Nhà cung cấp: phiếu nhập hàng (tự cộng kho tổng, cập nhật giá vốn), trả nợ, sổ công nợ từng NCC.
+- **Tab dọc trên điện thoại**: hàng tab ngang thành nút bấm mở bảng chọn dọc (2 cấp).
+
 ### Đợt 9
 - **Mở lượt bắn với 2 khẩu súng**: chọn tối đa 2 khẩu khi phát đạn ra trạm (hoặc không lấy súng). Khẩu đang ở trạm khác không chọn được. Kết thúc lượt thì nhập số phát của khẩu 1 (để trống = chia đôi). BM-02 in từng khẩu và số phát; số phát từng súng dùng để tính bảo dưỡng.
 - **Đặt lịch theo 5 làn**: khách không chọn làn, mỗi khung 1 tiếng tối đa 5 người đặt ("Còn N chỗ" / "Hết chỗ"). Số làn sửa được trong Quản lý.
