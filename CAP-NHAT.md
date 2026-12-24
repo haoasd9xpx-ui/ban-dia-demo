@@ -3,6 +3,7 @@
 ## 23/12/2026
 
 ### Đợt 15
+- Sửa lỗi: trang ví của khách hiện đè lên các trang quản lý (không bấm được) sau khi đổi tài khoản trên cùng máy.
 - **Gọn giao diện**: chữ hướng dẫn dài thu vào nút (i) cạnh tiêu đề, bỏ ô SP/GÓI/HLV và nhãn "Tại quầy" ở danh sách giao dịch, nhãn ô số liệu ngắn lại, thanh bên bỏ tiêu đề nhóm, khung "Chốt ngày" nhẹ hơn. Điện thoại: menu dưới còn 4 mục chính + "Thêm". Khách: ví đạn lên đầu.
 - **Bản máy chủ dùng thật**: lần đầu có ô "Bắt đầu dùng thật" để xóa dữ liệu và tài khoản mẫu, tạo tài khoản quản lý. Sau đó không còn nút đăng nhập nhanh, chữ "bản demo" hay "Làm lại dữ liệu mẫu".
 
