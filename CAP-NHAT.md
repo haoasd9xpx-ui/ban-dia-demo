@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 12
+- **Bố cục mới cho màn hình vừa**: máy tính bảng (đứng) dùng thanh trên + menu dưới đáy giống điện thoại, nội dung rộng hết màn hình. Điện thoại xoay ngang giữ thanh biểu tượng bên trái, đủ mọi mục, nút đăng xuất gọn. Hàng mục bán hàng tự xuống dòng, không bị chồng chữ. Sửa khoảng trắng thừa ở đầu trang khi trang ngắn.
+
 ### Đợt 11
 - Sửa: màn hình hẹp (điện thoại xoay ngang, máy tính bảng) thanh bên chỉ còn biểu tượng nên danh sách mục con bị bóp méo; nay dùng nút bấm mở bảng chọn dọc như trên điện thoại.
 - **Thẻ quà tặng**: Bán hàng → Thẻ quà tặng (bán gói làm quà, in thẻ có mã và QR, hạn đổi mặc định 365 ngày). Khách online tích "Mua làm quà tặng". Người nhận đổi mã ở quầy hoặc trong app (Mua gói → Đổi thẻ quà tặng), mỗi mã dùng một lần. Quản lý xem danh sách thẻ, số chưa đổi.
