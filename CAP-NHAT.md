@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 17
+- **Giải đấu nội bộ** (mục "Giải đấu"): tạo giải, tự đặt số đĩa mỗi loạt và số loạt, chia bảng tùy ý (mẫu: không chia, nhóm khách, trình độ, nam/nữ), ghi danh khách hoặc người ngoài, nhập điểm từng loạt (Enter xuống người sau), bảng xếp hạng từng bảng có hạng 1–3, hòa thì nhập điểm bắn loại. Thu lệ phí ghi thẳng vào Sổ quỹ. Ô lệ phí, đạn, đĩa để trống cho quản lý tự điền. In GĐ-01 danh sách & ghi điểm (có chỗ ký), GĐ-02 bảng xếp hạng. Bảng xếp hạng tích lũy cả năm. Khách thấy giải và hạng của mình ở trang Ví đạn. Nhân viên có quyền "Giải đấu" (bật/tắt ở Tài khoản nhân viên).
+
 ### Đợt 16
 - **Thiếu vỏ đạn**: kết thúc lượt mà thiếu vỏ thì hiện cảnh báo đỏ, ghi lý do, tự mở **BM-13 Biên bản thiếu vỏ đạn** (khách, nhân viên, quản lý ký). Có **BM-14 tổng hợp thiếu vỏ trong ngày** (mỗi khách một dòng, ký từng dòng). Nhân viên thấy nhắc in và nộp ở Tổng quan; quản lý thấy số biên bản chưa nộp, bấm "Đã nhận" khi nhận bản giấy (Quản lý > Biên bản thiếu vỏ).
 - Bỏ nhắc "Ví HLV chưa chi trả" ở Tổng quan của quản lý.
