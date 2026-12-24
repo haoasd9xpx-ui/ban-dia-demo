@@ -2,6 +2,14 @@
 
 ## 23/12/2026
 
+### Đợt 19
+- **Mục "An toàn" mới**: kiểm tra an toàn đầu ngày (tích từng mục, mục không đạt báo quản lý; in BM-16), sổ sự cố an toàn (ghi và in BM-15 có chữ ký người lập, người liên quan, nhân chứng, quản lý), danh sách khách bị cấm bắn, báo nghỉ đột xuất (hủy lịch ngày đó, danh sách gọi khách, tin nhắn mẫu), thiết lập các mục kiểm tra.
+- **Cấm bắn**: cấm ở hồ sơ khách (có lý do, thời hạn); quầy không bán đạn, đĩa, gói và không mở lượt cho khách bị cấm; chỉ quản lý bỏ cấm.
+- **Hướng dẫn an toàn khách mới**: chưa hướng dẫn thì không mở được lượt bắn; tích "đã hướng dẫn, khách đã ký" là mở tiếp. Khách cũ coi như đã hướng dẫn.
+- **Tỷ lệ thiếu vỏ theo nhân viên** ở Quản lý, báo đỏ khi vượt mức đặt.
+- **Chăm sóc khách**: lọc "Còn ví, 60 ngày chưa đến", "Sinh nhật 7 ngày tới", "Giới thiệu chờ thưởng", "Đang cấm bắn"; ghi đã gọi khách; tặng quà sinh nhật và thưởng giới thiệu cộng thẳng vào ví (0 đồng, không tính doanh thu); mức quà đặt ở Quản lý.
+- **Chấm công & lương**: nhân viên bấm Vào ca / Ra ca; quản lý xem ngày công, giờ, lương theo giờ + phụ cấp, sửa ca quên bấm, tải Excel.
+
 ### Đợt 18 (rà soát)
 - **Sửa lỗi**: khi dùng thật, khách mua gói hoặc thuê HLV online không còn tự cộng gói được nữa. Khách bấm "Tôi đã chuyển khoản", quầy xem app ngân hàng rồi bấm Xác nhận (hoặc Từ chối) ở đầu trang Bán hàng; Tổng quan có nhắc.
 - Khi dùng thật, tên tab trình duyệt bỏ chữ "demo".
