@@ -2,6 +2,10 @@
 
 ## 23/12/2026
 
+### Đợt 16
+- **Thiếu vỏ đạn**: kết thúc lượt mà thiếu vỏ thì hiện cảnh báo đỏ, ghi lý do, tự mở **BM-13 Biên bản thiếu vỏ đạn** (khách, nhân viên, quản lý ký). Có **BM-14 tổng hợp thiếu vỏ trong ngày** (mỗi khách một dòng, ký từng dòng). Nhân viên thấy nhắc in và nộp ở Tổng quan; quản lý thấy số biên bản chưa nộp, bấm "Đã nhận" khi nhận bản giấy (Quản lý > Biên bản thiếu vỏ).
+- Bỏ nhắc "Ví HLV chưa chi trả" ở Tổng quan của quản lý.
+
 ### Đợt 15
 - Bỏ nút "Đăng xuất" để riêng: bấm vào ảnh đại diện (hoặc tên) mở menu có Đổi mật khẩu và Đăng xuất.
 - Sửa lỗi: trang ví của khách hiện đè lên các trang quản lý (không bấm được) sau khi đổi tài khoản trên cùng máy.
