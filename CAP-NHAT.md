@@ -2,6 +2,10 @@
 
 ## 23/12/2026
 
+### Đợt 18 (rà soát)
+- **Sửa lỗi**: khi dùng thật, khách mua gói hoặc thuê HLV online không còn tự cộng gói được nữa. Khách bấm "Tôi đã chuyển khoản", quầy xem app ngân hàng rồi bấm Xác nhận (hoặc Từ chối) ở đầu trang Bán hàng; Tổng quan có nhắc.
+- Khi dùng thật, tên tab trình duyệt bỏ chữ "demo".
+
 ### Đợt 17
 - **Giải đấu nội bộ** (mục "Giải đấu"): tạo giải, tự đặt số đĩa mỗi loạt và số loạt, chia bảng tùy ý (mẫu: không chia, nhóm khách, trình độ, nam/nữ), ghi danh khách hoặc người ngoài, nhập điểm từng loạt (Enter xuống người sau), bảng xếp hạng từng bảng có hạng 1–3, hòa thì nhập điểm bắn loại. Thu lệ phí ghi thẳng vào Sổ quỹ. Ô lệ phí, đạn, đĩa để trống cho quản lý tự điền. In GĐ-01 danh sách & ghi điểm (có chỗ ký), GĐ-02 bảng xếp hạng. Bảng xếp hạng tích lũy cả năm. Khách thấy giải và hạng của mình ở trang Ví đạn. Nhân viên có quyền "Giải đấu" (bật/tắt ở Tài khoản nhân viên).
 

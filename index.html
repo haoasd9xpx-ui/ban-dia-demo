@@ -1208,8 +1208,8 @@ function vMua(){
       <div class="qr"><div class="ph">Mã VietQR thật sẽ hiện ở đây</div>
       <div><p class="meta">Số tiền</p><div class="big" style="font-size:40px">${vnd(pay.total)}</div>
       <p class="meta" style="margin-top:8px">Nội dung chuyển khoản</p><b>${esc(pay.ref||pay.code)}</b>
-      <p class="hint">Ngân hàng tự báo khi tiền về, gói được cộng ngay, không cần chờ nhân viên.</p></div></div>
-      <div class="acts"><button type="button" data-a="cancelPay">Hủy</button><button type="button" class="pri" data-a="paid">Demo: giả lập tiền đã về</button></div>`
+      <p class="hint">${REAL()?'Chuyển khoản xong bấm "Tôi đã chuyển khoản". Quầy kiểm tra tài khoản ngân hàng rồi cộng gói cho bạn.':'Ngân hàng tự báo khi tiền về, gói được cộng ngay, không cần chờ nhân viên.'}</p></div></div>
+      <div class="acts"><button type="button" data-a="cancelPay">Hủy</button><button type="button" class="pri" data-a="paid">${REAL()?'Tôi đã chuyển khoản':'Demo: giả lập tiền đã về'}</button></div>`
     :`<label>Chọn gói</label><div class="pkgs">${D.pk.filter(p=>p.on).map(p=>`<button type="button" class="pkg" data-a="pickPk" data-id="${esc(p.id)}" aria-pressed="${p.id===bu.pk}"><b>${p.n}</b><small>${p.n} viên · ${pD(p)} đĩa</small>${vnd(p.price)}</button>`).join('')}</div>
       <label>Số lượng gói</label><div class="qtyx"><button type="button" data-a="buyQ" data-id="-1" aria-label="Bớt" ${bu.qty<=1?'disabled':''}>−</button><b>${bu.qty}</b><button type="button" data-a="buyQ" data-id="1" aria-label="Thêm">+</button><span class="meta">= ${pk0.n*bu.qty} viên · ${pD(pk0)*bu.qty} đĩa</span></div>
       <label class="chk giftchk"><input type="checkbox" data-a="buyGift" ${bu.gift?'checked':''}> <span><b>Mua làm quà tặng</b><small class="meta">Không cộng vào ví của bạn. Bạn nhận mã thẻ để gửi cho người nhận, họ đổi mã là đạn, đĩa vào ví họ.</small></span></label>
@@ -1602,7 +1602,7 @@ function vHLV(){
   <div class="box">${pay?`<h2>Chuyển khoản để thanh toán</h2><p class="meta">${esc(h.name)} · ${hi.k} buổi</p>
       <div class="qr"><div class="ph">Mã VietQR thật sẽ hiện ở đây</div><div><p class="meta">Số tiền</p><div class="big" style="font-size:40px">${vnd(pay.total)}</div>
       <p class="meta" style="margin-top:8px">Nội dung chuyển khoản</p><b>${esc(pay.ref)}</b></div></div>
-      <div class="acts"><button type="button" data-a="hCancel">Hủy</button><button type="button" class="pri" data-a="hPaid">Demo: giả lập tiền đã về</button></div>`
+      <div class="acts"><button type="button" data-a="hCancel">Hủy</button><button type="button" class="pri" data-a="hPaid">${REAL()?'Tôi đã chuyển khoản':'Demo: giả lập tiền đã về'}</button></div>`
     :pc.length?`${coachProfile(h)}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <div class="row2"><div><label for="hK">Số buổi</label><input id="hK" type="number" min="1" value="${hi.k||1}" data-a="hK"></div><div><label for="hD">Ngày muốn tập</label><input id="hD" type="date" value="${esc(hi.date||day(Date.now()))}" data-a="hD"></div></div>
       <label for="hCode">Mã giảm giá</label><div class="inl"><input id="hCode" autocomplete="off" value="${esc(hi.code||'')}" style="text-transform:uppercase" placeholder="Nhập mã nếu có"><button type="button" data-a="hApply">Áp dụng</button></div>
@@ -2023,7 +2023,7 @@ const sech=(t,href,lbl='Xem tất cả')=>`<div class="sech"><h2>${t}</h2>${href
 const buyRow=x=>lrow(x.kind==='hlv'?'HLV':x.kind==='item'?'SP':x.kind==='gift'?'QUÀ':'GÓI',(x.kind==='hlv'?'v':x.kind==='item'?'g':'')+' bt',esc(cus(x.cus).name),`${dmy(x.ts)} ${hm(x.ts)} · ${buyLabel(x)}${x.ch==='online'?' · <span class="onl">Online</span>':''}`,'',vnd(x.total));
 const sesRow=s=>lrow('T'+esc(s.st),'o',esc(cus(s.cus).name),`${hm(s.start)} · ${esc(sGN(s))} · NV ${esc(guideOf(s))}`,stTag(s),fired(s)+' viên');
 const bkRow=b=>{const c=cus(b.cus);return lrow(esc(b.time),'',esc(c.name),`${esc(c.phone)}${b.note?' · '+esc(b.note):''}`,b.status==='arrived'?'<span class="tag t-ok">Đã đến</span>':b.status==='noshow'?'<span class="tag t-bad">Không đến</span>':'<span class="tag t-act">Chờ đến</span>','')};
-function ownerAlerts(td){const W=[],f=x=>(x||0).toLocaleString('vi-VN'),mb=mainBal();{const P=vtPend();if(P.length)W.push(['bad',`${P.length} biên bản thiếu vỏ chưa nộp về quản lý (tổng thiếu ${P.reduce((a,s)=>a+vtN(s),0)} vỏ)`,'chu:Biên bản thiếu vỏ','Xem'])}
+function ownerAlerts(td){const W=[],f=x=>(x||0).toLocaleString('vi-VN'),mb=mainBal();if((D.pend||[]).length)W.push(['bad',`${D.pend.length} khách báo đã chuyển khoản, chờ xác nhận`,'ban','Xác nhận']);{const P=vtPend();if(P.length)W.push(['bad',`${P.length} biên bản thiếu vỏ chưa nộp về quản lý (tổng thiếu ${P.reduce((a,s)=>a+vtN(s),0)} vỏ)`,'chu:Biên bản thiếu vỏ','Xem'])}
   KK.forEach(k=>{const low=k==='dan'?D.cfg.lowDan:D.cfg.lowDia;if(mb[k]<low)W.push(['bad',`Kho tổng ${KN2[k].l} còn ${f(mb[k])}, dưới mức cảnh báo ${f(low)}`,`kho:${k}:nhap`,'Nhập thêm']);
     const M=mainBalTy(k);TYon(k).forEach(t=>{if((M[t.id]||0)<=0&&mb[k]>=low)W.push(['warn',`${esc(t.name)}: kho tổng đã hết`,`kho:${k}:nhap`,'Nhập thêm'])})});
   ARM().forEach(g=>{const o=gunOut(g.id);if(o&&o.day<td)W.push(['bad',`Súng ${esc(g.name)}${g.sn?' ('+esc(g.sn)+')':''} xuất ngày ${fmtD(o.day)} chưa trả kho`,`xh:het:${o.day}`,'Nhận lại'])});
@@ -2126,7 +2126,7 @@ function vKh(){const me=D.me,own=me.role==='owner',all=D.cus.filter(c=>c.id!=='w
   ${(()=>{const g=kg||'all',r=grpRep(g);return`<div class="box fedstrip"><div><b>Báo cáo doanh thu ${esc(GRPN[g])} · ${esc(clb)}</b><span class="meta">${r.rows.length} khách có mua · tổng ${vnd(r.tot)}${fr?` · hoa hồng LĐ ${vnd(fr.com)}`:''}</span></div><div class="acts" style="margin:0">${own?`<button type="button" class="pri" data-a="pfOpen" data-f="bm10" data-kg="${g}">In báo cáo doanh thu</button><button type="button" data-a="csvGrp" data-id="${g}">Tải Excel</button>${fr?'<button type="button" data-a="pfOpen" data-f="bm09">In báo cáo gửi LĐ</button><button type="button" data-a="csvFed">Excel hoa hồng LĐ</button>':''}`:'<span class="meta">Quản lý in báo cáo ở mục này.</span>'}</div></div>`})()}
   ${list}${det}`}
 
-const V={quy:vQuy,tq:vTq,kh:vKh,kho:vKho,ban:()=>vBan()+prHist('ban',4),mua:vMua,day:vDay,login:vLogin,lich:vLich,khach:vKhach,hlv:vHLV,'nhan-vien':()=>vNV()+prHist('quay'),chu:vChu,anh:vAnh,giai:vGiai};
+const V={quy:vQuy,tq:vTq,kh:vKh,kho:vKho,ban:()=>pdBox()+vBan()+prHist('ban',4),mua:vMua,day:vDay,login:vLogin,lich:vLich,khach:vKhach,hlv:vHLV,'nhan-vien':()=>vNV()+prHist('quay'),chu:vChu,anh:vAnh,giai:vGiai};
 const PERMS=[['tq','Xem tổng quan, doanh thu'],['ban','Bán hàng tại quầy (gói, đạn lẻ, hàng hóa, thuê HLV)'],['tram','Phát đạn ra trạm, kết thúc lượt bắn'],['kh','Xem và sửa hồ sơ khách'],['kho','Xuất kho ngày, hoàn kho, xuất súng'],['quy','Sổ quỹ: ghi thu chi'],['giai','Giải đấu: ghi danh, nhập điểm, thu lệ phí']],PN=Object.fromEntries(PERMS),DEFP={tq:1,ban:1,tram:1,kh:1,kho:0,quy:0,giai:1};
 const stPerm=u=>Object.assign({},DEFP,(u&&u.perm)||{});
 function perm(k){const me=D.me;if(me.role==='owner')return true;if(me.role!=='staff')return false;return!!stPerm(D.staff.find(u=>u.id===me.uid))[k]}
@@ -2558,7 +2558,7 @@ async function srvRemFill(){const el=$('srvRem');if(!el)return;let r;try{r=await
   $('srvRem').innerHTML=i.remote?`<div class="srvrem"><div class="srvqr">${qrSvg(i.remote,4)}</div><div><h3>Dùng từ mọi mạng (wifi khác, 4G)</h3><p><a href="${esc(i.remote)}" target="_blank" rel="noopener">${esc(i.remote)}</a> <button type="button" class="sm" data-a="srvCopy" data-t="${esc(i.remote)}">Chép địa chỉ</button></p>${key}<p class="meta">Điện thoại quét mã QR này, nhập mã truy cập một lần là dùng được. Địa chỉ <b>đổi mỗi lần chạy lại máy chủ</b>, khi đó quét lại mã mới ở đây. Chỉ đưa mã cho nhân viên tin cậy. Muốn chặn máy cũ: đổi "matKhau" trong config.json rồi chạy lại máy chủ.</p></div></div>`
    :`<p class="meta">Chưa có địa chỉ dùng từ xa: máy chủ đang mở đường (đợi khoảng 20 giây rồi vào lại mục này) hoặc máy chủ chưa có Internet. Trong cùng mạng vẫn dùng bình thường.</p>${key}`}
 /* ---------- gọn giao diện: giấu chữ hướng dẫn dài, rút gọn nhãn ---------- */
-function tidy(){const sec=document.querySelector('main section:not([hidden])');if(!sec)return;
+function tidy(){document.title=REAL()?'Hà Nội Clay Shooting':'Hà Nội Clay Shooting – demo';const sec=document.querySelector('main section:not([hidden])');if(!sec)return;
   sec.querySelectorAll('.box p.meta:not(.hint2):not(.keep)').forEach(pm=>{
     if(pm.closest('.paper,form[data-f="login"],.lr,label'))return;
     const t=pm.textContent.trim();if(t.length<70||pm.querySelector('input,select,button,a,.miss,.okp,b.miss'))return;
@@ -2592,7 +2592,7 @@ function realBox(){return`<form class="box realbox" data-f="goReal"><h2>Bắt đ
   <label class="chk"><input type="checkbox" id="rlOk" required> Tôi hiểu toàn bộ dữ liệu mẫu sẽ bị xóa trên mọi máy</label>
   <button class="pri full">Xóa dữ liệu mẫu, bắt đầu dùng thật</button></form>`}
 function realSeed(name,ph,pw){const o=seed(),h0=o.coaches.find(h=>h.id==='h0');
-  Object.assign(o,{tours:[],cus:[],books:[],albums:[],buys:[],ses:[],imoves:[],moves:[],counts:{},shifts:[],codes:[],arms:[],gmv:[],gifts:[],sup:[],po:[],spay:[],cash:[],cw:[],audit:[],pw:{},
+  Object.assign(o,{pend:[],tours:[],cus:[],books:[],albums:[],buys:[],ses:[],imoves:[],moves:[],counts:{},shifts:[],codes:[],arms:[],gmv:[],gifts:[],sup:[],po:[],spay:[],cash:[],cw:[],audit:[],pw:{},
     staff:[{id:'u1',name,phone:ph,role:'owner'}],coaches:h0?[{...h0,phone:''}]:[]});
   o.cfg={...o.cfg,real:1,since:Date.now()};delete o.cfg.lastBk;delete o.cfg.cash0;
   D=o;ensurePw();setPw(ph,pw,false);D.me={...o.me,uid:'u1',role:'owner',phone:ph,mustChg:false,reg:false};return D}
@@ -2627,7 +2627,7 @@ function vtBox(){const own=D.me.role==='owner',P=vtPend(),Done=D.ses.filter(s=>v
   <p class="meta">Mỗi lượt thiếu vỏ phải in biên bản BM-13, khách và nhân viên ký, nộp về quản lý. Quản lý nhận bản giấy thì bấm "Đã nhận".</p>
   ${P.length?`<h3 class="miss" style="margin:10px 0 4px">Chưa nộp (${P.length}) · thiếu ${P.reduce((a,s)=>a+vtN(s),0)} vỏ</h3><div class="scroll"><table class="stack">${th}<tbody>${P.map(s=>row(s,0)).join('')}</tbody></table></div>`:'<p class="okp">Không có biên bản nào chưa nộp.</p>'}
   ${Done.length?`<h3 style="margin:14px 0 4px">Đã nộp gần đây</h3><div class="scroll"><table class="stack">${th}<tbody>${Done.map(s=>row(s,1)).join('')}</tbody></table></div>`:''}</div>`}
-function staffAlerts(name){return vtPend().filter(s=>guideOf(s)===name||s.staff===name).map(s=>['bad',`Trạm ${esc(s.st)} · ${esc(cus(s.cus).name)} thiếu ${vtN(s)} vỏ: in biên bản, khách và bạn ký, nộp quản lý`,'pr:bm13:'+s.id,'In biên bản'])}
+function staffAlerts(name){return((D.pend||[]).length&&perm('ban')?[['bad',`${D.pend.length} khách báo đã chuyển khoản, chờ xác nhận`,'ban','Xác nhận']]:[]).concat(vtPend().filter(s=>guideOf(s)===name||s.staff===name).map(s=>['bad',`Trạm ${esc(s.st)} · ${esc(cus(s.cus).name)} thiếu ${vtN(s)} vỏ: in biên bản, khách và bạn ký, nộp quản lý`,'pr:bm13:'+s.id,'In biên bản']))}
 /* ---------- GIẢI ĐẤU NỘI BỘ ---------- */
 const TDIVP={chung:['Chung'],mt:['HV liên đoàn','HV công ty','Khách lẻ'],td:['Người mới','Trung bình','Nâng cao'],gt:['Nam','Nữ']};
 const tour=id=>(D.tours||[]).find(t=>t.id===id);
@@ -2675,6 +2675,18 @@ function docGD(id,k){const t=tour(id);if(!t)return pP('Chưa có giải đấu n
     +pSig([{top:'TRỌNG TÀI',sub:'(Ký, ghi rõ họ tên)'},{top:'BAN TỔ CHỨC',sub:'(Ký, ghi rõ họ tên)'}]);
   return head+tDivs(t).map(d=>{const E=tRank(t,d);if(!E.length)return'';return pH('Bảng: '+esc(d))+pT(['Hạng','Họ tên',...R.map(r=>'L'+(r+1)),'Tổng','Tỷ lệ','Bắn loại'],E.map(x=>[`<b class="fv">${x.rank}</b>`,'<b class="fv">'+esc(eName(x.e))+'</b>'+(x.tie?' (hòa)':''),...R.map(r=>{const v=(x.e.sc||[])[r];return v==null?'':String(v)}),`<b class="fv">${x.tot}</b>`,pctS(x),x.e.so!=null?String(x.e.so):'']),{al:['c','',...R.map(()=>'c'),'c','c','c']})}).join('')
     +pSig([{top:'TRỌNG TÀI',sub:'(Ký, ghi rõ họ tên)'},{top:'BAN TỔ CHỨC',sub:'(Ký, ghi rõ họ tên)'}])}
+/* ---------- CHỜ XÁC NHẬN CHUYỂN KHOẢN (dùng thật) ---------- */
+let _pdRun=0;const _cl=x=>x==null?x:JSON.parse(JSON.stringify(x));
+function pdQueue(k){const me=D.me;if(_pdRun||!REAL()||me.role!=='customer')return false;const y=k==='paid'?me.pay:me.hpay;if(!y)return true;
+  D.pend=D.pend||[];D.pend.push({id:uid(),k,cus:me.uid,buy:_cl(me.buy),pay:_cl(me.pay),hire:_cl(me.hire),hpay:_cl(me.hpay),total:y.total,ref:y.ref||y.code||'',ts:Date.now()});
+  if(k==='paid')me.pay=null;else me.hpay=null;LOG('Khách báo đã chuyển khoản',cus(me.uid).name+' '+vnd(y.total));render();toast('Đã gửi. Quầy sẽ cộng gói khi thấy tiền về tài khoản');return true}
+const pdDesc=x=>{if(x.k==='hPaid'){const h=x.hire||{};return`Thuê HLV ${esc(coach(h.coach).name)} ${h.k||''} buổi`}const b=x.buy||{},pk=D.pk.find(p=>p.id===b.pk)||{n:0};return(b.gift?'Thẻ quà tặng ':'Gói ')+pk.n+' viên'+((b.qty||1)>1?' × '+b.qty:'')};
+function pdBox(){const L=(D.pend||[]);if(!L.length||!(D.me.role==='owner'||perm('ban')))return'';
+  return`<div class="box" style="box-shadow:inset 0 0 0 2px #fb923c"><h2>Khách báo đã chuyển khoản (${L.length})</h2><p class="meta keep">Mở app ngân hàng, thấy đúng số tiền và nội dung thì bấm Xác nhận để cộng gói. Không thấy tiền thì bấm Từ chối.</p>
+  <div class="lst">${L.map(x=>lrow('','bt',esc(cus(x.cus).name)+' · '+vnd(x.total),`${pdDesc(x)} · nội dung CK: <b>${esc(x.ref)}</b> · ${hm(x.ts)} ${dmy(x.ts)}`,'',`<button type="button" class="sm pri" data-a="pdOk" data-id="${esc(x.id)}">Xác nhận</button> <button type="button" class="sm" data-a="pdNo" data-id="${esc(x.id)}">Từ chối</button>`)).join('')}</div></div>`}
+function pdRun(x){const me=D.me,K=['uid','buy','pay','hire','hpay'],S={};K.forEach(k=>S[k]=me[k]);me.uid=x.cus;me.buy=_cl(x.buy);me.pay=_cl(x.pay);me.hire=_cl(x.hire);me.hpay=_cl(x.hpay);const n0=D.buys.length;
+  _pdRun=1;const bt=document.createElement('button');bt.type='button';bt.dataset.a=x.k;bt.hidden=true;document.body.appendChild(bt);try{bt.click()}finally{bt.remove();_pdRun=0;K.forEach(k=>me[k]=S[k])}
+  D.buys.slice(n0).forEach(b=>{b.staff=meName();b.pay='Chuyển khoản'});return D.buys.length>n0}
 function fedRep(){const[a,b,lb]=cRange(),pct=D.cfg.fedPct??10,base=D.cfg.fedBase||'pk';
   const rows=D.cus.filter(c=>mtOf(c)==='ld').map(c=>{const B=BC(c.id).filter(x=>x.ts>=a&&x.ts<b),inB=B.filter(x=>base==='all'||(!x.kind||x.kind==='pk'));const pk=inB.filter(x=>!x.kind||x.kind==='pk');
     const rev=inB.reduce((s,x)=>s+(x.total||0),0);return{c,n:new Set(B.map(x=>x.ts)).size,dan:pk.reduce((s,x)=>s+(x.n||0),0),dia:pk.reduce((s,x)=>s+(bD(x)||0),0),rev,com:Math.round(rev*pct/100)}}).sort((x,y)=>y.rev-x.rev);
@@ -2784,7 +2796,7 @@ document.addEventListener('click',e=>{
   else if(a==='hCheckout'){const h=coach(me.hire.coach),k=Math.max(1,num($('hK').value)),q=quoteAmt(h.price*k,me.uid,me.hire.code);if(q.err){toast(q.err);return}
     me.hire.k=k;me.hire.date=$('hD').value;me.hpay={...q,tier:q.tier.name,ref:'HLV'+Math.random().toString(36).slice(2,7).toUpperCase()};render()}
   else if(a==='hCancel'){me.hpay=null;render()}
-  else if(a==='hPaid'){const y=me.hpay,hi=me.hire;D.buys.push({id:uid(),kind:'hlv',cus:me.uid,n:0,coach:hi.coach,k:hi.k,used:0,date:hi.date,base:y.base,tierDisc:y.tierDisc,codeDisc:y.codeDisc,code:y.code,total:y.total,ch:'online',ts:Date.now(),staff:''});
+  else if(a==='hPaid'){if(pdQueue('hPaid'))return;const y=me.hpay,hi=me.hire;D.buys.push({id:uid(),kind:'hlv',cus:me.uid,n:0,coach:hi.coach,k:hi.k,used:0,date:hi.date,base:y.base,tierDisc:y.tierDisc,codeDisc:y.codeDisc,code:y.code,total:y.total,ch:'online',ts:Date.now(),staff:''});
     me.hpay=null;hi.code='';render();toast(`Đã thuê ${coach(hi.coach).name} ${hi.k} buổi`)}
   else if(a==='sellHlv'){const c=cus(me.pick),pc=paidCoaches();if(!pc.length){toast('Chưa có HLV thuê riêng');return}
     dlg(`<h2>Thuê HLV tại quầy</h2><p class="meta">${esc(c.name)} · ${tierBadge(me.pick)}</p>
@@ -2798,7 +2810,7 @@ document.addEventListener('click',e=>{
   else if(a==='applyCode'){me.buy.code=$('kCode').value.trim().toUpperCase();const c=checkCode(me.buy.code);render();toast(c.err||(c.k?'Đã áp dụng mã '+c.k.code:'Đã bỏ mã'))}
   else if(a==='checkout'){const bu=me.buy,p0=D.pk.find(x=>x.id===bu.pk)||{price:0},q=quoteAmt((p0.price+(bu.gift?0:gx(bu.guns||[])))*(bu.qty||1),me.uid,bu.code);if(q.err){toast(q.err);return}me.pay={...q,tier:q.tier.name,ref:'DB'+Math.random().toString(36).slice(2,8).toUpperCase()};render()}
   else if(a==='cancelPay'){me.pay=null;render()}
-  else if(a==='paid'){const p=D.pk.find(x=>x.id===me.buy.pk);const y=me.pay,qn=me.buy.qty||1,gl=(me.buy.guns||[]).filter(Boolean);if(me.buy.gift){const G=makeGifts(p.id,qn,me.uid,{to:me.buy.to,msg:me.buy.msg});D.buys.push({id:uid(),cus:me.uid,kind:'gift',pk:p.id,qty:qn,n:0,gifts:G.map(g=>g.id),base:y.base,tierDisc:y.tierDisc,codeDisc:y.codeDisc,code:y.code,total:y.total,ch:'online',ts:Date.now(),staff:''});me.pay=null;me.buy.code='';me.buy.gift=false;me.buy.qty=1;render();toast('Đã mua '+G.length+' thẻ quà tặng: '+G.map(g=>g.code).join(', '));return}D.buys.push({id:uid(),cus:me.uid,n:p.n*qn,nd:pD(p)*qn,qty:qn,gun:gl[0]||'',guns:gl,coach:'h0',base:y.base,tierDisc:y.tierDisc,codeDisc:y.codeDisc,code:y.code,total:y.total,ch:'online',ts:Date.now(),staff:''});me.pay=null;me.buy.code='';render();toast(`Đã nhận tiền, cộng ${p.n*qn} viên và ${pD(p)*qn} đĩa vào tài khoản`);me.buy.qty=1}
+  else if(a==='paid'){if(pdQueue('paid'))return;const p=D.pk.find(x=>x.id===me.buy.pk);const y=me.pay,qn=me.buy.qty||1,gl=(me.buy.guns||[]).filter(Boolean);if(me.buy.gift){const G=makeGifts(p.id,qn,me.uid,{to:me.buy.to,msg:me.buy.msg});D.buys.push({id:uid(),cus:me.uid,kind:'gift',pk:p.id,qty:qn,n:0,gifts:G.map(g=>g.id),base:y.base,tierDisc:y.tierDisc,codeDisc:y.codeDisc,code:y.code,total:y.total,ch:'online',ts:Date.now(),staff:''});me.pay=null;me.buy.code='';me.buy.gift=false;me.buy.qty=1;render();toast('Đã mua '+G.length+' thẻ quà tặng: '+G.map(g=>g.code).join(', '));return}D.buys.push({id:uid(),cus:me.uid,n:p.n*qn,nd:pD(p)*qn,qty:qn,gun:gl[0]||'',guns:gl,coach:'h0',base:y.base,tierDisc:y.tierDisc,codeDisc:y.codeDisc,code:y.code,total:y.total,ch:'online',ts:Date.now(),staff:''});me.pay=null;me.buy.code='';render();toast(`Đã nhận tiền, cộng ${p.n*qn} viên và ${pD(p)*qn} đĩa vào tài khoản`);me.buy.qty=1}
   else if(a==='pick'){me.pick=id;me.pickHire=null;if(me.pos)me.pos.fire=false;render()}
   else if(a==='newCus')dlg(`<h2>Khách mới</h2><p class="meta">Cần đủ 100% thông tin.</p>${profForm({})}`,()=>{
     const o=readProf(null);if(!o)return false;const c={id:uid(),...o,mt:o.mt||'le'};D.cus.push(c);ensurePw();const pin=issuePin(c);me.pick=c.id;me.q=c.phone;if(view==='kh')me.kSel=c.id;toast('Đã tạo hồ sơ '+c.name+' · mã PIN tạm '+pin);autoPr({f:'bm01',cus:c.id})});
@@ -2857,6 +2869,9 @@ document.addEventListener('click',e=>{
   else if(a==='tUnpay'){const T=tour(me.tSel);if(!T||me.role!=='owner')return;const e=T.ents.find(x=>x.id===id);if(!e||!e.paid)return;dlg(`<h2>Hủy khoản lệ phí?</h2><p>${esc(eName(e))} · ${vnd(e.paid.amt)}. Phiếu thu trong Sổ quỹ cũng bị xóa.</p>`,()=>{D.cash=D.cash.filter(x=>x.id!==e.paid.cash);LOG('Hủy lệ phí giải',T.name+' · '+eName(e));e.paid=null;render()});return}
   else if(a==='tEnd'||a==='tReopen'){const T=tour(me.tSel);if(!T||me.role!=='owner')return;if(a==='tEnd'){const miss=T.ents.filter(e=>(e.sc||[]).slice(0,T.rounds).filter(v=>v!=null&&v!=='').length<T.rounds).length;dlg(`<h2>Kết thúc giải?</h2>${miss?`<p class="miss">Còn ${miss} người chưa nhập đủ ${T.rounds} loạt.</p>`:''}<p>Sau khi kết thúc, điểm bị khóa. Quản lý có thể mở lại để sửa.</p>`,()=>{T.st='done';T.end=Date.now();LOG('Kết thúc giải',T.name);render()})}else{T.st='open';LOG('Mở lại giải',T.name);render()}return}
   else if(a==='tRm'){const T=tour(me.tSel);if(!T||me.role!=='owner')return;if(T.ents.some(e=>e.paid)){toast('Giải đã có người nộp lệ phí. Hủy các khoản lệ phí trước khi xóa');return}dlg(`<h2>Xóa giải "${esc(T.name)}"?</h2><p>Mất toàn bộ danh sách và điểm của giải.</p>`,()=>{D.tours=D.tours.filter(x=>x!==T);me.tSel=null;LOG('Xóa giải đấu',T.name);render()});return}
+  else if(a==='pdOk'||a==='pdNo'){if(!(me.role==='owner'||perm('ban')))return;const x=(D.pend||[]).find(y=>y.id===id);if(!x)return;const nm=cus(x.cus).name;
+    if(a==='pdNo'){dlg(`<h2>Từ chối khoản chuyển của ${esc(nm)}?</h2><p>${pdDesc(x)} · ${vnd(x.total)}. Gói không được cộng.</p>`,()=>{D.pend=D.pend.filter(y=>y!==x);LOG('Từ chối chuyển khoản',nm+' '+vnd(x.total))});return}
+    dlg(`<h2>Xác nhận đã nhận ${vnd(x.total)}?</h2><p>${esc(nm)} · ${pdDesc(x)}<br>Nội dung chuyển khoản: <b>${esc(x.ref)}</b></p>`,()=>{D.pend=D.pend.filter(y=>y!==x);if(pdRun(x)){LOG('Xác nhận chuyển khoản',nm+' '+vnd(x.total));toast('Đã cộng cho '+nm)}else toast('Không cộng được, kiểm tra lại gói')});return}
   else if(a==='hintT'){const bx=b.closest('.box');bx&&bx.classList.toggle('showhint');return}
   else if(a==='navMore'){navSheet();return}
   else if(a==='srvCopy'){const t=b.dataset.t||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Đã chép'),()=>{prompt('Chép nội dung này:',t)});return}
