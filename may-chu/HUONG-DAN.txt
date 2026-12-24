@@ -18,6 +18,18 @@ BƯỚC 2 - CHẠY
         http://192.168.1.10:8080
   ĐỪNG ĐÓNG CỬA SỔ ĐEN. Đóng là máy chủ tắt.
 
+BƯỚC 2B - THIẾT LẬP LẦN ĐẦU (chỉ làm 1 lần, trên máy chủ)
+  Ở trang đăng nhập có ô viền cam "Bắt đầu dùng thật":
+  - Điền tên, số điện thoại và mật khẩu của quản lý (anh/chị).
+  - Tích ô xác nhận, bấm "Xóa dữ liệu mẫu, bắt đầu dùng thật".
+  App xóa hết khách, giao dịch, kho, tài khoản mẫu. Giữ lại bảng giá gói, súng,
+  hàng hóa để sửa lại cho đúng giá thật (Quản lý > các mục cài đặt).
+  Việc nên làm ngay sau đó:
+  - Quản lý > Tài khoản nhân viên: thêm nhân viên, cấp mã PIN cho từng người.
+  - Quản lý > Huấn luyện viên, Gói tập luyện, Súng: sửa theo thực tế.
+  - Kho: nhập số đạn, đĩa đang có (nhập kho lần đầu).
+  - Sổ quỹ: điền tiền mặt đầu kỳ đang có trong két.
+
 BƯỚC 3 - MỞ TRÊN MÁY KHÁC / ĐIỆN THOẠI (cùng wifi hay khác mạng đều được)
   Khoảng 20 giây sau khi chạy, cửa sổ đen hiện thêm:
         DÙNG TỪ MỌI MẠNG (wifi khác, 4G):  https://xxxx.trycloudflare.com
@@ -50,7 +62,6 @@ TỰ CHẠY KHI BẬT MÁY
   Nhớ chỉnh máy không tự ngủ: Settings > System > Power > Sleep = Never.
 
 LƯU Ý KHI CHẠY THỬ
-  - Lần đầu máy chủ chưa có dữ liệu, máy mở app đầu tiên sẽ đưa dữ liệu mẫu lên.
   - Mã truy cập là chìa khóa vào toàn bộ dữ liệu (cả CCCD khách). Chỉ đưa cho
     nhân viên tin cậy, không gửi vào nhóm chat đông người.
   - Nghỉ việc / mất điện thoại: mở config.json, xóa phần trong "matKhau": ""
@@ -59,8 +70,10 @@ LƯU Ý KHI CHẠY THỬ
   - Bản này cho nhân viên và quản lý. Khách mua online cần làm phần riêng sau
     (không đưa mã truy cập cho khách).
   - Muốn tắt đường dùng từ xa: sửa "tuXa": false trong config.json.
-  - Bấm "Làm lại dữ liệu mẫu" sẽ làm lại dữ liệu cho TẤT CẢ các máy.
-  - Muốn xóa sạch để thử lại từ đầu: tắt máy chủ, xóa thư mục data, chạy lại.
+  - Muốn xóa sạch để làm lại từ đầu: tắt máy chủ, xóa thư mục data, chạy lại
+    (MẤT HẾT dữ liệu, chỉ làm khi chắc chắn).
+  - Mỗi người đăng nhập bằng tài khoản riêng (số điện thoại + mật khẩu).
+    Không dùng chung tài khoản quản lý cho nhân viên.
   - Đổi cổng 8080: sửa "port" trong config.json.
 
 Node.js (node\node.exe) là phần mềm miễn phí, giấy phép MIT, xem node\LICENSE.

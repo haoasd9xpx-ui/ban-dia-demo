@@ -25,7 +25,7 @@ const APP = path.join(DIR, 'app', 'index.html');
 
 let db = { rev: 0, data: null };
 try { db = JSON.parse(fs.readFileSync(DB, 'utf8')); console.log('Đã mở dữ liệu cũ (phiên bản ' + db.rev + ').'); }
-catch (e) { console.log('Chưa có dữ liệu, máy đầu tiên mở app sẽ tạo dữ liệu.'); }
+catch (e) { console.log('Chưa có dữ liệu. Mở app trên máy này, điền mục "Bắt đầu dùng thật" để tạo tài khoản quản lý.'); }
 
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function writeAtomic(file, text) { const tmp = file + '.tmp'; fs.writeFileSync(tmp, text); fs.renameSync(tmp, file); }
