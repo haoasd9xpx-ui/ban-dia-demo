@@ -2,6 +2,11 @@
 
 ## 23/12/2026
 
+### Đợt 11
+- **Thẻ quà tặng**: Bán hàng → Thẻ quà tặng (bán gói làm quà, in thẻ có mã và QR, hạn đổi mặc định 365 ngày). Khách online tích "Mua làm quà tặng". Người nhận đổi mã ở quầy hoặc trong app (Mua gói → Đổi thẻ quà tặng), mỗi mã dùng một lần. Quản lý xem danh sách thẻ, số chưa đổi.
+- **Xuất Excel cho kế toán**: Sổ quỹ → "Xuất Excel cho kế toán" (file .xlsx theo kỳ đang chọn, 9 trang: doanh thu chi tiết, theo ngày, theo nhóm; nhập xuất tồn kho tổng; sổ kho tổng; kho ngày; sổ quỹ; công nợ NCC; phiếu nhập hàng).
+- **Đánh giá sau buổi bắn**: khách chấm riêng dịch vụ của trường và HLV/người hướng dẫn; Quản lý xem điểm từng phần, từng HLV.
+
 ### Đợt 10
 - **Phân quyền nhân viên**: Quản lý → Tài khoản nhân viên, tích quyền riêng cho từng người (tổng quan, bán hàng, phát đạn ra trạm, hồ sơ khách, xuất kho ngày/hoàn kho/xuất súng, sổ quỹ). Nhân viên chỉ thấy mục được tích; thay đổi ghi vào nhật ký.
 - **Thẻ hội viên mã QR**: khách xem thẻ trong Tài khoản & ví đạn (phóng to để quét). Quầy bấm "Quét thẻ" (camera trên Android/Chrome, hoặc máy quét cầm tay, hoặc gõ số thẻ) → ra hồ sơ, ví đạn, đĩa. Cấp lại thẻ khi mất.
