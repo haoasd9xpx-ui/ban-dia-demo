@@ -1,0 +1,49 @@
+﻿HƯỚNG DẪN CHẠY THỬ MÁY CHỦ - HÀ NỘI CLAY SHOOTING
+=================================================
+
+Máy chủ này để mọi máy trong trường (máy quầy, điện thoại nhân viên, máy quản lý)
+dùng chung một dữ liệu. Dữ liệu lưu trên ổ cứng của máy chạy máy chủ.
+
+BƯỚC 1 - GIẢI NÉN
+  Bấm chuột phải vào file zip > Extract All (Giải nén tất cả).
+  Nên để thư mục ở ổ D (ví dụ D:\HNClay-MayChu), không để trong Downloads.
+
+BƯỚC 2 - CHẠY
+  Bấm đúp "1-CHAY-MAY-CHU.bat".
+  - Lần đầu Windows có thể hiện "Windows protected your PC":
+    bấm "More info" (Thông tin thêm) > "Run anyway" (Vẫn chạy).
+  - Windows Firewall hỏi cho phép Node.js: tích "Private networks" (Mạng riêng) > Allow.
+    Không cho phép thì điện thoại và máy khác không vào được.
+  - Trình duyệt tự mở app. Cửa sổ đen hiện địa chỉ cho máy khác, dạng:
+        http://192.168.1.10:8080
+  ĐỪNG ĐÓNG CỬA SỔ ĐEN. Đóng là máy chủ tắt.
+
+BƯỚC 3 - MỞ TRÊN MÁY KHÁC / ĐIỆN THOẠI
+  Bắt cùng wifi với máy chủ, mở Chrome, gõ đúng địa chỉ ở cửa sổ đen (http://192.168...:8080).
+  Góc màn hình có chấm xanh "Máy chủ" là đang dùng chung dữ liệu.
+  Chữ đỏ "Mất kết nối máy chủ" là máy đó tạm lưu riêng, có mạng lại sẽ tự gửi lên.
+
+THỬ XEM CÓ DÙNG CHUNG KHÔNG
+  Máy A: vào Sổ quỹ, thêm 1 khoản thu. Sau 2-3 giây máy B thấy khoản đó.
+
+DỮ LIỆU NẰM Ở ĐÂU
+  data\db.json          : dữ liệu chính
+  data\db.json.bak      : bản ngay trước lần ghi gần nhất
+  backups\db-NGAY.json  : sao lưu mỗi ngày, giữ 90 ngày
+  Muốn chép thêm sang ổ khác hoặc USB: mở config.json bằng Notepad, sửa
+      "backupDir2": "E:\\SaoLuuHNClay"
+  (dấu \ phải gõ 2 lần), lưu lại rồi tắt và chạy lại máy chủ.
+
+TỰ CHẠY KHI BẬT MÁY
+  Bấm đúp "2-TU-CHAY-KHI-BAT-MAY.bat". Bấm lần nữa để tắt.
+  Nhớ chỉnh máy không tự ngủ: Settings > System > Power > Sleep = Never.
+
+LƯU Ý KHI CHẠY THỬ
+  - Lần đầu máy chủ chưa có dữ liệu, máy mở app đầu tiên sẽ đưa dữ liệu mẫu lên.
+  - Đây là bản thử trong mạng nội bộ, chưa có mật khẩu thật. Không cho khách
+    bắt wifi chung với máy chủ, và chưa mở ra Internet.
+  - Bấm "Làm lại dữ liệu mẫu" sẽ làm lại dữ liệu cho TẤT CẢ các máy.
+  - Muốn xóa sạch để thử lại từ đầu: tắt máy chủ, xóa thư mục data, chạy lại.
+  - Đổi cổng 8080: sửa "port" trong config.json.
+
+Node.js (node\node.exe) là phần mềm miễn phí, giấy phép MIT, xem node\LICENSE.

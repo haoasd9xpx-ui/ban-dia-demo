@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 13
+- **Máy chủ chạy thử trên máy ở trường** (thư mục `may-chu/`, bản Windows tải ở `tai-ve/HNClay-MayChu.zip`): bấm đúp là chạy, dữ liệu lưu trên ổ cứng máy đó, các máy cùng wifi dùng chung một dữ liệu, tự sao lưu mỗi ngày. Hai máy ghi cùng lúc được gộp lại, máy mất mạng lưu tạm rồi tự gửi lên. Bản trên GitHub Pages vẫn chạy như cũ.
+
 ### Đợt 12
 - **Bố cục mới cho màn hình vừa**: máy tính bảng (đứng) dùng thanh trên + menu dưới đáy giống điện thoại, nội dung rộng hết màn hình. Điện thoại xoay ngang giữ thanh biểu tượng bên trái, đủ mọi mục, nút đăng xuất gọn. Hàng mục bán hàng tự xuống dòng, không bị chồng chữ. Sửa khoảng trắng thừa ở đầu trang khi trang ngắn.
 
