@@ -1833,7 +1833,7 @@ function docBM05(d){const a=dayStart(d),b=a+864e5,o=mainBal(a),e=mainBal(b),r=da
 const subTabs=(L,cur)=>`<div class="chips subtabs">${L.map(([k,l])=>`<button type="button" data-a="kSub" data-id="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
 function lsSize(){try{return new Blob([localStorage.getItem(LS)||'']).size}catch(e){return 0}}
 function backupBox(){const sz=lsSize(),pc=Math.min(100,Math.round(sz/(5*1048576)*100)),lb=D.cfg.lastBk,days=lb?Math.floor((Date.now()-lb)/864e5):null;
-  if(SRV.on)return`<div class="box"><h2>Dữ liệu & sao lưu</h2><p class="okp">Dữ liệu đang lưu trên máy chủ trong trường (ổ cứng máy chủ, thư mục data). Mọi máy mở app qua máy chủ dùng chung một dữ liệu.</p><div id="srvRem"><p class="meta">Đang lấy địa chỉ dùng từ xa…</p></div>${(setTimeout(srvRemFill,0),'')}<p class="meta">Máy chủ tự sao lưu mỗi ngày vào thư mục backups (và ổ thứ hai nếu đã cài trong config.json). Vẫn nên tải thêm 1 bản về máy khác hoặc USB mỗi tuần.</p><div class="acts"><button type="button" class="pri" data-a="bkDown">Tải file sao lưu</button><label class="btnlike">Khôi phục từ file sao lưu<input type="file" accept=".json,application/json" data-a="bkUp" hidden></label></div></div>`;
+  if(SRV.on)return`<div class="box"><h2>Dữ liệu & sao lưu</h2><p class="okp">${SRV.cf?'Dữ liệu đang lưu trên Cloudflare. Mọi máy mở app qua địa chỉ này dùng chung một dữ liệu.':'Dữ liệu đang lưu trên máy chủ trong trường (ổ cứng máy chủ, thư mục data). Mọi máy mở app qua máy chủ dùng chung một dữ liệu.'}</p><div id="srvRem"><p class="meta">Đang lấy địa chỉ dùng từ xa…</p></div>${(setTimeout(srvRemFill,0),'')}<p class="meta">Máy chủ tự sao lưu mỗi ngày vào thư mục backups (và ổ thứ hai nếu đã cài trong config.json). Vẫn nên tải thêm 1 bản về máy khác hoặc USB mỗi tuần.</p><div class="acts"><button type="button" class="pri" data-a="bkDown">Tải file sao lưu</button><label class="btnlike">Khôi phục từ file sao lưu<input type="file" accept=".json,application/json" data-a="bkUp" hidden></label></div></div>`;
   return`<div class="box"><h2>Dữ liệu & sao lưu</h2><p class="meta">Bản demo lưu dữ liệu ngay trong trình duyệt của máy này. Xóa lịch sử trình duyệt hoặc đổi máy là mất, nên tải file sao lưu thường xuyên (nên làm cuối mỗi ngày).</p>
   <div class="bkbar"><span style="width:${pc}%" class="${pc>80?'hi':''}"></span></div><p class="meta">Đang dùng ${(sz/1048576).toFixed(2)} MB / khoảng 5 MB của trình duyệt (${pc}%)${pc>80?' · <b class="miss">sắp đầy, nên xóa bớt ảnh cũ</b>':''}</p>
   <p class="${days==null||days>=2?'miss':'okp'}">${lb?`Lần sao lưu gần nhất: ${fmtD(day(lb))} lúc ${hm(lb)}${days>=2?` · đã ${days} ngày chưa sao lưu`:''}`:'Chưa sao lưu lần nào'}</p>
@@ -2533,7 +2533,7 @@ function accExport(){const[a,b,lb]=qRange(),d0=day(a),d1=day(b-1),B=D.buys.filte
   const blob=xlsx([{name:'Doanh thu chi tiết',rows:S1,w:[11,7,17,22,12,16,40,9,8,14,12,12,10,14,9,18,12]},{name:'Doanh thu theo ngày',rows:S2},{name:'Doanh thu theo nhóm',rows:S3,w:[24]},{name:'Nhập xuất tồn kho tổng',rows:S4,w:[8,22]},{name:'Sổ kho tổng',rows:S5,w:[17,8,22,20,14,40,14]},{name:'Kho ngày (quầy)',rows:S6},{name:'Sổ quỹ',rows:S7,w:[17,8,20,44,14,14,14,14]},{name:'Công nợ NCC',rows:S8,w:[40]},{name:'Phiếu nhập hàng',rows:S9,w:[11,40,22]}]);
   saveBlob(`ke-toan-${d0}_${d1}.xlsx`,blob)}
 /* ---------- máy chủ trong trường (chạy thử): mọi máy dùng chung 1 dữ liệu ---------- */
-const SRV={on:false,rev:0,base:null,busy:false,ok:true,seq:0,sent:0,t:null,pend:null,pt:null};
+const SRV={cf:false,act:Date.now(),me:null,on:false,rev:0,base:null,busy:false,ok:true,seq:0,sent:0,t:null,pend:null,pt:null};
 const _J=o=>JSON.stringify(o);
 const srvData=()=>{const o={...D};delete o.me;return o};
 function mrg(b,m,t){if(b===undefined)b=null;const sb=_J(b),sm=_J(m),st=_J(t);if(sm===sb||sm===st)return t;if(st===sb)return m;
@@ -2548,12 +2548,12 @@ function mrg(b,m,t){if(b===undefined)b=null;const sb=_J(b),sm=_J(m),st=_J(t);if(
       o[k]=mrg(bo[k],m[k],t[k])}return o}
   return m}
 const srvIdle=()=>{if($('dlg')&&$('dlg').open)return false;const a=document.activeElement;return!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('form'))};
-function srvSet(data){const me=D.me;D={...JSON.parse(_J(data)),me};try{ensurePw()}catch(e){}try{localStorage.setItem(LS,_J(D))}catch(e){}route()}
+function srvSet(data){const me=D.me;D={...JSON.parse(_J(data)),me};try{if(!SRV.cf)ensurePw();else if(!D.pw)D.pw={}}catch(e){}if(SRV.cf&&SRV.me&&!D.me.uid)setTimeout(srvMeApply,0);try{localStorage.setItem(LS,_J(D))}catch(e){}route()}
 function srvSt(ok){SRV.ok=ok;let e=$('srvst');if(!e){e=document.createElement('div');e.id='srvst';document.body.appendChild(e)}
   e.className=ok?'on':'off';e.textContent=ok?'● Máy chủ':'● Mất kết nối máy chủ · đang lưu tạm trên máy này';e.title=ok?'Dữ liệu đang dùng chung với các máy khác qua máy chủ trong trường':'Khi có kết nối lại, dữ liệu sẽ tự gửi lên máy chủ'}
 async function srvFetch(u,o){const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{cache:'no-store',...o,signal:c.signal});if(r.status===401&&SRV.on){location.reload();return{st:401,j:null}}const j=await r.json().catch(()=>null);return{st:r.status,j}}finally{clearTimeout(tm)}}
 function srvQ(){SRV.seq++;clearTimeout(SRV.t);SRV.t=setTimeout(srvPush,300)}
-async function srvPush(){if(SRV.busy){clearTimeout(SRV.t);SRV.t=setTimeout(srvPush,400);return}
+async function srvPush(){if(SRV.cf&&!REAL()){SRV.sent=SRV.seq;return}if(SRV.busy){clearTimeout(SRV.t);SRV.t=setTimeout(srvPush,400);return}
   const body=srvData();if(SRV.base&&_J(body)===_J(SRV.base)){SRV.sent=SRV.seq;return}
   SRV.busy=true;const seq=SRV.seq;
   try{const r=await srvFetch('api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:_J({base:SRV.rev,data:body})});
@@ -2573,14 +2573,20 @@ async function srvPoll(){if(SRV.busy)return;
   catch(e){srvSt(false)}}
 async function srvInit(){if(!/^https?:$/.test(location.protocol)||/github\.io$|claude|anthropic/.test(location.hostname))return;
   let r;try{r=await srvFetch('api/state')}catch(e){return}if(!r||!r.j||r.j.hncs!==1)return;
-  SRV.on=true;SRV.rev=r.j.rev;
+  SRV.on=true;SRV.cf=!!r.j.cf;SRV.rev=r.j.rev;
   if(r.j.data&&r.j.rev>0){SRV.base=r.j.data;srvSet(r.j.data)}else{SRV.base=null;srvQ();route()}
-  srvSt(true);SRV.pt=setInterval(srvPoll,2500);
+  if(SRV.cf){try{SRV.me=(await srvFetch('api/me')).j}catch(e){}srvMeApply()}
+  srvSt(true);srvTick();['pointerdown','keydown','input'].forEach(ev=>addEventListener(ev,()=>{const was=Date.now()-SRV.act>60000;SRV.act=Date.now();if(was&&SRV.cf){clearTimeout(SRV.pt);srvTick()}},{passive:true}));
   addEventListener('focusout',()=>setTimeout(()=>{if(SRV.pend&&srvIdle()){const m=SRV.pend;SRV.pend=null;srvSet(m)}},50));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvPoll()})}
+function srvTick(){clearTimeout(SRV.pt);const iv=!SRV.cf?2500:document.hidden?60000:Date.now()-SRV.act<60000?3000:15000;SRV.pt=setTimeout(async()=>{try{await srvPoll()}finally{srvTick()}},iv)}
+function srvMeApply(){const m=SRV.me,me=D.me;if(!m||m.setup||!m.uid)return;if(me.uid===m.uid&&me.role===m.role)return;const u=(D.staff||[]).find(x=>x.id===m.uid),h=!u&&(D.coaches||[]).find(x=>x.id===m.uid);if(!u&&!h)return;
+  Object.assign(me,{uid:m.uid,role:u?u.role:'coach',phone:m.phone,mustChg:!!((D.pw||{})[m.phone]||{}).tmp,reg:false});if(u&&u.role!=='owner')me.shiftStart=me.shiftStart||Date.now();route()}
 async function srvRemFill(){const el=$('srvRem');if(!el)return;let r;try{r=await srvFetch('api/info')}catch(e){}const i=r&&r.j;if(!$('srvRem'))return;
   if(!i){$('srvRem').innerHTML='<p class="miss">Không lấy được thông tin máy chủ.</p>';return}
   const key=i.key?`<p>Mã truy cập máy chủ: <b class="srvkey">${esc(i.key)}</b> <button type="button" class="sm" data-a="srvCopy" data-t="${esc(i.key)}">Chép mã</button></p>`:'';
+  if(i.cf){$('srvRem').innerHTML=`<div class="srvrem"><div class="srvqr">${qrSvg(i.url,4)}</div><div><h3>Địa chỉ cố định của app</h3><p><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url)}</a> <button type="button" class="sm" data-a="srvCopy" data-t="${esc(i.url)}">Chép địa chỉ</button></p><p class="meta">Dữ liệu lưu trên Cloudflare (cơ sở dữ liệu D1), mỗi ngày tự giữ một bản sao, giữ 30 ngày. Nhân viên quét mã QR này rồi đăng nhập bằng số điện thoại và mật khẩu của mình.</p>${D.me.role==='owner'?'<p><a class="btnl" href="api/backup">Tải bản sao lưu hiện tại</a></p><div id="cfBk"></div>':''}</div></div>`;
+    if(D.me.role==='owner')srvFetch('api/backups').then(x=>{const L=x.j&&x.j.list||[],e=$('cfBk');if(e&&L.length)e.innerHTML='<p class="meta">Bản sao tự động: '+L.map(b=>`<a href="api/backup?d=${esc(b.d)}">${esc(b.d.split('-').reverse().join('/'))}</a>`).join(' · ')+'</p>'}).catch(()=>{});return}
   $('srvRem').innerHTML=i.remote?`<div class="srvrem"><div class="srvqr">${qrSvg(i.remote,4)}</div><div><h3>Dùng từ mọi mạng (wifi khác, 4G)</h3><p><a href="${esc(i.remote)}" target="_blank" rel="noopener">${esc(i.remote)}</a> <button type="button" class="sm" data-a="srvCopy" data-t="${esc(i.remote)}">Chép địa chỉ</button></p>${key}<p class="meta">Điện thoại quét mã QR này, nhập mã truy cập một lần là dùng được. Địa chỉ <b>đổi mỗi lần chạy lại máy chủ</b>, khi đó quét lại mã mới ở đây. Chỉ đưa mã cho nhân viên tin cậy. Muốn chặn máy cũ: đổi "matKhau" trong config.json rồi chạy lại máy chủ.</p></div></div>`
    :`<p class="meta">Chưa có địa chỉ dùng từ xa: máy chủ đang mở đường (đợi khoảng 20 giây rồi vào lại mục này) hoặc máy chủ chưa có Internet. Trong cùng mạng vẫn dùng bình thường.</p>${key}`}
 /* ---------- gọn giao diện: giấu chữ hướng dẫn dài, rút gọn nhãn ---------- */
@@ -2929,7 +2935,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
   const a=b.dataset.a,id=b.dataset.id,me=D.me,s=D.ses.find(x=>x.id===id);
   {const NEED={posAdd:'ban',posLe:'ban',posItem:'ban',posHlv:'ban',posPayNow:'ban',posPay:'ban',posFireT:'tram',posFire:'tram',close:'tram',more:'tram',open:'tram',retMain:'kho'},nk=NEED[a];if(nk&&me.role==='staff'&&!perm(nk)){toast('Bạn chưa được quản lý cấp quyền: '+PN[nk].toLowerCase());return}}
-  if(a==='logout'){Object.assign(me,{uid:null,role:null,otp:null,pay:null,pick:null,q:'',phone:'',shiftStart:null,mustChg:false,reg:false,kSel:null});location.hash='';route()}
+  if(a==='logout'){if(SRV.cf){fetch('api/logout',{method:'POST'}).finally(()=>{Object.assign(me,{uid:null,role:null});save();location.href='./'});return}Object.assign(me,{uid:null,role:null,otp:null,pay:null,pick:null,q:'',phone:'',shiftStart:null,mustChg:false,reg:false,kSel:null});location.hash='';route()}
   else if(a==='quick'){me.uid=id;me.role=b.dataset.r;me.otp=null;me.shiftStart=Date.now();route();toast('Đã đăng nhập: '+meName())}
   else if(a==='pickPk'){me.buy.pk=id;render()}
   else if(a==='pickCoach'){me.hire.coach=id;render()}

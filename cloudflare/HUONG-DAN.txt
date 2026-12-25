@@ -1,0 +1,41 @@
+HÀ NỘI CLAY SHOOTING · CHẠY TRÊN CLOUDFLARE (miễn phí, không cần bật máy)
+=========================================================================
+
+CẦN CÓ
+- Máy tính Windows có Internet.
+- Node.js bản LTS (tải ở https://nodejs.org, cài bấm Next liên tục).
+- Tài khoản Cloudflare miễn phí: vào https://dash.cloudflare.com/sign-up , đăng ký bằng email, xác nhận email.
+
+ĐƯA LÊN (làm 1 lần, khoảng 5 phút)
+1. Giải nén file zip này ra một thư mục, ví dụ D:\HNClay-Cloudflare
+2. Bấm đúp "1-DUA-LEN-CLOUDFLARE.bat"
+3. Trình duyệt mở trang Cloudflare → bấm "Allow" để cho phép.
+4. Đợi khoảng 1 phút. Khi được hỏi "Gõ mã cài đặt": gõ một mã bất kỳ ít nhất 8 ký tự (ví dụ HNclay-2027-xyz) và GHI LẠI.
+5. Cuối cùng cửa sổ hiện "XONG! Địa chỉ app của trường: https://hnclay.<tên>.workers.dev"
+   (địa chỉ cũng lưu trong file DIA-CHI-APP.txt). Địa chỉ này CỐ ĐỊNH, không đổi.
+
+BẮT ĐẦU DÙNG
+6. Mở địa chỉ đó → nhập mã cài đặt ở bước 4 → điền tên, số điện thoại, mật khẩu quản lý.
+7. Từ giờ mọi người đăng nhập bằng SỐ ĐIỆN THOẠI + MẬT KHẨU của mình.
+   Nhân viên, HLV: quản lý tạo tài khoản và cấp mã PIN trong app như bình thường.
+8. Muốn chuyển dữ liệu từ máy chủ ở trường sang:
+   - Trên máy chủ cũ: Quản lý → Dữ liệu & sao lưu → tải file sao lưu.
+   - Trên Cloudflare (đăng nhập quản lý): Quản lý → Dữ liệu & sao lưu → "Khôi phục từ file sao lưu".
+   Sau khi chuyển, đăng nhập bằng mật khẩu đã dùng ở máy chủ cũ.
+
+CẬP NHẬT APP SAU NÀY
+- Chép file index.html mới vào thư mục "public" (đè file cũ), rồi bấm đúp lại "1-DUA-LEN-CLOUDFLARE.bat".
+  Dữ liệu không bị mất.
+
+SAO LƯU
+- Cloudflare tự giữ 1 bản sao mỗi ngày, giữ 30 ngày.
+- Quản lý → Dữ liệu & sao lưu: tải bản hiện tại hoặc bản của từng ngày về máy. Nên tải về máy mỗi tuần 1 lần.
+
+BẢO MẬT
+- Chỉ quản lý, nhân viên, HLV đăng nhập được. Khách hàng không đăng nhập bản này.
+- Nhân viên không nhận được mật khẩu của người khác, không tự đổi được quyền hay danh sách nhân viên.
+- Đăng nhập sai 8 lần phải đợi 10 phút. Đăng nhập giữ 30 ngày trên mỗi máy; bấm Đăng xuất khi dùng máy lạ.
+
+LƯU Ý
+- Bản miễn phí có giới hạn lượt dùng mỗi ngày; với một trường bắn thì dư. App tự hỏi máy chủ thưa hơn khi không ai thao tác để tiết kiệm.
+- Dữ liệu (kể cả CCCD khách) nằm trên máy chủ Cloudflare. Nên hỏi luật sư về quy định bảo vệ dữ liệu cá nhân trước khi dùng thật.

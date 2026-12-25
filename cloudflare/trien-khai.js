@@ -1,0 +1,41 @@
+// Đưa app Hà Nội Clay Shooting lên Cloudflare (Workers + D1). Chạy bằng file 1-DUA-LEN-CLOUDFLARE.bat
+const { execSync, spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), rl = require('readline');
+process.chdir(__dirname);
+const W = 'npx --yes wrangler@4';
+const run = (c, show) => { const r = spawnSync(c, { shell: true, encoding: 'utf8', stdio: show ? 'inherit' : 'pipe' }); if (r.status !== 0 && !show) { console.log(r.stdout || '', r.stderr || '') } return r };
+const ask = q => new Promise(res => { const i = rl.createInterface({ input: process.stdin, output: process.stdout }); i.question(q, a => { i.close(); res(a.trim()) }) });
+(async () => {
+  console.log('\n=== HÀ NỘI CLAY SHOOTING · ĐƯA LÊN CLOUDFLARE ===\n');
+  console.log('Bước 1/5: Đăng nhập Cloudflare (trình duyệt sẽ mở, bấm "Allow").');
+  let who = run(W + ' whoami');
+  if (!/You are logged in|associated with the email/i.test(who.stdout || '')) { run(W + ' login', true); who = run(W + ' whoami') }
+  if (!/logged in|associated/i.test(who.stdout || '')) { console.log('\nChưa đăng nhập được Cloudflare. Chạy lại file này.'); return }
+  let toml = fs.readFileSync('wrangler.toml', 'utf8');
+  if (/DIEN-ID-SAU-KHI-TAO/.test(toml)) {
+    console.log('\nBước 2/5: Tạo cơ sở dữ liệu D1 "hnclay" (khu vực châu Á).');
+    let r = run(W + ' d1 create hnclay --location apac'), out = (r.stdout || '') + (r.stderr || '');
+    let m = out.match(/database_id\s*=\s*"([0-9a-f-]{36})"/) || out.match(/"database_id":\s*"([0-9a-f-]{36})"/);
+    if (!m) { const l = run(W + ' d1 list --json'); try { const x = JSON.parse(l.stdout).find(d => d.name === 'hnclay'); if (x) m = [0, x.uuid] } catch (e) { } }
+    if (!m) { console.log('Không tạo được cơ sở dữ liệu:\n' + out); return }
+    toml = toml.replace('DIEN-ID-SAU-KHI-TAO', m[1]); fs.writeFileSync('wrangler.toml', toml); console.log('   Đã tạo: ' + m[1]);
+  } else console.log('\nBước 2/5: Đã có cơ sở dữ liệu, bỏ qua.');
+  console.log('\nBước 3/5: Tạo bảng dữ liệu.');
+  if (run(W + ' d1 execute hnclay --remote --yes --file schema.sql').status !== 0) { console.log('Lỗi tạo bảng.'); return }
+  console.log('\nBước 4/5: Đưa app lên mạng.');
+  const d = run(W + ' deploy'), o = (d.stdout || '') + (d.stderr || ''); if (d.status !== 0) { console.log(o); return }
+  if (!fs.existsSync('.da-dat-ma')) {
+    console.log('\nBước 5/5: Đặt MÃ CÀI ĐẶT (dùng 1 lần khi mở app lần đầu để tạo tài khoản quản lý).');
+    let code = await ask('   Gõ mã cài đặt (ít nhất 8 ký tự, ghi lại): ');
+    while (code.length < 8) code = await ask('   Mã quá ngắn, gõ lại: ');
+    const r = spawnSync(W + ' secret put SETUP_CODE', { shell: true, input: code + '\n', encoding: 'utf8' });
+    if (r.status !== 0) { console.log(r.stdout, r.stderr, '\nKhông đặt được mã. Chạy lại file này.'); return }
+    fs.writeFileSync('.da-dat-ma', '1');
+  } else console.log('\nBước 5/5: Đã đặt mã cài đặt từ trước, bỏ qua.');
+  const u = (o.match(/https:\/\/[^\s]+workers\.dev/) || [])[0];
+  console.log('\n=============================================');
+  console.log(' XONG! Địa chỉ app của trường: ' + (u || '(xem dòng workers.dev ở trên)'));
+  console.log(' Mở địa chỉ này, nhập mã cài đặt, tạo tài khoản quản lý.');
+  console.log(' Lần sau cập nhật app: chép index.html mới vào thư mục public rồi chạy lại file này.');
+  console.log('=============================================\n');
+  if (u) try { fs.writeFileSync('DIA-CHI-APP.txt', u + '\r\n') } catch (e) { }
+})();

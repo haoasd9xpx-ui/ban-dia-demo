@@ -2,6 +2,10 @@
 
 ## 23/12/2026
 
+### Đợt 23
+- Bản chạy trên Cloudflare (Workers + D1): thư mục `cloudflare/`, gói `tai-ve/HNClay-Cloudflare.zip`. Không cần bật máy, địa chỉ cố định, đăng nhập bằng số điện thoại + mật khẩu do máy chủ kiểm tra, nhân viên không nhận mật khẩu người khác và không đổi được quyền, tự sao lưu mỗi ngày giữ 30 ngày.
+- App hỏi máy chủ Cloudflare thưa hơn khi không ai thao tác (3 giây khi đang dùng, 15 giây khi rảnh, 60 giây khi ẩn) để nằm trong mức miễn phí.
+
 ### Đợt 22
 - Sửa văn bản: thêm được dòng mới, điều khoản mới (+ Dòng, + Điều khoản ngay dưới dòng đang chọn) và xóa dòng; dòng xóa nhầm bấm "Hiện lại". Thêm trong danh sách gạch đầu dòng thì dòng mới cũng là gạch đầu dòng.
 

@@ -1,0 +1,4 @@
+.wrangler/
+node_modules/
+.da-dat-ma
+.dev.vars
