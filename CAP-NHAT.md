@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 42
+- Nhập đạn, đĩa vào kho tổng giờ tự in **Phiếu nhập kho (PNK)** chỉ cho lần nhập đó (thay cho thẻ kho BM-04 cả tháng). Thẻ kho BM-04 vẫn in được ở mục Văn bản & biểu mẫu.
+
 ### Đợt 41
 - Chốt ca: còn lượt đang bắn thì nút chốt bị khóa, ghi rõ trạm nào chưa kết thúc. Tránh đạn đang ở trạm bị tính thành hụt.
 - Phiếu hoàn kho: cột "Đếm" đổi thành "Đếm được" (cộng các lần chốt trong ngày), để Hụt = Phải còn theo sổ − Đếm được nhìn là thấy khớp.

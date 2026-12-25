@@ -1502,6 +1502,16 @@ function vKho(){
       <tr class="sum"><td>Tổng</td><td class="n">${f(tot(o=>o.phat))}</td><td class="n">${f(tot(o=>o.tra))}</td>${k==='dia'?`<td class="n">${f(tot(o=>o.nt))}</td>`:''}<td class="n">${f(tot(used))}</td></tr></tbody></table></div>`:`<p class="meta">Ngày này chưa phát ${N.l} cho ai.</p>`}</div>
     <div class="box"><h2>Nhật ký xuất ${N.l} ở quầy</h2><p class="meta">Từng lần phát, phát thêm, trả lại${k==='dia'?', no target':''}</p>${L.length?`<div class="scroll" style="max-height:420px"><table class="stack"><thead><tr><th>Giờ</th><th>Khách</th><th>Việc</th><th class="n">${N.n}</th></tr></thead><tbody>${L.map(x=>`<tr><td>${hm(x.ts)}</td><td>${esc(cus(x.cus).name)}<br><small class="meta">Trạm ${esc(x.st)}${x.by?' · NV '+esc(x.by):''}</small></td><td>${x.t}</td><td class="n ${x[k]<0?'neg':'pos'}">${sg(x[k])}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Chưa có.</p>'}</div></div>`;
 }
+function docPNK(d,mv){if(mv&&!D.moves.some(m=>m.id===mv&&day(m.ts)===d))mv=null;const a=dayStart(d),b=a+864e5,L=D.moves.filter(m=>m.type==='in'&&(m.kind==='dan'||m.kind==='dia')&&(mv?m.id===mv:m.ts>=a&&m.ts<b)).sort((x,y)=>x.ts-y.ts),f=x=>(x||0).toLocaleString('vi-VN');
+  const no=L.length===1?'PNK-'+L[0].id.toUpperCase():'PNK-'+d.replace(/-/g,'');
+  const rows=L.length?L.map((m,i)=>[String(i+1),`<b class="fv">${m.kind==='dan'?'Đạn thể thao bắn đĩa bay':'Đĩa bay'}</b>`,esc(tyN(m.kind,m.ty)),m.kind==='dan'?'Viên':'Đĩa',`<b class="fv">${f(m.qty)}</b>`,dt(8),dt(10),esc(m.note||'')]):[[{span:8,t:'<i>Không có lần nhập đạn, đĩa nào trong ngày.</i>'}]];
+  const td=KK.map(k=>[k,L.filter(m=>m.kind===k).reduce((t,m)=>t+m.qty,0)]).filter(([,v])=>v);
+  if(L.length)rows.push([{span:4,t:'<b>CỘNG</b>',cls:'r'},`<b>${td.map(([k,v])=>f(v)+' '+(k==='dan'?'viên':'đĩa')).join('<br>')}</b>`,'',dt(10),'']);
+  return pHead(false,'Mẫu: PNK')+pTitle('PHIẾU NHẬP KHO',`Số phiếu: <b class="fv">${no}</b> | Ngày: <b class="fv">${dd(L.length?L[0].ts:a)}</b>${L.length===1?' · '+hm(L[0].ts):''}`)
+  +pT(null,[[`Người giao hàng: ${dt(30)}`,`Đơn vị / nhà cung cấp: ${dt(24)}`],[`Theo hóa đơn / chứng từ số: ${dt(18)}`,`Nhập vào kho: <b class="fv">Kho tổng</b>`]],{w:[50,50],cls:'info'})
+  +pT(['STT','Tên hàng','Loại','ĐVT','Số lượng','Đơn giá','Thành tiền','Ghi chú'],rows,{w:[6,24,16,7,11,11,11,14],al:['c','','','c','r','r','r','']})
+  +pP(`Người lập phiếu: <b class="fv">${esc(L.length?L[0].by||'':'')}</b>`)
+  +pSig([{top:'NGƯỜI GIAO HÀNG'},{top:'THỦ KHO VŨ KHÍ',sub:'(Đã nhận đủ, ký, ghi rõ họ tên)'},{top:'NGƯỜI LẬP PHIẾU',name:L.length?L[0].by:''}])}
 function docBCDT(d){const f=x=>(x||0).toLocaleString('vi-VN'),a=dayStart(d),b=a+864e5,B=D.buys.filter(x=>x.ts>=a&&x.ts<b&&x.total>0),pk=payKind;
   const cs=B.filter(x=>pk(x)==='cash'),bk=B.filter(x=>pk(x)==='bank'),ot=B.filter(x=>pk(x)==='other'),sm=L=>L.reduce((t,x)=>t+x.total,0),tot=sm(B);
   const G=salesGroups(d).filter(g=>g.n),P=D.buys.filter(x=>x.ts>=a&&x.ts<b&&pkBuy(x)),S=D.ses.filter(x=>x.start>=a&&x.start<b);
@@ -1838,7 +1848,7 @@ const FORMS=[
   {id:'bm02',code:'BM-02',name:'Phiếu bàn giao súng đạn, thu hồi vỏ',pg:'A4',src:'ses'},
   {id:'bm03',code:'BM-03',name:'Phiếu ghi điểm bắn súng đĩa bay',pg:'A4',src:'ses'},
   {id:'bm04',code:'BM-04',name:'Thẻ kho (đạn hoặc đĩa) theo tháng',pg:'A4',src:'month'},
-  {id:'bm05',code:'BM-05',name:'Sổ nhập – xuất – tồn theo ngày',pg:'A4',src:'day'},
+  {id:'pnk',code:'PNK',name:'Phiếu nhập kho (đạn, đĩa)',pg:'A4',src:'day'},{id:'bm05',code:'BM-05',name:'Sổ nhập – xuất – tồn theo ngày',pg:'A4',src:'day'},
   {id:'bm06',code:'BM-06',name:'Phiếu yêu cầu cấp phát ra quầy',pg:'A4',src:'day'},
   {id:'hd80',code:'PT-80',name:'Phiếu thu khổ 80mm (máy in nhiệt)',pg:'R80',src:'bill'},
   {id:'bm01e',code:'BM-01',name:'Bản cam kết an toàn song ngữ Việt – Anh (khách nước ngoài)',pg:'A4',src:'cus'},
@@ -2130,7 +2140,7 @@ function docSo(n){n=Math.round(n);if(!n)return'Không đồng';const ch=['không
   const u=['','nghìn','triệu','tỷ'];let g=[],i=0;while(n>0){g.push(n%1000);n=Math.floor(n/1000)}let out=[];for(i=g.length-1;i>=0;i--){if(!g[i])continue;out.push(r3(g[i],i<g.length-1)+(u[i]?' '+u[i]:''))}const s=out.join(' ')+' đồng';return s[0].toUpperCase()+s.slice(1)}
 function formHTML(f){const me=D.me,o=me.pf||{};
   const s=o.ses&&D.ses.find(x=>x.id===o.ses),c=o.cus&&D.cus.find(x=>x.id===o.cus),d=o.d||day(Date.now()),mon=o.mon||d.slice(0,7);
-  const body={qd:docQD,qt:docQT,bm01:()=>docBM01(c),bm02:()=>docBM02(s),bm03:()=>docBM03(s),bm15:()=>docBM15(o.inc),bm16:()=>docBM16(d),gd1:()=>docGD(o.tour,1),gd2:()=>docGD(o.tour,2),bm13:()=>docBM13(s),bm14:()=>docBM14(d),bm04:()=>docBM04(o.kind||'dan',mon),bm05:()=>docBM05(d),bm06:()=>docBM06(d,o.bt),hk:()=>docHK(d),sdk:()=>docSDK(),hd80:()=>docHD80(o.bill),bm07:()=>docBM07(d),bm08:()=>docBM08(s),hd:()=>docHD(o.bill),bcdt:()=>docBCDT(d),gc:()=>docGC(o.bill),bm09:()=>docBM09(),bm10:()=>docBM10(o.kg||D.me.kg||'all'),pc:()=>docPC(o.cw),bm11:()=>docBM11(o.sh),bm01e:()=>docBM01(o.cus&&D.cus.find(c=>c.id===o.cus),true),bm12:()=>docBM12(o.d||day(Date.now())),bg:()=>docBG(o.qt),ca:()=>docCA(o.sh)}[f.id]();
+  const body={qd:docQD,qt:docQT,bm01:()=>docBM01(c),bm02:()=>docBM02(s),bm03:()=>docBM03(s),bm15:()=>docBM15(o.inc),bm16:()=>docBM16(d),gd1:()=>docGD(o.tour,1),gd2:()=>docGD(o.tour,2),bm13:()=>docBM13(s),bm14:()=>docBM14(d),bm04:()=>docBM04(o.kind||'dan',mon),bm05:()=>docBM05(d),bm06:()=>docBM06(d,o.bt),hk:()=>docHK(d),sdk:()=>docSDK(),hd80:()=>docHD80(o.bill),bm07:()=>docBM07(d),bm08:()=>docBM08(s),hd:()=>docHD(o.bill),pnk:()=>docPNK(d,o.mv),bcdt:()=>docBCDT(d),gc:()=>docGC(o.bill),bm09:()=>docBM09(),bm10:()=>docBM10(o.kg||D.me.kg||'all'),pc:()=>docPC(o.cw),bm11:()=>docBM11(o.sh),bm01e:()=>docBM01(o.cus&&D.cus.find(c=>c.id===o.cus),true),bm12:()=>docBM12(o.d||day(Date.now())),bg:()=>docBG(o.qt),ca:()=>docCA(o.sh)}[f.id]();
   return fTx(f.id,body,me.pfEd&&me.role==='owner')+`<p class="foot">${esc(f.code)} – ${esc(f.name)}</p>`}
 function printDoc(f){if(f.id==='hd80')return`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>${esc(f.code)}</title><style>@page{margin:2mm}body{margin:0}${PCSS}${R80CSS}@media screen{body{background:#888}.paper{margin:12px auto;background:#fff;padding:3mm;box-shadow:0 2px 12px rgba(0,0,0,.4)}}</style></head><body><div class="paper">${formHTML(f)}</div><script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`;const p=f.code.startsWith('BM')||f.id==='hd'||f.id==='hk'||f.id==='sdk'?['210mm','297mm','13mm']:PG.A4,html=formHTML(f);
   return`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>${esc(f.code+' '+f.name)}</title><style>@page{size:${p[0]} ${p[1]};margin:${p[2]}}body{margin:0}${PCSS}@media screen{body{background:#888}.paper{width:${p[0]};min-height:${p[1]};padding:${p[2]};margin:12px auto;box-shadow:0 2px 12px rgba(0,0,0,.4)}}</style></head><body><div class="paper ${f.pg} ${f.code.startsWith('BM')?'bm':''}">${html}</div><script>addEventListener('load',()=>setTimeout(()=>print(),300))<\/script></body></html>`}
@@ -3555,7 +3565,7 @@ document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f)return;e
     const back=Math.max(0,v-mvSum('return',d)[k]);if(back)D.moves.push({id:uid(),ts,kind:k,qty:back,type:'return',day:d,by:meName()});
     render();const r=dayRep(d);toast(`Đã hoàn ${back} ${N.l} về kho tổng`+(r.miss[k]>0?` · hụt ${r.miss[k]} ${N.l}${why?'':' – nên ghi lý do'}`:''));autoPr({f:'hk',d})}
   else if(f==='rec'){if(me.role!=='owner')return;const k=e.target.dataset.k,N=KN2[k],q=num($('rQ').value),note=$('rNote').value.trim(),ts=Date.now();if(!q){toast('Nhập số '+N.l);return}
-    const ty=$('rTy').value;D.moves.push({id:uid(),ts,kind:k,ty,qty:q,type:'in',note,by:meName()});render();toast(`Đã nhập ${q} ${tyN(k,ty)} vào kho tổng`);autoPr({f:'bm04',kind:k,mon:day(ts).slice(0,7)})}
+    const ty=$('rTy').value,mid=uid();D.moves.push({id:mid,ts,kind:k,ty,qty:q,type:'in',note,by:meName()});render();toast(`Đã nhập ${q} ${tyN(k,ty)} vào kho tổng`);autoPr({f:'pnk',d:day(ts),mv:mid})}
   else if(f==='issue2'){doIssue(e.target)}
   else if(f==='issue'){if(!perm('kho'))return;const k=e.target.dataset.k,N=KN2[k],q=num($('iQ').value),mb=mainBal(),ts=Date.now(),d=day(ts);if(!q){toast('Nhập số '+N.l);return}
     if(q>mb[k]){toast(`Kho tổng chỉ còn ${mb[k]} ${N.l}`);return}
