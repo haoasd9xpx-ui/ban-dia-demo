@@ -3198,7 +3198,7 @@ document.addEventListener('click',e=>{
       const kn=dayRep(day(Date.now())).avail;if(q>kn.dan||qd>kn.dia){toast(`Kho ngày ở quầy không đủ (còn ${kn.dan} đạn, ${kn.dia} đĩa). Báo quản lý xuất thêm từ kho tổng`);return false}
       const tyD=$('xTD').value,tyC=$('xTC').value,te=tyStock(q,tyD,qd,tyC);if(te){toast(te);return false}
       me.pickHire=null;D.ses.push({id:uid(),log:[{ts:Date.now(),t:'phat',q,qd,by:meName()}],cus:me.pick,st,gun:$('xG').value,tyDan:tyD,tyDia:tyC,issued:q,issuedD:qd,ret:0,retD:0,cas:0,nt:0,start:Date.now(),end:null,staff:meName(),guide:$('xH').value,...(()=>{const v=$('xHc').value,hx=D.buys.find(x=>x.id===v);if(hx){hx.used=(hx.used||0)+1;cEarn(hx);return{coach:hx.coach,hire:hx.id}}return{coach:'h0'}})()});toast(`Trạm ${st}: phát ${q} viên, ${qd} đĩa · ví còn ${wTxt(me.pick)}`)});
-    const uw=()=>{const q=num($('xQ').value),qd=num($('xQD').value),bd=balD(me.pick);$('xW').innerHTML=`<div><b>${bl} · ${bd}</b><span>ví hiện có (đạn · đĩa)</span></div><div class="bad"><b>−${q} · −${qd}</b><span>trừ ví khi phát</span></div><div><b>${bl-q} · ${bd-qd}</b><span>ví còn lại</span></div>`};$('xW').addEventListener('upd',uw);uw()}
+    const uw=()=>{const q=num($('xQ').value),qd=num($('xQD').value),bd=balD(me.pick);$('xW').innerHTML=`<div><b>${bl} · ${bd}</b><span>ví hiện có (đạn · đĩa)</span></div><div><b>${bl-q} · ${bd-qd}</b><span>ví còn lại</span></div>`};$('xW').addEventListener('upd',uw);uw()}
   else if(a==='umenu'){const m=$('umenu');m.hidden=!m.hidden}
   else if(a==='reset2'){if(!REAL())resetData()}
   else if(a==='tyAdd'){const k=b.dataset.k;TY(k).push({id:uid(),name:k==='dan'?'Loại đạn mới':'Loại đĩa mới',on:true});render();toast('Đã thêm, sửa tên ở ô vừa hiện')}
