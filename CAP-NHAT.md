@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 40
+- Menu bên trái: bấm lại mục đang mở (VD "Kho") để thu gọn hoặc mở lại menu con; bấm lại mục con đang chọn (VD "Xuất ngày & hoàn kho") để thu gọn phần con của nó. Có mũi tên chỉ trạng thái mở/đóng.
+
 ### Đợt 39
 - Kho → Ví đạn khách: chỉ còn số đạn, đĩa trong ví khách và số khách còn ví. Bỏ các ô kho tổng, đạn/đĩa trống, trung bình bắn và cảnh báo thiếu kho.
 
