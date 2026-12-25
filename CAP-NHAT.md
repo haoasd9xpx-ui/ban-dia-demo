@@ -2,6 +2,10 @@
 
 ## 23/12/2026
 
+### Đợt 27
+- Phối màu lại toàn bộ ứng dụng: nền xám ấm, thẻ trắng viền nhẹ, mục đang chọn ở thanh bên màu đen (biểu tượng cam), nút hành động màu cam, giá gói màu chữ đậm thay vì cam, ảnh đại diện nền đen chữ cam, ô nhập viền cam khi đang gõ.
+- Dashboard: ô "Chưa xuất kho" bấm là mở luôn hộp xuất ra quầy ngay tại chỗ (đạn, đĩa, súng), xác nhận xong in phiếu BM-06.
+
 ### Đợt 26
 - Bỏ 4 nút lớn trên Dashboard. Phối lại màu theo tông của app: ô doanh thu nền đen chữ cam, ô kho ngày nền trắng điểm cam, cột biểu đồ màu cam.
 - Sửa: sau khi đăng nhập trang tự cuộn xuống giữa, nay luôn mở từ đầu trang.
