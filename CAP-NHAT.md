@@ -2,6 +2,10 @@
 
 ## 23/12/2026
 
+### Đợt 32
+- Bán gói xong có nút "Mở phiên bắn ngay →": chuyển sang Quầy & trạm bắn và mở luôn hộp mở lượt bắn cho khách vừa mua.
+- Thanh bên quản lý: Dashboard → Bán hàng → Quầy & trạm bắn → Quản lý → Kho → Sổ quỹ → Khách hàng → Giải đấu → An toàn → Ảnh CLB.
+
 ### Đợt 31
 - Sửa lỗi xem trước phiếu thu: dòng "TỔNG THANH TOÁN" bị chữ khổng lồ, nay về đúng cỡ chữ như trên giấy in. Đã rà cả 29 mẫu in, không còn chỗ nào bị chữ to bất thường.
 
