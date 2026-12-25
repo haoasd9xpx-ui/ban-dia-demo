@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 37
+- Phối màu mới "Navy & cam" cho toàn bộ ứng dụng: thanh bên xanh đậm, logo giữ màu cam, nền xanh xám nhạt, thẻ trắng, mục đang chọn xanh đậm, nút hành động màu cam. Giấy in không đổi.
+
 ### Đợt 36
 - Ví khách có thêm lượt dùng súng: mua gói kèm súng nào thì ví cộng 1 lượt súng đó; mở lượt bắn lấy súng thì trừ 1 lượt. Súng chưa mua bị khóa trong hộp mở lượt.
 - Hộp mở lượt bắn: số đạn, số đĩa còn trong ví hiện ngay dưới ô loại đạn, loại đĩa.
