@@ -2,6 +2,10 @@
 
 ## 23/12/2026
 
+### Đợt 26
+- Bỏ 4 nút lớn trên Dashboard. Phối lại màu theo tông của app: ô doanh thu nền đen chữ cam, ô kho ngày nền trắng điểm cam, cột biểu đồ màu cam.
+- Sửa: sau khi đăng nhập trang tự cuộn xuống giữa, nay luôn mở từ đầu trang.
+
 ### Đợt 25
 - Dashboard quản lý bố cục mới: trên cùng 2 ô to "Doanh thu hôm nay" (tách tiền mặt / chuyển khoản) và "Kho ngày · ở quầy" (kho tổng chỉ xem trong mục Kho); "Cần chú ý" thành cột nhỏ bên phải.
 - Biểu đồ cột doanh thu xem theo ngày / tuần / tháng, chọn được từ ngày – đến ngày, rê chuột vào cột xem tiền mặt, chuyển khoản, số giao dịch; bên phải là giao dịch gần đây; dưới cùng là lịch đặt hôm nay và khách đang sử dụng dịch vụ.
