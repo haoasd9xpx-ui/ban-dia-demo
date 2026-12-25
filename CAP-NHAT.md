@@ -2,6 +2,14 @@
 
 ## 23/12/2026
 
+### Đợt 36
+- Ví khách có thêm lượt dùng súng: mua gói kèm súng nào thì ví cộng 1 lượt súng đó; mở lượt bắn lấy súng thì trừ 1 lượt. Súng chưa mua bị khóa trong hộp mở lượt.
+- Hộp mở lượt bắn: số đạn, số đĩa còn trong ví hiện ngay dưới ô loại đạn, loại đĩa.
+- Khung khách ở quầy: bỏ lịch sử mua/dùng, chỉ còn ví và nút mở lượt bắn.
+- Dashboard: nút "Báo cáo doanh thu" trên ô doanh thu hôm nay. Mẫu BC-DT: tiền mặt / chuyển khoản, hàng đã bán, đạn đĩa tiêu hao, súng bán kèm và đã dùng.
+- Tải Excel giờ ra file .xlsx thật: chia cột, số có dấu chấm, dòng tiêu đề tô màu.
+- Quản lý: 26 mục gom thành 6 nhóm (Nhân viên, Bảng giá & dịch vụ, Khuyến mãi & quà tặng, Khách hàng, Báo cáo & doanh thu, Văn bản & dữ liệu).
+
 ### Đợt 35
 - Quầy & trạm bắn: khung thông tin khách bên trái không còn giữ khách cũ. Chỉ hiện khi vừa tìm/chọn khách, hoặc khách vừa mua gói trong 30 phút gần nhất (bấm "Mở phiên bắn ngay" sau khi bán).
 
