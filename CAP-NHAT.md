@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 33
+- Sửa lỗi kho ngày: đã chốt & hoàn kho rồi xuất thêm thì số "còn ở quầy" vẫn báo 0. Nay cộng đúng số xuất thêm, và chốt lại được lần nữa trong ngày (chỉ đếm phần xuất thêm), số hụt tính đúng cho từng lần chốt.
+
 ### Đợt 32
 - Bán gói xong có nút "Mở phiên bắn ngay →": chuyển sang Quầy & trạm bắn và mở luôn hộp mở lượt bắn cho khách vừa mua.
 - Thanh bên quản lý: Dashboard → Bán hàng → Quầy & trạm bắn → Quản lý → Kho → Sổ quỹ → Khách hàng → Giải đấu → An toàn → Ảnh CLB.
