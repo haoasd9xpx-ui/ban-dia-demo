@@ -2,6 +2,10 @@
 
 ## 23/12/2026
 
+### Đợt 28
+- BM-06: các ô "Mục đích sử dụng" để trống cho tự tích; còn 3 người ký (Người yêu cầu, Tổng giám đốc, Thủ kho vũ khí), bỏ RSO.
+- Mọi biểu mẫu: dòng ký tên các cột luôn thẳng hàng dù chữ chức danh dài ngắn khác nhau.
+
 ### Đợt 27
 - Phối màu lại toàn bộ ứng dụng: nền xám ấm, thẻ trắng viền nhẹ, mục đang chọn ở thanh bên màu đen (biểu tượng cam), nút hành động màu cam, giá gói màu chữ đậm thay vì cam, ảnh đại diện nền đen chữ cam, ô nhập viền cam khi đang gõ.
 - Dashboard: ô "Chưa xuất kho" bấm là mở luôn hộp xuất ra quầy ngay tại chỗ (đạn, đĩa, súng), xác nhận xong in phiếu BM-06.

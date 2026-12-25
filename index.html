@@ -280,7 +280,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 .paper .pt-t td.c{text-align:center}.paper .pt-t td.r{text-align:right}.paper .pt-t.info td{border:0;padding:2px 0}
 .paper ul.pb{margin:2px 0 6px;padding-left:22px;list-style:"– "}.paper ol.pn{margin:2px 0 6px;padding-left:24px}.paper li{margin:2px 0}
 .paper .fv{font-weight:bold;color:#000}
-.paper .sig{display:grid;gap:8px;text-align:center;margin-top:16px;break-inside:avoid}.paper .sig b,.paper .sig i{display:block;font-size:11pt}.paper .sig .sp{display:block;height:20mm}
+.paper .sig{display:grid;gap:8px;text-align:center;margin-top:16px;break-inside:avoid}.paper .sig b,.paper .sig i{display:block;font-size:11pt}.paper .sig .sp{display:block;height:20mm}.sig>div{display:flex;flex-direction:column}.sig .sp{flex:1 0 auto}
 .paper .ln{display:block;border-bottom:1px dotted #000;height:7mm}
 .paper .foot{margin-top:10px;text-align:center;font-size:8pt;color:#444}
 /* in biểu mẫu */
@@ -1961,11 +1961,11 @@ function docBM06(d,bt){const a=dayStart(d),B=issBatches(d),bi=bt?B.findIndex(([k
     ...iss.filter(x=>x.kind==='gun').map(x=>{const g=ARM().find(y=>y.id===x.gid)||{name:'Súng',sn:''};return[String(++n),'Súng: '+esc(g.name),g.sn?esc(g.sn):`Số hiệu ${dt(8)}`,'Khẩu','1','1','Quầy (kho ngày)']}),['','','','','','',''],['','','','','','','']];
   return pHead(false,'Mẫu số: BM-06')+pTitle('PHIẾU YÊU CẦU CẤP PHÁT SÚNG, ĐẠN VÀ VẬT TƯ',`Số phiếu: PYC-${d.replace(/-/g,'')}${bi>=0?'-'+(bi+1):''} | ${bi>=0?`Lần xuất thứ ${bi+1} trong ngày · lúc ${hm(+bt)}`:'Tổng các lần xuất trong ngày'} | Ngày lập: ${dd(a)}`)
   +pP(`Người yêu cầu: ${fv(who,40)} &nbsp; Chức danh: ${dt(30)}`)+pP('Bộ phận / sân bắn: <b class="fv">Quầy và các trạm bắn</b>')
-  +pP('Mục đích sử dụng: ☑ Phục vụ khách, học viên &nbsp; ☐ Tập luyện VĐV, hội viên &nbsp; ☐ Thi đấu &nbsp; ☐ Bảo dưỡng, kiểm tra')
+  +pP('Mục đích sử dụng: ☐ Phục vụ khách, học viên &nbsp; ☐ Tập luyện VĐV, hội viên &nbsp; ☐ Thi đấu &nbsp; ☐ Bảo dưỡng, kiểm tra')
   +pP(`Thời gian sử dụng dự kiến: từ <b class="fv">${p2(D.cfg.open)} giờ 00</b> đến <b class="fv">${p2(D.cfg.close)} giờ 00</b>, ngày ${dd(a)}`)
   +pT(['STT','Tên súng / loại đạn / vật tư','Số hiệu / quy cách','ĐVT','SL yêu cầu','SL duyệt','Sân / bệ bắn'],rows,{w:[6,30,17,8,11,11,17],al:['c','','','c','r','r'],h:7})
   +pP('<i>Theo quy định, việc xuất vũ khí ra khỏi kho phải có sự đồng ý của người đứng đầu doanh nghiệp (Tổng Giám đốc) hoặc người được Tổng Giám đốc ủy quyền bằng văn bản.</i>')
-  +pSig([{top:'NGƯỜI YÊU CẦU',name:who},{top:'CHỈ HUY AN TOÀN TRƯỜNG BẮN (RSO)',sub:'(Ký, kiểm tra)'},{top:'TỔNG GIÁM ĐỐC',sub:'(hoặc người được ủy quyền – ký duyệt)'},{top:'THỦ KHO VŨ KHÍ',sub:'(Đã cấp phát đủ)'}])}
+  +pSig([{top:'NGƯỜI YÊU CẦU',sub:'(Ký, ghi rõ họ tên)',name:who},{top:'TỔNG GIÁM ĐỐC',sub:'(hoặc người được ủy quyền – ký duyệt)'},{top:'THỦ KHO VŨ KHÍ',sub:'(Đã cấp phát đủ)'}])}
 
 function docBM07(d){const a=dayStart(d),e=mainBal(a+864e5);
   const rows=[['1','Đạn thể thao bắn đĩa bay (kho tổng)',`Số lô ${dt(8)}`,'Viên',f0(e.dan),'','',''],['2','Đĩa bay tiêu chuẩn (kho tổng)',dt(8),'Đĩa',f0(e.dia),'','',''],
@@ -2001,7 +2001,7 @@ const PCSS=`.paper{font:12pt/1.4 "Times New Roman",Times,serif;color:#000;backgr
 .paper .pt-t td.c{text-align:center}.paper .pt-t td.r{text-align:right}.paper .pt-t.info td{border:0;padding:2px 0}
 .paper ul.pb{margin:2px 0 6px;padding-left:22px;list-style:"– "}.paper ol.pn{margin:2px 0 6px;padding-left:24px}.paper li{margin:2px 0}
 .paper .fv{font-weight:bold;color:#000}
-.paper .sig{display:grid;gap:8px;text-align:center;margin-top:16px;break-inside:avoid}.paper .sig b,.paper .sig i{display:block;font-size:11pt}.paper .sig .sp{display:block;height:20mm}
+.paper .sig{display:grid;gap:8px;text-align:center;margin-top:16px;break-inside:avoid}.paper .sig b,.paper .sig i{display:block;font-size:11pt}.paper .sig .sp{display:block;height:20mm}.sig>div{display:flex;flex-direction:column}.sig .sp{flex:1 0 auto}
 .paper .ln{display:block;border-bottom:1px dotted #000;height:7mm}
 .paper .foot{margin-top:10px;text-align:center;font-size:8pt;color:#444}
 .paper.A5{font-size:10pt}.paper.A5 table.pt-t,.paper.A5 .ph b,.paper.A5 .ph span,.paper.A5 .sig b,.paper.A5 .sig i{font-size:9pt}.paper.A5 .pt{font-size:12.5pt;margin-top:8px}.paper.A5 .pk{font-size:10pt;margin:8px 0 4px}.paper.A5 .sig .sp{height:12mm}.paper.A5 .sig{margin-top:8px}
