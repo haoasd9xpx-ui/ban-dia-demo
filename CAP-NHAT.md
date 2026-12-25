@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 21
+- **Quản lý → Văn bản & biểu mẫu**: danh sách mọi mẫu in; bấm "Mở & sửa" rồi "Sửa chữ" để bấm thẳng vào chữ trên giấy mà sửa (nội quy, cam kết, điều khoản, tiêu đề, chỗ ký…), lưu là các lần in sau dùng chữ mới; phần app tự điền vẫn tự động; "Khôi phục mẫu gốc" khi cần. Sửa tên công ty, liên đoàn, địa danh ngay trong mục này. Chỉ quản lý sửa được.
+
 ### Đợt 20 (tối ưu giao diện)
 - Tổng quan: 4 nút việc nhanh to ở đầu trang (nhân viên: Bán hàng, Mở lượt bắn, Khách hàng, An toàn; quản lý: Xuất kho/Đếm & hoàn kho, Bán hàng, Trạm bắn, Báo cáo); "Cần chú ý" ngay sau; Đang bắn và Lịch đặt lên trước giao dịch.
 - Trạm bắn: ô tìm khách và các trạm đang bắn lên đầu; lịch đặt, đồ thuê, số liệu ca xuống dưới.
