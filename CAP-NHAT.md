@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 31
+- Sửa lỗi xem trước phiếu thu: dòng "TỔNG THANH TOÁN" bị chữ khổng lồ, nay về đúng cỡ chữ như trên giấy in. Đã rà cả 29 mẫu in, không còn chỗ nào bị chữ to bất thường.
+
 ### Đợt 30
 - Ô Kho ngày trên Dashboard có 2 nút: "+ Xuất thêm ra quầy" (mở hộp xuất ngay tại chỗ, in phiếu BM-06) và "Chốt & hoàn kho".
 
