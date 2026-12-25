@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 45
+- Khách hàng: đánh giá buổi bắn và góp ý chuyển sang tab riêng "Đánh giá & góp ý", có danh sách các đánh giá đã gửi. Trang Tài khoản & ví đạn chỉ còn dòng nhắc "Bạn có 1 buổi bắn chờ đánh giá".
+
 ### Đợt 44
 - Hộp mở lượt bắn: bỏ dòng đỏ "trừ ví khi phát", chỉ còn ví hiện có và ví còn lại.
 
