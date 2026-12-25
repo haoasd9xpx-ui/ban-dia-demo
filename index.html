@@ -3009,7 +3009,8 @@ function mobTabs(){const v=$('v-'+view);if(!v)return;v.querySelectorAll('.mdd').
 document.addEventListener('click',e=>{if(e.target.closest('[data-mdd]')){mddOpen=false;setTimeout(mobTabs,0)}else if(mddOpen&&!e.target.closest('.mdd')){mddOpen=false;document.querySelectorAll('.mdd.open').forEach(x=>{x.classList.remove('open');const h=x.querySelector('.mddh');h&&h.setAttribute('aria-expanded','false')})}},true);
 function route(){
   const me=D.me,ok=me.role&&!me.mustChg?allowOf(me):['login'],h=location.hash.slice(1);
-  view=ok.includes(h)?h:ok[0];
+  {const pv=view;view=ok.includes(h)?h:ok[0];
+  if(view==='nhan-vien'&&pv!=='nhan-vien'&&me.pick&&!me.pickKeep){const t=Date.now()-30*60e3,fresh=me.pick!=='walkin'&&D.buys.some(b=>b.cus===me.pick&&b.ts>=t&&!b.kind);if(!fresh)me.pick=null}me.pickKeep=0}
   Object.keys(V).forEach(k=>$('v-'+k).hidden=k!==view);
   document.body.classList.toggle('out',!me.role||!!me.mustChg);
   const gs=me.role?NAVG[me.role]:[];$('nav').innerHTML=me.role?gs.map(([g,ks],gi)=>`<div class="ng${gi?'':' first'}">${g}</div>`+ks.filter(k=>ok.includes(k)).map(k=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${ico(k)}<span class="tl">${TAB[k]}</span><span class="ts">${TABS[k]||TAB[k]}</span></a>`).join('')).join(''):'';
@@ -3271,7 +3272,7 @@ if(a==='bkDown'){if(me.role!=='owner')return;D.cfg.lastBk=Date.now();save();cons
   else if(a==='posPay'){me.pos.pay=id;render()}
   else if(a==='posCodeA'){me.pos.code=$('posCode').value.trim().toUpperCase();const c=checkCode(me.pos.code);render();toast(c.err||(c.k?'Đã áp dụng mã '+c.k.code:'Đã bỏ mã'))}
   else if(a==='posDone'){me.lastSale=null;render()}
-  else if(a==='posShoot'){const cid=me.lastSale.cus;me.pick=cid;me.lastSale=null;location.hash='nhan-vien';setTimeout(()=>{const x=document.createElement('button');x.type='button';x.dataset.a='open';x.hidden=true;document.body.appendChild(x);x.click();x.remove()},80);return}
+  else if(a==='posShoot'){const cid=me.lastSale.cus;me.pick=cid;me.pickKeep=1;me.lastSale=null;location.hash='nhan-vien';setTimeout(()=>{const x=document.createElement('button');x.type='button';x.dataset.a='open';x.hidden=true;document.body.appendChild(x);x.click();x.remove()},80);return}
   else if(a==='posOpen'){me.pick=me.lastSale.cus;me.lastSale=null;location.hash='nhan-vien'}
   else if(a==='posPayNow'){if(me.pick&&banOn(cus(me.pick))&&cartLines().some(l=>l.t!=='item')){toast('Khách đang bị cấm bắn: không bán đạn, đĩa, gói');return}const pc=cus(me.pick),L=cartLines(),wk=me.pick==='walkin';if(!me.pick||!L.length||(wk?L.some(l=>l.t!=='item'&&l.t!=='gift'):!full(pc)))return;
     const bad=L.find(l=>l.t==='item'&&item(l.item).track&&l.qty>stk(item(l.item)));if(bad){toast(item(bad.item).name+' không đủ hàng');return}

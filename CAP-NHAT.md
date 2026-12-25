@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 35
+- Quầy & trạm bắn: khung thông tin khách bên trái không còn giữ khách cũ. Chỉ hiện khi vừa tìm/chọn khách, hoặc khách vừa mua gói trong 30 phút gần nhất (bấm "Mở phiên bắn ngay" sau khi bán).
+
 ### Đợt 34
 - Hộp mở lượt bắn: thay dòng "Trạm đang có khách: …" bằng "Đang có N người bắn".
 
