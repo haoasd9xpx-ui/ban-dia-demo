@@ -930,9 +930,12 @@ html body #side button.nsub:hover,html body #side button.nsub2:hover{color:#fff!
 html body #side button.nsub[aria-pressed=true]{background:rgba(255,255,255,.1)!important;color:#fff!important;box-shadow:none!important}
 html body #side button.nsub2[aria-pressed=true]{background:transparent!important;color:#fdba74!important;font-weight:700!important;box-shadow:inset 3px 0 0 #f97316!important}
 html body #side .who{border-top-color:rgba(255,255,255,.12)!important}
-html body #side .who b,html body #side .who strong,html body #side .who>div{color:#fff!important}
-html body #side .who small{color:#94a3b8!important}
-html body #side .who button{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.14)!important;color:#fff!important}
+html body #side .who>.wnm b{color:#fff!important}
+html body #side .who>.wnm small{color:#94a3b8!important}
+html body #side .who>.ubtn{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.14)!important;color:#fff!important}
+html body #side .umenu{background:#fff!important;color:#0f1d33!important}
+html body #side .umenu .umh b{color:#0f1d33!important}html body #side .umenu small{color:#64748b!important}
+html body #side .umenu button{background:transparent!important;color:#0f1d33!important;border-color:transparent!important}html body #side .umenu button:hover{background:#eef2f7!important}html body #side .umenu button.ulo{color:#dc2626!important}
 html body #side .ava{background:#f97316!important;color:#fff!important}
 html body .tqc.rev{background:linear-gradient(135deg,#0f1d33,#1d3a63)!important}
 html body .tqc.rev .kdr>div{background:rgba(255,255,255,.08)!important}
@@ -1482,6 +1485,7 @@ function vKho(){
   if(sub==='nhap')return tabs+subs+`<div style="max-width:760px"><div>    <h2 class="sec">Kho tổng · ${N.l}</h2>
     <form class="box" data-f="rec" data-k="${k}"><h3>Nhập ${N.l} vào kho tổng</h3><label for="rTy">Loại ${N.l}</label><select id="rTy">${TYon(k).map(t=>`<option value="${t.id}">${esc(t.name)} · tồn ${f(mainBalTy(k)[t.id])}</option>`).join('')}</select><div class="row2"><div><label for="rQ">Số ${N.l} (${N.u})</label><input id="rQ" type="number" min="1" placeholder="0" required></div><div><label for="rNote">Ghi chú</label><input id="rNote" autocomplete="off" placeholder="Nhà cung cấp, số hóa đơn"></div></div>
       <button class="pri full">Cộng vào kho tổng</button></form>
+    ${(()=>{const L=D.moves.filter(m=>m.type==='in'&&m.kind===k).sort((a,b)=>b.ts-a.ts).slice(0,30);return`<div class="box"><h3>Các lần nhập ${N.l} gần đây</h3><p class="meta">Nhập sai thì bấm Sửa hoặc Xóa. Kho tổng tự tính lại, mọi lần sửa được ghi vào nhật ký thao tác.</p>${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Ngày giờ</th><th>Loại</th><th class="n">Số lượng</th><th>Ghi chú</th><th></th></tr></thead><tbody>${L.map(m=>`<tr><td data-l="Ngày giờ">${dmy(m.ts)} ${hm(m.ts)}<br><small class="meta">${esc(m.by||'')}${m.ed?' · đã sửa':''}</small></td><td data-l="Loại">${esc(tyN(k,m.ty))}</td><td class="n" data-l="Số lượng"><b>${f(m.qty)}</b></td><td data-l="Ghi chú">${esc(m.note||'')}</td><td style="white-space:nowrap"><button type="button" class="sm" data-a="recEd" data-id="${m.id}">Sửa</button> <button type="button" class="sm" data-a="pfOpen" data-f="pnk" data-d="${day(m.ts)}" data-mv="${m.id}">In phiếu</button> <button type="button" class="sm" data-a="recDel" data-id="${m.id}">Xóa</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Chưa có lần nhập nào.</p>'}</div>`})()}
     <form class="box" data-f="mainCount" data-k="${k}"><h3>Kiểm kê kho tổng · ${N.l}</h3><p class="meta">Đếm thực tế từng loại ${N.l} trong kho tổng. Chênh lệch so với sổ được ghi thành phiếu điều chỉnh.</p>
       <label for="mcTy">Loại ${N.l}</label><select id="mcTy">${TYon(k).map(t=>`<option value="${t.id}">${esc(t.name)} · sổ ${f(mainBalTy(k)[t.id])}</option>`).join('')}</select>
       <label for="mcQ">${N.n} đếm được</label><input id="mcQ" type="number" min="0" placeholder="${mb[k]}" required>
@@ -3245,6 +3249,14 @@ document.addEventListener('click',e=>{
   else if(a==='tqIss'){e.preventDefault();if(!perm('kho')){toast('Bạn chưa có quyền xuất kho');return}dlg(`<h3>${dayRep(day(Date.now())).inn.dan||dayRep(day(Date.now())).inn.dia?'Xuất thêm ra quầy':'Xuất ra quầy'} · hôm nay</h3><p class="meta">Nhập số cần xuất cho từng loại, loại nào không xuất thì để trống. Xác nhận xong app in phiếu xuất BM-06.</p>${issFields()}`,()=>doIssue($('dlgf')));return}
   else if(a==='rvG'){me.rvG=b.dataset.g;render();return}
   else if(a==='rvX'){me.rvF=me.rvT=null;render();return}
+  else if(a==='recEd'||a==='recDel'){if(me.role!=='owner'){toast('Chỉ quản lý được sửa phiếu nhập');return}const m=D.moves.find(x=>x.id===id&&x.type==='in');if(!m)return;const k=m.kind,N=KN2[k];
+    const neg=()=>TY(k).some(t=>mainBalTy(k)[t.id]<0)||mainBal()[k]<0;
+    if(a==='recDel'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Bấm lần nữa để xóa';return}const i=D.moves.indexOf(m);D.moves.splice(i,1);if(neg()){D.moves.splice(i,0,m);toast(`Không xóa được: ${N.l} của lần nhập này đã xuất ra quầy, kho tổng sẽ bị âm`);render();return}
+      LOG('Xóa phiếu nhập kho',`${dmy(m.ts)} ${hm(m.ts)} · ${m.qty} ${tyN(k,m.ty)}${m.note?' · '+m.note:''}`);render();toast(`Đã xóa lần nhập ${m.qty} ${tyN(k,m.ty)}`);return}
+    dlg(`<h2>Sửa lần nhập ${N.l}</h2><p class="meta">${dmy(m.ts)} ${hm(m.ts)} · ${esc(m.by||'')}</p><label for="reTy">Loại ${N.l}</label><select id="reTy">${TY(k).map(t=>`<option value="${t.id}" ${t.id===(m.ty||ty0(k))?'selected':''}>${esc(t.name)}</option>`).join('')}</select><div class="row2"><div><label for="reQ">Số ${N.l} (${N.u})</label><input id="reQ" type="number" min="1" value="${m.qty}" required></div><div><label for="reN">Ghi chú</label><input id="reN" value="${esc(m.note||'')}" autocomplete="off"></div></div><label for="reW">Lý do sửa</label><input id="reW" required placeholder="VD: gõ nhầm số lượng">`,()=>{
+      const q=num($('reQ').value),ty=$('reTy').value,n=$('reN').value.trim(),w=$('reW').value.trim();if(!q){toast('Nhập số lượng');return false}if(!w){toast('Ghi lý do sửa');return false}
+      const old={qty:m.qty,ty:m.ty,note:m.note};Object.assign(m,{qty:q,ty,note:n,ed:Date.now()});if(neg()){Object.assign(m,old);toast(`Không sửa được: số mới nhỏ hơn số đã xuất ra quầy, kho tổng sẽ bị âm`);return false}
+      LOG('Sửa phiếu nhập kho',`${dmy(m.ts)} ${hm(m.ts)} · ${old.qty} ${tyN(k,old.ty)} → ${q} ${tyN(k,ty)} · lý do: ${w}`);toast('Đã sửa lần nhập, kho tổng đã tính lại')})}
   else if(a==='hintT'){const bx=b.closest('.box');bx&&bx.classList.toggle('showhint');return}
   else if(a==='navMore'){navSheet();return}
   else if(a==='srvCopy'){const t=b.dataset.t||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Đã chép'),()=>{prompt('Chép nội dung này:',t)});return}
@@ -3260,7 +3272,7 @@ if(a==='bkDown'){if(me.role!=='owner')return;D.cfg.lastBk=Date.now();save();cons
   else if(a==='prRe'){const x=(D.prlog||[]).find(y=>y.id===id);if(!x)return;$('dlg').open&&$('dlg').close();me.pf=JSON.parse(JSON.stringify(x.o));openPrint()}
   else if(a==='prAll'){const L=prRows(id);dlg(`<h2>Phiếu đã tạo</h2><p class="meta">${L.length} phiếu · mới nhất ở trên</p><div class="scroll" style="max-height:62vh"><div class="lst">${L.map(prRow).join('')}</div></div>`,()=>{})}
   else if(a==='pfLang'){const o=me.pf||{};o.f=b.dataset.f;o.lk=1;const c=D.cus.find(x=>x.id===o.cus);if(c&&c.id!=='walkin'&&(c.lang==='en')!==(o.f==='bm01e')){c.lang=o.f==='bm01e'?'en':'vi';save()}openPrint();return}
-  else if(a==='pfOpen'){me.pf={f:b.dataset.f,...(b.dataset.d?{d:b.dataset.d}:{}),...(b.dataset.cw?{cw:b.dataset.cw}:{}),...(b.dataset.sh?{sh:b.dataset.sh}:{}),...(b.dataset.qt?{qt:b.dataset.qt}:{}),...(b.dataset.kg?{kg:b.dataset.kg}:{}),...(b.dataset.bill?{bill:b.dataset.bill}:{}),...(b.dataset.cus?{cus:b.dataset.cus}:{}),...(me.repDay&&view==='kho'?{d:me.repDay,mon:me.repDay.slice(0,7)}:{})};openPrint()}
+  else if(a==='pfOpen'){me.pf={f:b.dataset.f,...(b.dataset.d?{d:b.dataset.d}:{}),...(b.dataset.cw?{cw:b.dataset.cw}:{}),...(b.dataset.sh?{sh:b.dataset.sh}:{}),...(b.dataset.qt?{qt:b.dataset.qt}:{}),...(b.dataset.kg?{kg:b.dataset.kg}:{}),...(b.dataset.bill?{bill:b.dataset.bill}:{}),...(b.dataset.mv?{mv:b.dataset.mv}:{}),...(b.dataset.cus?{cus:b.dataset.cus}:{}),...(me.repDay&&view==='kho'?{d:me.repDay,mon:me.repDay.slice(0,7)}:{})};openPrint()}
   else if(a==='pfDay12'){const o0=me.pf||{},sh=o0.sh&&D.shifts.find(x=>x.id===o0.sh),o={f:'bm12',d:o0.f==='hk'&&o0.d?o0.d:sh?day(sh.end):day(Date.now())};prLog(o);me.pf=o;openPrint()}
   else if(a==='pfNext'){const L=billOf((me.pf||{}).bill);if(!L)return;const o={f:id,cus:L[0].cus};prLog(o);me.pf=o;openPrint()}
   else if(a==='pfDl'){const f=FORMS.find(x=>x.id===(me.pf||{}).f)||FORMS[3];saveFile(`${f.code} ${f.name} ${day(Date.now())}.html`,new Blob([printDoc(f)],{type:'text/html'}))}

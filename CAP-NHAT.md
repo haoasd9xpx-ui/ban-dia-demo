@@ -2,6 +2,10 @@
 
 ## 23/12/2026
 
+### Đợt 43
+- Kho đạn/đĩa → Nhập & kiểm kê: thêm danh sách "Các lần nhập gần đây" với nút Sửa (số lượng, loại, ghi chú, bắt ghi lý do), In phiếu, Xóa. Kho tổng tự tính lại; không cho sửa/xóa nếu làm kho tổng âm. Mọi lần sửa, xóa ghi vào nhật ký thao tác.
+- Sửa menu tài khoản (góc dưới trái) bị mất chữ sau khi đổi màu.
+
 ### Đợt 42
 - Nhập đạn, đĩa vào kho tổng giờ tự in **Phiếu nhập kho (PNK)** chỉ cho lần nhập đó (thay cho thẻ kho BM-04 cả tháng). Thẻ kho BM-04 vẫn in được ở mục Văn bản & biểu mẫu.
 
