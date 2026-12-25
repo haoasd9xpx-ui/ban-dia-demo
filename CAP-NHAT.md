@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 39
+- Kho → Ví đạn khách: chỉ còn số đạn, đĩa trong ví khách và số khách còn ví. Bỏ các ô kho tổng, đạn/đĩa trống, trung bình bắn và cảnh báo thiếu kho.
+
 ### Đợt 38
 - BM-02: bảng bàn giao thêm 2 cột ký tay "Ký nhận" và "Ký bàn giao" cho từng dòng.
 
