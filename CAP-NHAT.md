@@ -2,6 +2,12 @@
 
 ## 23/12/2026
 
+### Đợt 20 (tối ưu giao diện)
+- Tổng quan: 4 nút việc nhanh to ở đầu trang (nhân viên: Bán hàng, Mở lượt bắn, Khách hàng, An toàn; quản lý: Xuất kho/Đếm & hoàn kho, Bán hàng, Trạm bắn, Báo cáo); "Cần chú ý" ngay sau; Đang bắn và Lịch đặt lên trước giao dịch.
+- Trạm bắn: ô tìm khách và các trạm đang bắn lên đầu; lịch đặt, đồ thuê, số liệu ca xuống dưới.
+- Chấm công gọn một dòng; ở Trạm bắn chỉ nhắc khi chưa vào ca.
+- Điện thoại, máy tính bảng: mọi nút cao tối thiểu 40px cho dễ bấm; nhãn thanh dưới một dòng, chữ to hơn; tab danh mục ở Bán hàng vuốt ngang, không đè nhau.
+
 ### Đợt 19
 - **Mục "An toàn" mới**: kiểm tra an toàn đầu ngày (tích từng mục, mục không đạt báo quản lý; in BM-16), sổ sự cố an toàn (ghi và in BM-15 có chữ ký người lập, người liên quan, nhân chứng, quản lý), danh sách khách bị cấm bắn, báo nghỉ đột xuất (hủy lịch ngày đó, danh sách gọi khách, tin nhắn mẫu), thiết lập các mục kiểm tra.
 - **Cấm bắn**: cấm ở hồ sơ khách (có lý do, thời hạn); quầy không bán đạn, đĩa, gói và không mở lượt cho khách bị cấm; chỉ quản lý bỏ cấm.
