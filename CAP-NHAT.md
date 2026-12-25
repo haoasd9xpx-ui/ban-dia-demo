@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 24
+- Bản cam kết BM-01 tự chọn ngôn ngữ: khách dùng hộ chiếu (số không phải CCCD 9/12 chữ số) hoặc khách chọn tiếng Anh thì tự in song ngữ Việt – Anh. Trong hộp in có nút chuyển "Tiếng Việt / Song ngữ Việt – Anh", lựa chọn được nhớ cho khách đó.
+
 ### Đợt 23
 - Bản chạy trên Cloudflare (Workers + D1): thư mục `cloudflare/`, gói `tai-ve/HNClay-Cloudflare.zip`. Không cần bật máy, địa chỉ cố định, đăng nhập bằng số điện thoại + mật khẩu do máy chủ kiểm tra, nhân viên không nhận mật khẩu người khác và không đổi được quyền, tự sao lưu mỗi ngày giữ 30 ngày.
 - App hỏi máy chủ Cloudflare thưa hơn khi không ai thao tác (3 giây khi đang dùng, 15 giây khi rảnh, 60 giây khi ẩn) để nằm trong mức miễn phí.
