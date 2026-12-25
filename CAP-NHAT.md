@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 34
+- Hộp mở lượt bắn: thay dòng "Trạm đang có khách: …" bằng "Đang có N người bắn".
+
 ### Đợt 33
 - Sửa lỗi kho ngày: đã chốt & hoàn kho rồi xuất thêm thì số "còn ở quầy" vẫn báo 0. Nay cộng đúng số xuất thêm, và chốt lại được lần nữa trong ngày (chỉ đếm phần xuất thêm), số hụt tính đúng cho từng lần chốt.
 

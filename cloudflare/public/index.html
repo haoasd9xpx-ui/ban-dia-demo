@@ -3088,7 +3088,7 @@ document.addEventListener('click',e=>{
     <div class="calc" data-live id="xW"></div>
     <div class="row2"><div><label for="xG">Súng</label><select id="xG">${gunOpts(lastGun)}</select></div><div><label for="xHc">HLV của khách</label><select id="xHc"><option value="h0">${esc(coach('h0').name)}</option>${openHires(me.pick).map(x=>`<option value="${esc(x.id)}" ${!me.pickHire||me.pickHire===x.id?'selected':''}>${esc(coach(x.coach).name)} (còn ${hireLeft(x)} buổi)</option>`).join('')}</select></div></div>
     <div class="row2"><div><label for="xH">Nhân viên phụ trách</label><select id="xH">${D.staff.map(u=>`<option ${u.name===meName()?'selected':''}>${esc(u.name)}</option>`).join('')}</select></div></div>
-    <p class="hint">${busy.length?'Trạm đang có khách: '+busy.map(esc).join(', '):'Tất cả trạm đang trống.'}</p>`,()=>{
+    <p class="hint">${busy.length?'Đang có <b>'+busy.length+' người</b> bắn':'Chưa có ai đang bắn.'}</p>`,()=>{
       const q=num($('xQ').value),qd=num($('xQD').value),bd=balD(me.pick),st=$('xS').value.trim();if(!st){toast('Nhập trạm');return false}if(q>bl){toast('Ví chỉ còn '+bl+' viên');return false}if(qd>bd){toast('Ví chỉ còn '+bd+' đĩa');return false}if(!q&&!qd){toast('Nhập số đạn hoặc số đĩa');return false}
       if(busy.includes(st)){toast('Trạm '+st+' đang có khách');return false}
       const kn=dayRep(day(Date.now())).avail;if(q>kn.dan||qd>kn.dia){toast(`Kho ngày ở quầy không đủ (còn ${kn.dan} đạn, ${kn.dia} đĩa). Báo quản lý xuất thêm từ kho tổng`);return false}
