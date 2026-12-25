@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 38
+- BM-02: bảng bàn giao thêm 2 cột ký tay "Ký nhận" và "Ký bàn giao" cho từng dòng.
+
 ### Đợt 37
 - Phối màu mới "Navy & cam" cho toàn bộ ứng dụng: thanh bên xanh đậm, logo giữ màu cam, nền xanh xám nhạt, thẻ trắng, mục đang chọn xanh đậm, nút hành động màu cam. Giấy in không đổi.
 

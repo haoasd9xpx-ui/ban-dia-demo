@@ -1919,15 +1919,15 @@ function sesFacts(s){const c=cus(s.cus),L=slog(s),out=L.filter(x=>x.t!=='tra').r
 function docBM02(s){const x=s?sesFacts(s):{c:{}};const c=x.c;
   return pHead(false,'Mẫu số: BM-02')+pTitle('PHIẾU BÀN GIAO SÚNG ĐẠN VÀ THU HỒI VỎ ĐẠN',`Số phiếu: ${s?'PBG-'+esc(s.id.toUpperCase()):'PBG-20..../........'} | Ngày: ${x.date||'...../...../20.....'} | Bệ bắn số: ${x.st?esc(x.st):'......'}`)
   +pH('I. THÔNG TIN NGƯỜI BẮN')+pT(null,[[`Họ và tên: ${fv(c.name,30)}`,`CCCD/Hộ chiếu: ${fv(mC(c.cccd),16)}`],[`Số điện thoại: ${fv(c.phone,24)}`,`Huấn luyện viên: ${fv(x.coach,20)}`],[{span:2,t:`Trọng tài sân bắn: ${fv(x.ref,40)}`}]],{w:[52,48],cls:'info'})
-  +pH('II. CHI TIẾT BÀN GIAO VÀ THU HỒI')+pT(['STT','Trang thiết bị / vật tư','ĐVT','Số xuất','Số thu hồi / đã dùng'],[
+  +pH('II. CHI TIẾT BÀN GIAO VÀ THU HỒI')+pT(['STT','Trang thiết bị / vật tư','ĐVT','Số xuất','Số thu hồi / đã dùng','Ký nhận','Ký bàn giao'],[
     ...(s&&sGuns(s).length>1?sGuns(s).map((g,i)=>[`1.${i+1}`,`Súng bắn đĩa bay khẩu ${i+1}: <b class="fv">${esc(gun(g).name)}</b>, số hiệu: ${gun(g).no?`<b class="fv">${esc(gun(g).no)}</b>`:dt(10)}`,'Khẩu','01',`${s.end?`Đã bắn: <b class="fv">${gShots(s)[g]}</b> · `:''}☐ Trả đủ, nguyên trạng`]):[['1',`Súng bắn đĩa bay: ${x.gun?`<b class="fv">${esc(x.gun)}</b>`:'<i>không lấy súng của trường</i>'}, số hiệu: ${s&&sGuns(s)[0]&&gun(sGuns(s)[0]).no?`<b class="fv">${esc(gun(sGuns(s)[0]).no)}</b>`:dt(10)}`,'Khẩu',s&&!sGuns(s).length?'—':'01','☐ Trả đủ, nguyên trạng']]),
     ['2',`Đạn thể thao bắn đĩa bay, số lô: ${dt(8)}`,'Viên',x.out!=null?`<b class="fv">${x.out}</b>`:(s?`<b class="fv">${s.issued}</b>`:''),`Đã bắn: ${fv(x.shot,6)}`],
     ['3','Vỏ đạn thu hồi tại bệ bắn','Cái','—',`Thu hồi: ${fv(x.cas,6)}`],
     ['4','Đạn còn thừa trả lại kho','Viên','—',`Trả lại: ${fv(x.ret,6)}`],
     ['5',`Đĩa bay (theo bộ đếm)${s&&s.nt?` · gồm ${s.nt} no target ném bù`:''}`,'Đĩa',x.outD!=null?`<b class="fv">${x.outD+(s.nt||0)}</b>`:(s?`<b class="fv">${issD(s)}</b>`:''),`Đã phóng: ${fv(x.clay,6)}${x.retD?' · trả lại '+x.retD:''}`],
-    ['6','Kính bảo hộ, chụp tai chống ồn','Bộ','01','☐ Trả đủ']],{w:[8,44,10,13,25],al:['c','','c','c']})
+    ['6','Kính bảo hộ, chụp tai chống ồn','Bộ','01','☐ Trả đủ']].map(r=>[...r,'','']),{w:[6,32,7,8,21,13,13],al:['c','','c','c','','c','c'],h:11})
   +pH('III. XÁC NHẬN AN TOÀN VÀ ĐỐI SOÁT')+pP('☐ Đã kiểm tra buồng đạn trống, súng mở khóa nòng trước khi rời bệ bắn.<br>☐ Đối soát khớp: Số đạn xuất = Số vỏ đạn thu hồi + Số đạn thừa trả lại.'+(x.shot!=null&&x.cas!==x.shot?` <b class="fv">(Lệch ${x.shot-x.cas} vỏ)</b>`:'')+'<br>☐ Người bắn đã đeo đủ kính bảo hộ và chụp tai chống ồn suốt buổi bắn.')
-  +pSig([{top:'NGƯỜI BẮN',name:c.name},{top:'TRỌNG TÀI SÂN BẮN',sub:'(Đã kiểm đếm vỏ đạn)',name:x.ref},{top:'THỦ KHO VŨ KHÍ',sub:'(Đã nhận đủ súng, đạn thừa)'}])}
+  +pP('<i>Cột <b>Ký nhận</b>: người bắn ký khi nhận súng, đạn, đĩa. Cột <b>Ký bàn giao</b>: người bắn ký khi trả lại, sau khi kiểm đếm.</i>')+pSig([{top:'NGƯỜI BẮN',name:c.name},{top:'TRỌNG TÀI SÂN BẮN',sub:'(Đã kiểm đếm vỏ đạn)',name:x.ref},{top:'THỦ KHO VŨ KHÍ',sub:'(Đã nhận đủ súng, đạn thừa)'}])}
 
 function docBM03(s){const x=s?sesFacts(s):{c:{}};const ca=s?`${hm(s.start)} – ${s.end?hm(s.end):'.....'}`:'..... giờ ..... – ..... giờ .....';
   return pHead(false,'Mẫu số: BM-03')+pTitle('PHIẾU GHI ĐIỂM BẮN SÚNG ĐĨA BAY',`Ngày tập luyện / thi đấu: ${x.date||'...../...../20.....'} | Ca bắn: ${ca}`)
