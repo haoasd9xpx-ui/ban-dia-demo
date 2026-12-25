@@ -2,6 +2,10 @@
 
 ## 23/12/2026
 
+### Đợt 41
+- Chốt ca: còn lượt đang bắn thì nút chốt bị khóa, ghi rõ trạm nào chưa kết thúc. Tránh đạn đang ở trạm bị tính thành hụt.
+- Phiếu hoàn kho: cột "Đếm" đổi thành "Đếm được" (cộng các lần chốt trong ngày), để Hụt = Phải còn theo sổ − Đếm được nhìn là thấy khớp.
+
 ### Đợt 40
 - Menu bên trái: bấm lại mục đang mở (VD "Kho") để thu gọn hoặc mở lại menu con; bấm lại mục con đang chọn (VD "Xuất ngày & hoàn kho") để thu gọn phần con của nó. Có mũi tên chỉ trạng thái mở/đóng.
 
