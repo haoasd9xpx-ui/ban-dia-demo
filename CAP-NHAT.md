@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 22
+- Sửa văn bản: thêm được dòng mới, điều khoản mới (+ Dòng, + Điều khoản ngay dưới dòng đang chọn) và xóa dòng; dòng xóa nhầm bấm "Hiện lại". Thêm trong danh sách gạch đầu dòng thì dòng mới cũng là gạch đầu dòng.
+
 ### Đợt 21
 - **Quản lý → Văn bản & biểu mẫu**: danh sách mọi mẫu in; bấm "Mở & sửa" rồi "Sửa chữ" để bấm thẳng vào chữ trên giấy mà sửa (nội quy, cam kết, điều khoản, tiêu đề, chỗ ký…), lưu là các lần in sau dùng chữ mới; phần app tự điền vẫn tự động; "Khôi phục mẫu gốc" khi cần. Sửa tên công ty, liên đoàn, địa danh ngay trong mục này. Chỉ quản lý sửa được.
 
