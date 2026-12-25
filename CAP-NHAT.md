@@ -2,6 +2,9 @@
 
 ## 23/12/2026
 
+### Đợt 30
+- Ô Kho ngày trên Dashboard có 2 nút: "+ Xuất thêm ra quầy" (mở hộp xuất ngay tại chỗ, in phiếu BM-06) và "Chốt & hoàn kho".
+
 ### Đợt 29
 - Thanh bên của quản lý: "Bán hàng" đưa lên ngay dưới Dashboard.
 
