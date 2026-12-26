@@ -33,13 +33,12 @@ BƯỚC 2B - THIẾT LẬP LẦN ĐẦU (chỉ làm 1 lần, trên máy chủ)
 BƯỚC 3 - MỞ TRÊN MÁY KHÁC / ĐIỆN THOẠI (cùng wifi hay khác mạng đều được)
   Khoảng 20 giây sau khi chạy, cửa sổ đen hiện thêm:
         DÙNG TỪ MỌI MẠNG (wifi khác, 4G):  https://xxxx.trycloudflare.com
-        Mã truy cập: xxxx-xxxx-xxxx
-  (địa chỉ và mã cũng được ghi vào file DIA-CHI-TU-XA.txt)
-  - Cách nhanh nhất: trên máy chủ mở app > Quản lý > "Dữ liệu & sao lưu",
-    có mã QR. Điện thoại quét QR là mở được.
-  - Hoặc gõ địa chỉ https đó vào Chrome trên điện thoại.
-  - Lần đầu mỗi máy phải nhập MÃ TRUY CẬP. Nhập một lần là máy đó được nhớ.
-  - Cùng wifi thì dùng địa chỉ http://192.168...:8080 cũng được (nhanh hơn), cũng cần mã.
+  (địa chỉ cũng được ghi vào file DIA-CHI-TU-XA.txt)
+  - Cách nhanh nhất: trên máy chủ mở app > Quản lý > Văn bản & dữ liệu >
+    Dữ liệu & sao lưu, có mã QR. Điện thoại quét QR là mở được.
+  - Mỗi người đăng nhập bằng SỐ ĐIỆN THOẠI + MẬT KHẨU CỦA MÌNH (quản lý tạo
+    tài khoản ở Quản lý > Nhân viên > Tài khoản nhân viên). Không còn mã chung.
+  - Cùng wifi thì dùng địa chỉ http://192.168...:8080 cũng được (nhanh hơn).
   LƯU Ý: địa chỉ https ĐỔI MỖI LẦN chạy lại máy chủ (tắt máy, mất điện...).
   Khi đó lấy địa chỉ mới ở cửa sổ đen hoặc quét lại QR. Muốn địa chỉ cố định
   cần mua tên miền (khoảng 300-800 nghìn/năm), báo để làm tiếp.
@@ -49,32 +48,67 @@ BƯỚC 3 - MỞ TRÊN MÁY KHÁC / ĐIỆN THOẠI (cùng wifi hay khác mạng
 THỬ XEM CÓ DÙNG CHUNG KHÔNG
   Máy A: vào Sổ quỹ, thêm 1 khoản thu. Sau 2-3 giây máy B thấy khoản đó.
 
-DỮ LIỆU NẰM Ở ĐÂU
-  data\db.json          : dữ liệu chính
-  data\db.json.bak      : bản ngay trước lần ghi gần nhất
-  backups\db-NGAY.json  : sao lưu mỗi ngày, giữ 90 ngày
-  Muốn chép thêm sang ổ khác hoặc USB: mở config.json bằng Notepad, sửa
-      "backupDir2": "E:\\SaoLuuHNClay"
-  (dấu \ phải gõ 2 lần), lưu lại rồi tắt và chạy lại máy chủ.
+BẢO MẬT - CHỐNG LẤY THÔNG TIN
+  - Máy chủ tự kiểm tra mật khẩu từng người. Máy lạ không đăng nhập thì không
+    đọc được gì. Sai mật khẩu 8 lần phải đợi 10 phút.
+  - Nhân viên, HLV chỉ thấy số CCCD đã che (chỉ còn 4 số cuối). Số đầy đủ chỉ
+    hiện trên phiếu in BM-01 / BM-12, và máy chủ ghi lại ai đã xem.
+  - Mật khẩu người khác không bao giờ gửi về máy nhân viên.
+  - Nhân viên không sửa được danh sách nhân viên, không xóa được hồ sơ khách.
+  - MẤT ĐIỆN THOẠI / NHÂN VIÊN NGHỈ VIỆC: Quản lý > Văn bản & dữ liệu > Dữ liệu
+    & sao lưu > "Máy đang đăng nhập" > bấm "Đăng xuất" ở máy đó (hoặc "Đăng xuất
+    mọi máy khác"). Xóa tài khoản hoặc đổi mật khẩu cũng tự đăng xuất máy đó.
+  - Ở đó cũng có "Nhật ký đăng nhập": ai vào, lúc nào, máy gì, ai nhập sai.
+  - Không đăng nhập tài khoản quản lý trên máy của nhân viên.
+  - Đặt mật khẩu quản lý dài (từ 10 ký tự), không trùng ngày sinh, số điện thoại.
+  - Máy chủ nên đặt mật khẩu Windows và khóa màn hình khi không ngồi máy,
+    vì ai ngồi được máy chủ là lấy được thư mục data.
+
+CHỐNG MẤT DỮ LIỆU
+  data\db.json              : dữ liệu chính
+  data\db.json.bak          : bản ngay trước lần ghi gần nhất (file chính hỏng
+                              thì máy chủ tự mở bản này)
+  backups\moi-gio\          : sao lưu MỖI GIỜ, giữ 3 ngày
+  backups\db-NGAY.json      : sao lưu MỖI NGÀY, giữ 90 ngày
+  data\bi-tu-choi\          : lần lưu bị máy chủ chặn (xem dưới)
+  - Máy chủ CHẶN lần lưu làm mất đột ngột nhiều dữ liệu (ví dụ một máy lỗi gửi
+    lên dữ liệu trống, hoặc bấm nhầm xóa hàng loạt khách, giao dịch). Máy đó
+    hiện thông báo, dữ liệu trên máy chủ vẫn nguyên.
+  - KHÔI PHỤC: Quản lý > Văn bản & dữ liệu > Dữ liệu & sao lưu > "Sao lưu &
+    khôi phục" > chọn bản > bấm "Khôi phục" 2 lần. Dữ liệu ngay trước khi khôi
+    phục vẫn được giữ lại thành một bản sao lưu "Trước khi khôi phục".
+  - RẤT NÊN có bản sao lưu thứ hai ngoài ổ máy chủ (ổ hỏng, máy mất, cháy nổ):
+    mở config.json bằng Notepad, sửa
+        "backupDir2": "E:\\SaoLuuHNClay"
+    (dấu \ phải gõ 2 lần), lưu lại rồi tắt và chạy lại máy chủ.
+    Tốt nhất là thư mục của Google Drive cho máy tính (Google Drive for
+    desktop), ví dụ "G:\\My Drive\\SaoLuuHNClay": bản sao tự lên mạng.
+    Lưu ý: bản sao lưu có thông tin khách, chỉ để ở Drive của chính anh/chị.
+  - Thỉnh thoảng (mỗi tuần) bấm "Tải bản hiện tại" và cất vào USB.
+  - Đặt máy chủ dùng bộ lưu điện (UPS) nếu có: mất điện đột ngột ít hại ổ cứng.
 
 TỰ CHẠY KHI BẬT MÁY
   Bấm đúp "2-TU-CHAY-KHI-BAT-MAY.bat". Bấm lần nữa để tắt.
   Nhớ chỉnh máy không tự ngủ: Settings > System > Power > Sleep = Never.
 
+QUÊN MẬT KHẨU QUẢN LÝ
+  Chỉ làm được trên chính máy chủ:
+  1. Tắt máy chủ (đóng cửa sổ đen).
+  2. Mở config.json bằng Notepad, thêm một dòng sau dòng "port": 8080,
+        "matKhauMoiQuanLy": "matkhautam123",
+  3. Lưu, chạy lại máy chủ. Cửa sổ đen báo "ĐÃ ĐẶT LẠI mật khẩu quản lý".
+     Dòng vừa thêm tự xóa khỏi config.json.
+  4. Đăng nhập bằng mật khẩu tạm đó, app bắt đổi mật khẩu mới ngay.
+  Nhân viên quên mật khẩu: quản lý cấp lại ở Quản lý > Tài khoản nhân viên.
+
 LƯU Ý KHI CHẠY THỬ
-  - Mã truy cập là chìa khóa vào toàn bộ dữ liệu (cả CCCD khách). Chỉ đưa cho
-    nhân viên tin cậy, không gửi vào nhóm chat đông người.
-  - Nghỉ việc / mất điện thoại: mở config.json, xóa phần trong "matKhau": ""
-    (để trống), lưu, chạy lại máy chủ. Máy chủ tạo mã mới, mọi máy cũ phải nhập lại.
-  - Chính máy chủ không cần nhập mã.
-  - Bản này cho nhân viên và quản lý. Khách mua online cần làm phần riêng sau
-    (không đưa mã truy cập cho khách).
+  - Bản này cho nhân viên, HLV và quản lý. Khách mua online cần làm phần riêng sau.
   - Muốn tắt đường dùng từ xa: sửa "tuXa": false trong config.json.
   - Muốn xóa sạch để làm lại từ đầu: tắt máy chủ, xóa thư mục data, chạy lại
-    (MẤT HẾT dữ liệu, chỉ làm khi chắc chắn).
-  - Mỗi người đăng nhập bằng tài khoản riêng (số điện thoại + mật khẩu).
-    Không dùng chung tài khoản quản lý cho nhân viên.
+    (MẤT HẾT dữ liệu, chỉ làm khi chắc chắn; bản sao lưu trong backups vẫn còn).
   - Đổi cổng 8080: sửa "port" trong config.json.
+  - Nâng cấp từ bản cũ (có mã truy cập): chép đè server.js và thư mục app,
+    giữ nguyên thư mục data và backups. Mọi máy phải đăng nhập lại một lần.
 
 Node.js (node\node.exe) là phần mềm miễn phí, giấy phép MIT, xem node\LICENSE.
 cloudflared (cloudflared\cloudflared.exe) của Cloudflare, miễn phí, giấy phép Apache 2.0,

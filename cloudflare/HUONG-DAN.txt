@@ -29,12 +29,17 @@ CẬP NHẬT APP SAU NÀY
 
 SAO LƯU
 - Cloudflare tự giữ 1 bản sao mỗi ngày, giữ 30 ngày.
-- Quản lý → Dữ liệu & sao lưu: tải bản hiện tại hoặc bản của từng ngày về máy. Nên tải về máy mỗi tuần 1 lần.
+- Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu: tải bản hiện tại hoặc bản của từng ngày về máy. Nên tải về máy mỗi tuần 1 lần.
+- Khôi phục: bấm "Khôi phục" 2 lần ở bản muốn lấy lại. Dữ liệu ngay trước đó vẫn được giữ thành bản "Trước khi khôi phục".
+- Máy chủ chặn lần lưu làm mất đột ngột nhiều dữ liệu (máy lỗi gửi dữ liệu trống, bấm nhầm xóa hàng loạt).
 
 BẢO MẬT
 - Chỉ quản lý, nhân viên, HLV đăng nhập được. Khách hàng không đăng nhập bản này.
 - Nhân viên không nhận được mật khẩu của người khác, không tự đổi được quyền hay danh sách nhân viên.
 - Đăng nhập sai 8 lần phải đợi 10 phút. Đăng nhập giữ 30 ngày trên mỗi máy; bấm Đăng xuất khi dùng máy lạ.
+- Nhân viên, HLV chỉ thấy số CCCD đã che (4 số cuối). Số đầy đủ chỉ hiện trên phiếu in BM-01 / BM-12.
+- Mất điện thoại / nhân viên nghỉ: Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu → "Máy đang đăng nhập" → Đăng xuất máy đó. Ở đó có nhật ký đăng nhập (ai vào, ai nhập sai).
+- Đổi mật khẩu hoặc xóa tài khoản cũng tự đăng xuất mọi máy của người đó.
 
 LƯU Ý
 - Bản miễn phí có giới hạn lượt dùng mỗi ngày; với một trường bắn thì dư. App tự hỏi máy chủ thưa hơn khi không ai thao tác để tiết kiệm.

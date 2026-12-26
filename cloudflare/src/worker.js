@@ -25,7 +25,7 @@ async function saveState(env, data, nr) {
     db.prepare("INSERT INTO meta(k,v) VALUES('ts',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(String(Date.now()))];
   const d = today(), has = await db.prepare('SELECT 1 FROM backups WHERE d=? LIMIT 1').bind(d).first();
   if (!has) { st.push(...P.map((p, i) => db.prepare('INSERT OR REPLACE INTO backups(d,i,part) VALUES(?,?,?)').bind(d, i, p)));
-    const old = new Date(Date.now() - KEEP_BK * 864e5).toISOString().slice(0, 10); st.push(db.prepare('DELETE FROM backups WHERE d<?').bind(old)) }
+    const old = new Date(Date.now() - KEEP_BK * 864e5).toISOString().slice(0, 10); st.push(db.prepare("DELETE FROM backups WHERE d<? OR (d LIKE 'kp-%' AND substr(d,4,10)<?)").bind(old, old)) }
   await db.batch(st);
 }
 function cookie(req, n) { const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + n + '=([^;]+)')); return m ? decodeURIComponent(m[1]) : null }
@@ -40,15 +40,54 @@ function findUser(D, ph) {
   const c = (D.cus || []).find(x => x.phone === ph && x.id !== 'walkin'); if (c) return { role: 'customer', uid: c.id, name: c.name };
   return null;
 }
-// Người không phải quản lý: không nhận mật khẩu (đã băm) của người khác.
-function redact(D, s) { if (!D || s.role === 'owner') return D; const o = { ...D }, pw = {}; if (D.pw && D.pw[s.phone]) pw[s.phone] = D.pw[s.phone]; o.pw = pw; return o }
-// Người không phải quản lý: không được đổi danh sách nhân viên, phân quyền, mật khẩu của người khác.
-function guard(srv, inc, s) {
-  if (s.role === 'owner' || !srv) return inc;
-  const o = { ...inc }; o.staff = srv.staff; const pw = { ...(srv.pw || {}) };
-  if (inc.pw && inc.pw[s.phone]) pw[s.phone] = inc.pw[s.phone]; o.pw = pw;
-  o.cfg = { ...(inc.cfg || {}), real: (srv.cfg || {}).real }; return o;
+const maskId = v => { v = String(v || ''); return v.length > 4 ? '*'.repeat(v.length - 4) + v.slice(-4) : v };
+const isMasked = v => /^\*+[^*]{0,4}$/.test(String(v || ''));
+// Gửi về máy: mật khẩu (đã băm) chỉ gửi của chính người đó; không phải quản lý thì CCCD khách bị che.
+function redact(D, s) {
+  if (!D) return D; const o = { ...D }, pw = {};
+  for (const [ph, P] of Object.entries(D.pw || {})) pw[ph] = ph === s.phone ? P : { tmp: !!(P && P.tmp), set: 1 };
+  o.pw = pw;
+  if (s.role !== 'owner') o.cus = (D.cus || []).map(c => c && c.cccd ? { ...c, cccd: maskId(c.cccd) } : c);
+  return o;
 }
+// Nhận từ máy: giữ mật khẩu của máy chủ nếu bản gửi lên không có mã băm; phục hồi CCCD bị che;
+// không phải quản lý thì không đổi được nhân viên, mật khẩu người khác, chế độ dùng thật, không xóa được khách.
+function guard(srv, inc, s) {
+  const o = { ...inc }; if (!srv) return o;
+  const pw = { ...(srv.pw || {}) };
+  for (const [ph, P] of Object.entries(inc.pw || {})) { if (!P || !P.h) continue; if (s.role !== 'owner' && ph !== s.phone) continue; pw[ph] = P }
+  o.pw = pw;
+  const sc = new Map((srv.cus || []).map(c => [c.id, c]));
+  if (Array.isArray(inc.cus)) o.cus = inc.cus.map(c => c && isMasked(c.cccd) ? { ...c, cccd: (sc.get(c.id) || {}).cccd || '' } : c);
+  if (s.role !== 'owner') {
+    o.staff = srv.staff; o.cfg = { ...(inc.cfg || {}), real: (srv.cfg || {}).real };
+    const ids = new Set((o.cus || []).map(c => c.id)); o.cus = [...(o.cus || []), ...(srv.cus || []).filter(c => !ids.has(c.id))];
+  }
+  return o;
+}
+function shrink(srv, inc) {
+  if (!srv) return '';
+  const N = { cus: 'khách hàng', buys: 'giao dịch bán', ses: 'lượt bắn', moves: 'phiếu kho', staff: 'nhân viên', cash: 'phiếu sổ quỹ' };
+  for (const [k, n] of Object.entries(N)) { const a = Array.isArray(srv[k]) ? srv[k].length : 0, b = Array.isArray(inc[k]) ? inc[k].length : 0; if (a >= 10 && b < a * 0.7) return `Lần lưu này làm mất ${a - b}/${a} ${n}. Máy chủ đã chặn để tránh mất dữ liệu.` }
+  if (srv.cfg && srv.cfg.real && !(inc.cfg && inc.cfg.real)) return 'Lần lưu này đưa app về dữ liệu mẫu. Máy chủ đã chặn.';
+  return '';
+}
+// ai bị xóa khỏi danh sách hoặc bị đổi mật khẩu thì phải đăng nhập lại
+async function dropStale(env, prev, next, keep) {
+  const r = await env.DB.prepare('SELECT tok, phone, role FROM sessions').all(), del = [];
+  for (const x of r.results || []) { if (x.tok === keep) continue; const u = findUser(next, x.phone), a = ((prev && prev.pw) || {})[x.phone], b = (next.pw || {})[x.phone];
+    if (!u || u.off || u.role === 'customer' || (u.role === 'owner') !== (x.role === 'owner') || (a && b && a.h !== b.h)) del.push(env.DB.prepare('DELETE FROM sessions WHERE tok=?').bind(x.tok)) }
+  if (del.length) await env.DB.batch(del);
+}
+// bản đã cài từ trước: tự thêm cột/bảng mới (chạy một lần mỗi lần Cloudflare khởi động worker)
+let migrated = false;
+async function migrate(env) {
+  if (migrated) return; migrated = true;
+  for (const q of ['ALTER TABLE sessions ADD COLUMN at INTEGER', 'ALTER TABLE sessions ADD COLUMN ip TEXT', 'ALTER TABLE sessions ADD COLUMN ua TEXT']) await env.DB.prepare(q).run().catch(() => {});
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS logins (ts INTEGER, phone TEXT, ok INTEGER, why TEXT, ip TEXT, ua TEXT)').run().catch(() => {});
+}
+const sid = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(t)))].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('');
+const logIn = (env, req, ph, ok, why) => env.DB.prepare('INSERT INTO logins(ts,phone,ok,why,ip,ua) VALUES(?,?,?,?,?,?)').bind(Date.now(), ph || '', ok ? 1 : 0, why || '', req.headers.get('cf-connecting-ip') || '', String(req.headers.get('user-agent') || '').slice(0, 120)).run().catch(() => {});
 async function tooMany(env, ip) {
   const t = Date.now() - 10 * 60e3, a = await env.DB.prepare('SELECT COUNT(*) n FROM fails WHERE ip=? AND ts>?').bind(ip, t).first(), g = await env.DB.prepare('SELECT COUNT(*) n FROM fails WHERE ts>?').bind(t).first();
   return (a && a.n >= 8) || (g && g.n >= 60);
@@ -58,13 +97,14 @@ const page = (env, req, p) => env.ASSETS.fetch(new Request(new URL(p, req.url), 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname, ip = req.headers.get('cf-connecting-ip') || 'x';
+    if (p.startsWith('/api/')) await migrate(env);
     const sec = { 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin', 'x-content-type-options': 'nosniff' };
 
     if (p === '/api/login' && req.method === 'POST') {
       if (await tooMany(env, ip)) return J({ err: 'Nhập sai nhiều lần. Đợi 10 phút rồi thử lại.' }, 429);
       const b = await req.json().catch(() => ({})), ph = String(b.phone || '').replace(/\D/g, ''), pw = String(b.pw || '');
       const D = await loadState(env);
-      const fail = async m => { await env.DB.prepare('INSERT INTO fails(ip,ts) VALUES(?,?)').bind(ip, Date.now()).run(); return J({ err: m }, 401) };
+      const fail = async m => { await env.DB.prepare('INSERT INTO fails(ip,ts) VALUES(?,?)').bind(ip, Date.now()).run(); await logIn(env, req, ph, 0, D ? 'sai mật khẩu' : 'sai mã cài đặt'); return J({ err: m }, 401) };
       let s;
       if (!D) { // chưa có dữ liệu: cài đặt lần đầu bằng mã cài đặt
         if (!env.SETUP_CODE || !eqStr(String(b.setup || '').trim(), env.SETUP_CODE)) return fail('Máy chủ chưa có dữ liệu. Nhập đúng mã cài đặt để bắt đầu.');
@@ -72,13 +112,14 @@ export default {
       } else {
         const u = findUser(D, ph), P = (D.pw || {})[ph];
         if (!u || !P || !eqStr(P.h, pwHash(ph, pw))) return fail('Sai số điện thoại hoặc mật khẩu.');
-        if (u.off) return J({ err: 'Tài khoản đang tạm khóa, liên hệ quản lý.' }, 403);
+        if (u.off) { await logIn(env, req, ph, 0, 'tài khoản khóa'); return J({ err: 'Tài khoản đang tạm khóa, liên hệ quản lý.' }, 403) }
         if (u.role === 'customer') return J({ err: 'Bản này dành cho quản lý, nhân viên và HLV. Khách hàng xem ví tại quầy.' }, 403);
         s = { phone: ph, role: u.role, uid: u.uid };
       }
       const tok = rnd(24), exp = Date.now() + SES_DAYS * 864e5;
-      await env.DB.batch([env.DB.prepare('INSERT INTO sessions(tok,phone,role,uid,exp) VALUES(?,?,?,?,?)').bind(tok, s.phone, s.role, s.uid, exp), env.DB.prepare('DELETE FROM sessions WHERE exp<?').bind(Date.now())]);
-      return J({ ok: 1 }, 200, { 'set-cookie': `hns=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SES_DAYS * 86400}` });
+      await env.DB.batch([env.DB.prepare('INSERT INTO sessions(tok,phone,role,uid,exp,at,ip,ua) VALUES(?,?,?,?,?,?,?,?)').bind(tok, s.phone, s.role, s.uid, exp, Date.now(), ip, String(req.headers.get('user-agent') || '').slice(0, 160)), env.DB.prepare('DELETE FROM sessions WHERE exp<?').bind(Date.now()), env.DB.prepare('DELETE FROM logins WHERE ts<?').bind(Date.now() - 90 * 864e5)]);
+      await logIn(env, req, s.phone, 1);
+      return J({ ok: 1 }, 200, { 'set-cookie': `hns=${tok}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SES_DAYS * 86400}` });
     }
     if (p === '/api/logout') { const t = cookie(req, 'hns'); if (t) await env.DB.prepare('DELETE FROM sessions WHERE tok=?').bind(t).run(); return J({ ok: 1 }, 200, { 'set-cookie': 'hns=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' }) }
     if (p === '/api/setup') { const n = await rev(env); return J({ empty: n === 0 }) }
@@ -99,13 +140,33 @@ export default {
       const n = await rev(env);
       if (!n && !(b.data.cfg && b.data.cfg.real)) return J({ err: 'Chưa cài đặt' }, 400);
       if (n && b.base !== n) { const D = await loadState(env); return J({ rev: n, data: redact(D, s) }, 409) }
-      const srv = n ? await loadState(env) : null, data = guard(srv, b.data, s);
+      const srv = n ? await loadState(env) : null, data = guard(srv, b.data, s), why = shrink(srv, data);
+      if (why) return J({ err: why, rev: n, data: redact(srv, s) }, 423);
       await saveState(env, data, n + 1);
+      if (s.uid !== 'setup') await dropStale(env, srv, data, s.tok);
       if (s.uid === 'setup' && data.cfg && data.cfg.real) { // cài xong: phiên cài đặt thành phiên của quản lý
         const u = findUser(data, s.phone) || (data.staff || []).filter(x => x.role === 'owner').map(x => ({ uid: x.id, phone: x.phone }))[0];
         if (u) await env.DB.prepare('UPDATE sessions SET uid=?, phone=COALESCE(?,phone) WHERE tok=?').bind(u.uid, u.phone || null, cookie(req, 'hns')).run();
       }
       return J({ rev: n + 1 });
+    }
+    if (p === '/api/cccd' && s.role !== 'customer') { const D = await loadState(env), c = D && (D.cus || []).find(x => x.id === url.searchParams.get('id')); return c ? J({ cccd: c.cccd || '' }) : J({ err: 'Không có khách này' }, 404) }
+    if (p === '/api/sessions' && s.role === 'owner') {
+      const D = await loadState(env), r = await env.DB.prepare('SELECT * FROM sessions WHERE exp>? ORDER BY at DESC').bind(Date.now()).all(), lg = await env.DB.prepare('SELECT * FROM logins ORDER BY ts DESC LIMIT 60').all();
+      const list = await Promise.all((r.results || []).map(async x => { const u = findUser(D, x.phone); return { id: await sid(x.tok), me: x.tok === s.tok, phone: x.phone, name: u && u.name || x.phone, role: x.role, at: x.at, last: x.at, ip: x.ip, ua: x.ua } }));
+      return J({ list, log: lg.results || [] });
+    }
+    if (p === '/api/revoke' && req.method === 'POST' && s.role === 'owner') {
+      const b = await req.json().catch(() => ({})), r = await env.DB.prepare('SELECT tok FROM sessions').all(), del = [];
+      for (const x of r.results || []) if (x.tok !== s.tok && (b.all || (await sid(x.tok)) === b.id)) del.push(env.DB.prepare('DELETE FROM sessions WHERE tok=?').bind(x.tok));
+      if (del.length) await env.DB.batch(del); return J({ ok: 1, n: del.length });
+    }
+    if (p === '/api/restore' && req.method === 'POST' && s.role === 'owner') {
+      const b = await req.json().catch(() => ({})), r = await env.DB.prepare('SELECT part FROM backups WHERE d=? ORDER BY i').bind(String(b.d || '')).all(), txt = (r.results || []).map(x => x.part).join('');
+      if (!txt) return J({ err: 'Không có bản sao lưu ngày này' }, 404);
+      const n = await rev(env), prev = await loadState(env), data = JSON.parse(txt);
+      if (prev) { const P = split(JSON.stringify(prev)), k = 'kp-' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); await env.DB.batch(P.map((x, i) => env.DB.prepare('INSERT OR REPLACE INTO backups(d,i,part) VALUES(?,?,?)').bind(k, i, x))) }
+      await saveState(env, data, n + 1); await dropStale(env, prev, data, s.tok); return J({ ok: 1, rev: n + 1 });
     }
     if (p === '/api/backups' && s.role === 'owner') { const r = await env.DB.prepare('SELECT d, SUM(LENGTH(part)) sz FROM backups GROUP BY d ORDER BY d DESC').all(); return J({ list: r.results || [] }) }
     if (p === '/api/backup' && s.role === 'owner') {

@@ -2,6 +2,14 @@
 
 ## 23/12/2026
 
+### Đợt 46 · Bảo mật và chống mất dữ liệu
+- **Máy chủ ở trường**: bỏ mã truy cập dùng chung. Mỗi người đăng nhập bằng số điện thoại + mật khẩu riêng, máy chủ tự kiểm tra (sai 8 lần phải đợi 10 phút). Máy lạ chưa đăng nhập không đọc được dữ liệu.
+- Nhân viên, HLV chỉ nhận số CCCD đã che (4 số cuối). Số đầy đủ chỉ lấy khi in BM-01 / BM-12, máy chủ ghi lại ai xem. Mật khẩu người khác không gửi về máy nhân viên. Nhân viên không sửa được danh sách nhân viên, không xóa được hồ sơ khách.
+- Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu: **máy đang đăng nhập** (đăng xuất từng máy hoặc mọi máy khác), **nhật ký đăng nhập**. Đổi mật khẩu hoặc xóa tài khoản tự đăng xuất máy của người đó.
+- **Chống mất dữ liệu**: sao lưu mỗi giờ (giữ 3 ngày) và mỗi ngày (giữ 90 ngày); máy chủ chặn lần lưu làm mất đột ngột nhiều dữ liệu; khôi phục từ bản sao lưu ngay trong app (giữ lại bản trước khi khôi phục); file chính hỏng thì tự mở bản dự phòng.
+- Quên mật khẩu quản lý: đặt lại bằng config.json trên chính máy chủ (xem HUONG-DAN.txt).
+- Bản Cloudflare cũng che CCCD, có máy đang đăng nhập, nhật ký đăng nhập, chặn xóa hàng loạt và khôi phục từ bản sao lưu.
+
 ### Đợt 45
 - Khách hàng: đánh giá buổi bắn và góp ý chuyển sang tab riêng "Đánh giá & góp ý", có danh sách các đánh giá đã gửi. Trang Tài khoản & ví đạn chỉ còn dòng nhắc "Bạn có 1 buổi bắn chờ đánh giá".
 
