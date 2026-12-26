@@ -19,8 +19,8 @@ BẮT ĐẦU DÙNG
 7. Từ giờ mọi người đăng nhập bằng SỐ ĐIỆN THOẠI + MẬT KHẨU của mình.
    Nhân viên, HLV: quản lý tạo tài khoản và cấp mã PIN trong app như bình thường.
 8. Muốn chuyển dữ liệu từ máy chủ ở trường sang:
-   - Trên máy chủ cũ: Quản lý → Dữ liệu & sao lưu → tải file sao lưu.
-   - Trên Cloudflare (đăng nhập quản lý): Quản lý → Dữ liệu & sao lưu → "Khôi phục từ file sao lưu".
+   - Trên máy chủ cũ: Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu → tải file sao lưu.
+   - Trên Cloudflare (đăng nhập quản lý): Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu → "Khôi phục từ file sao lưu".
    Sau khi chuyển, đăng nhập bằng mật khẩu đã dùng ở máy chủ cũ.
 
 CẬP NHẬT APP SAU NÀY
@@ -28,7 +28,7 @@ CẬP NHẬT APP SAU NÀY
   Dữ liệu không bị mất.
 
 SAO LƯU
-- Cloudflare tự giữ 1 bản sao mỗi ngày, giữ 30 ngày.
+- Tự sao lưu mỗi giờ có thao tác (giữ 48 giờ) và bản cuối mỗi ngày (giữ 30 ngày).
 - Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu: tải bản hiện tại hoặc bản của từng ngày về máy. Nên tải về máy mỗi tuần 1 lần.
 - Khôi phục: bấm "Khôi phục" 2 lần ở bản muốn lấy lại. Dữ liệu ngay trước đó vẫn được giữ thành bản "Trước khi khôi phục".
 - Máy chủ chặn lần lưu làm mất đột ngột nhiều dữ liệu (máy lỗi gửi dữ liệu trống, bấm nhầm xóa hàng loạt).

@@ -1,7 +1,7 @@
 // Hà Nội Clay Shooting · máy chủ chạy trên Cloudflare Workers + D1
 // Cùng giao thức với may-chu/server.js (api/rev, api/state), thêm đăng nhập theo từng người.
 const CH = 900000;               // mỗi mảnh dữ liệu ~900 KB (D1 giới hạn ~2 MB/dòng)
-const SES_DAYS = 30, KEEP_BK = 30;
+const SES_DAYS = 30, KEEP_BK = 30; // giữ phiên đăng nhập 30 ngày, bản sao lưu theo ngày 30 ngày
 const enc = new TextEncoder();
 
 const pwHash = (ph, pw) => { let h = 2166136261; const t = 'bd:' + ph + ':' + pw; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) } let g = h >>> 0; for (let k = 0; k < 3; k++) { g = Math.imul(g ^ (g >>> 13), 2654435761) >>> 0 } return (h >>> 0).toString(36) + g.toString(36) };
@@ -23,9 +23,15 @@ async function saveState(env, data, nr) {
   const st = [db.prepare('DELETE FROM chunks'), ...P.map((p, i) => db.prepare('INSERT INTO chunks(i,part) VALUES(?,?)').bind(i, p)),
     db.prepare("INSERT INTO meta(k,v) VALUES('rev',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(String(nr)),
     db.prepare("INSERT INTO meta(k,v) VALUES('ts',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(String(Date.now()))];
-  const d = today(), has = await db.prepare('SELECT 1 FROM backups WHERE d=? LIMIT 1').bind(d).first();
-  if (!has) { st.push(...P.map((p, i) => db.prepare('INSERT OR REPLACE INTO backups(d,i,part) VALUES(?,?,?)').bind(d, i, p)));
-    const old = new Date(Date.now() - KEEP_BK * 864e5).toISOString().slice(0, 10); st.push(db.prepare("DELETE FROM backups WHERE d<? OR (d LIKE 'kp-%' AND substr(d,4,10)<?)").bind(old, old)) }
+  // sao lưu: mỗi giờ một bản (giữ 48 giờ); bản của ngày = bản mới nhất trong ngày (giữ 30 ngày)
+  const vn = new Date(Date.now() + 7 * 3600e3).toISOString(), d = vn.slice(0, 10), hk = 'h-' + vn.slice(0, 13).replace('T', ' ');
+  const has = await db.prepare('SELECT 1 FROM backups WHERE d=? LIMIT 1').bind(hk).first();
+  if (!has) {
+    st.push(db.prepare('DELETE FROM backups WHERE d=?').bind(d));
+    for (const k of [hk, d]) st.push(...P.map((p, i) => db.prepare('INSERT OR REPLACE INTO backups(d,i,part) VALUES(?,?,?)').bind(k, i, p)));
+    const old = new Date(Date.now() - KEEP_BK * 864e5).toISOString().slice(0, 10), oldH = new Date(Date.now() + 7 * 3600e3 - 48 * 3600e3).toISOString().slice(0, 13).replace('T', ' ');
+    st.push(db.prepare("DELETE FROM backups WHERE d<? OR (d LIKE 'kp-%' AND substr(d,4,10)<?) OR (d LIKE 'h-%' AND substr(d,3)<?)").bind(old, old, oldH));
+  }
   await db.batch(st);
 }
 function cookie(req, n) { const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + n + '=([^;]+)')); return m ? decodeURIComponent(m[1]) : null }
@@ -168,7 +174,7 @@ export default {
       if (prev) { const P = split(JSON.stringify(prev)), k = 'kp-' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); await env.DB.batch(P.map((x, i) => env.DB.prepare('INSERT OR REPLACE INTO backups(d,i,part) VALUES(?,?,?)').bind(k, i, x))) }
       await saveState(env, data, n + 1); await dropStale(env, prev, data, s.tok); return J({ ok: 1, rev: n + 1 });
     }
-    if (p === '/api/backups' && s.role === 'owner') { const r = await env.DB.prepare('SELECT d, SUM(LENGTH(part)) sz FROM backups GROUP BY d ORDER BY d DESC').all(); return J({ list: r.results || [] }) }
+    if (p === '/api/backups' && s.role === 'owner') { const r = await env.DB.prepare('SELECT d, SUM(LENGTH(part)) sz FROM backups GROUP BY d').all(), k = x => x.d.replace(/^(h|kp)-/, '') + (x.d.length === 10 ? ' 99' : ''); return J({ list: (r.results || []).sort((a, b) => k(b) < k(a) ? -1 : 1) }) }
     if (p === '/api/backup' && s.role === 'owner') {
       const d = url.searchParams.get('d'); let txt;
       if (d) { const r = await env.DB.prepare('SELECT part FROM backups WHERE d=? ORDER BY i').bind(d).all(); txt = (r.results || []).map(x => x.part).join('') }

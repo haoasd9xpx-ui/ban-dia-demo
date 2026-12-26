@@ -2,6 +2,11 @@
 
 ## 23/12/2026
 
+### Đợt 47 · Chỉ dùng bản Cloudflare
+- Chọn chạy thật trên Cloudflare. Thư mục `may-chu/` và `tai-ve/HNClay-MayChu.zip` giữ lại để tham khảo, không cập nhật nữa.
+- Cloudflare sao lưu mỗi giờ có thao tác (giữ 48 giờ) và bản cuối mỗi ngày (giữ 30 ngày). Trước đây bản của ngày chụp ở lần lưu đầu tiên trong ngày nên chưa có phần làm trong ngày.
+- Danh sách sao lưu ghi rõ "Theo giờ", "Cuối ngày", "Trước khi khôi phục", kèm dung lượng.
+
 ### Đợt 46 · Bảo mật và chống mất dữ liệu
 - **Máy chủ ở trường**: bỏ mã truy cập dùng chung. Mỗi người đăng nhập bằng số điện thoại + mật khẩu riêng, máy chủ tự kiểm tra (sai 8 lần phải đợi 10 phút). Máy lạ chưa đăng nhập không đọc được dữ liệu.
 - Nhân viên, HLV chỉ nhận số CCCD đã che (4 số cuối). Số đầy đủ chỉ lấy khi in BM-01 / BM-12, máy chủ ghi lại ai xem. Mật khẩu người khác không gửi về máy nhân viên. Nhân viên không sửa được danh sách nhân viên, không xóa được hồ sơ khách.
