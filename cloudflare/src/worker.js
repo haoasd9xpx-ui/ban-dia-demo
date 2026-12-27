@@ -129,11 +129,16 @@ async function tooMany(env, ip) {
   const t = Date.now() - 10 * 60e3, a = await env.DB.prepare('SELECT COUNT(*) n FROM fails WHERE ip=? AND ts>?').bind(ip, t).first(), g = await env.DB.prepare('SELECT COUNT(*) n FROM fails WHERE ts>?').bind(t).first();
   return (a && a.n >= 8) || (g && g.n >= 60);
 }
+// Mỗi vai trò một đường link riêng: /quanly, /nhanvien, /hlv (cùng một app, cùng dữ liệu)
+const PORTAL = { '/quanly': 'owner', '/nhanvien': 'staff', '/hlv': 'coach' };
+const goOf = role => role === 'owner' ? '/quanly' : role === 'coach' ? '/hlv' : '/nhanvien';
 const page = (env, req, p) => env.ASSETS.fetch(new Request(new URL(p, req.url), req));
 
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url), p = url.pathname, ip = req.headers.get('cf-connecting-ip') || 'x';
+    const url = new URL(req.url), ip = req.headers.get('cf-connecting-ip') || 'x';
+    let p = url.pathname;
+    if (/^\/(quanly|nhanvien|hlv)\/+$/i.test(p) || /^\/(QuanLy|NhanVien|HLV|Quanly|Nhanvien|Hlv)$/.test(p)) return Response.redirect(url.origin + p.toLowerCase().replace(/\/+$/, '') + url.search, 301);
     if (p.startsWith('/api/')) await migrate(env);
     const sec = { 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin', 'x-content-type-options': 'nosniff' };
 
@@ -156,7 +161,7 @@ export default {
       const tok = rnd(24), exp = Date.now() + SES_DAYS * 864e5;
       await env.DB.batch([env.DB.prepare('INSERT INTO sessions(tok,phone,role,uid,exp,at,ip,ua) VALUES(?,?,?,?,?,?,?,?)').bind(tok, s.phone, s.role, s.uid, exp, Date.now(), ip, String(req.headers.get('user-agent') || '').slice(0, 160)), env.DB.prepare('DELETE FROM sessions WHERE exp<?').bind(Date.now()), env.DB.prepare('DELETE FROM logins WHERE ts<?').bind(Date.now() - 90 * 864e5)]);
       await logIn(env, req, s.phone, 1);
-      return J({ ok: 1 }, 200, { 'set-cookie': `hns=${tok}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SES_DAYS * 86400}` });
+      return J({ ok: 1, go: goOf(s.role) }, 200, { 'set-cookie': `hns=${tok}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SES_DAYS * 86400}` });
     }
     if (p === '/api/logout') { const t = cookie(req, 'hns'); if (t) await env.DB.prepare('DELETE FROM sessions WHERE tok=?').bind(t).run(); return J({ ok: 1 }, 200, { 'set-cookie': 'hns=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' }) }
     if (p === '/api/setup') { const n = await rev(env); return J({ empty: n === 0 }) }
@@ -166,6 +171,11 @@ export default {
       if (p.startsWith('/api/')) return J({ err: 'Chưa đăng nhập' }, 401);
       if (/\.(png|svg|ico|webmanifest)$/.test(p)) return env.ASSETS.fetch(req);
       return page(env, req, '/dang-nhap');
+    }
+    if (PORTAL[p] || p === '/') { // đã đăng nhập: vào đúng link của mình
+      const go = goOf(s.role);
+      if (p !== go) return Response.redirect(url.origin + go + url.search, 302);
+      p = '/'; req = new Request(new URL('/', req.url), req);
     }
     if (p === '/api/me') { const D = await loadState(env), u = D && findUser(D, s.phone); return J({ phone: s.phone, role: s.role, uid: u && !u.off ? u.uid : s.uid, name: u && u.name || '', setup: s.uid === 'setup' }) }
     if (p === '/api/rev') return J({ rev: await rev(env) });

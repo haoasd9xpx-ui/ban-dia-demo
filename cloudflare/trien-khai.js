@@ -59,6 +59,7 @@ const ask = q => new Promise(res => { const i = rl.createInterface({ input: proc
   console.log('\n=============================================');
   console.log(' XONG! Địa chỉ app của trường: ' + (u || '(xem dòng workers.dev ở trên)'));
   console.log(' Mở địa chỉ này, nhập mã cài đặt, tạo tài khoản quản lý.');
+  if (u) console.log(' Link riêng: ' + u + '/quanly (quản lý) · ' + u + '/nhanvien (nhân viên) · ' + u + '/hlv (HLV)');
   console.log(' Lần sau cập nhật app: chép index.html mới vào thư mục public rồi chạy lại file này.');
   console.log(' NÊN chạy 2-SAO-LUU-VA-CUU-HO.bat > chọn 2 để máy này tự tải bản sao lưu mỗi ngày.');
   if (!/r2_buckets/.test(toml)) console.log(' CHƯA có kho sao lưu R2: xem mục "KHO SAO LƯU R2" trong HUONG-DAN.txt.');

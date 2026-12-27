@@ -23,6 +23,13 @@ BẮT ĐẦU DÙNG
    - Trên Cloudflare (đăng nhập quản lý): Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu → "Khôi phục từ file sao lưu".
    Sau khi chuyển, đăng nhập bằng mật khẩu đã dùng ở máy chủ cũ.
 
+ĐƯỜNG LINK RIÊNG CHO TỪNG NGƯỜI
+- Quản lý:          <địa chỉ app>/quanly
+- Nhân viên:        <địa chỉ app>/nhanvien   (in mã QR dán ở quầy)
+- Huấn luyện viên:  <địa chỉ app>/hlv
+  Cùng một app, cùng dữ liệu. Ai vào nhầm link được tự chuyển đúng chỗ. Quyền xem theo tài khoản.
+  Mã QR từng link: Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu.
+
 CẬP NHẬT APP SAU NÀY
 - Chép file index.html mới vào thư mục "public" (đè file cũ), rồi bấm đúp lại "1-DUA-LEN-CLOUDFLARE.bat".
   Dữ liệu không bị mất.

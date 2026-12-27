@@ -11,25 +11,31 @@ input{width:100%;font:500 17px/1.2 system-ui,sans-serif;padding:12px 14px;border
 input:focus{border-color:#f97316;box-shadow:0 0 0 3px #ffedd5}
 button{margin-top:18px;width:100%;min-height:48px;border:0;border-radius:12px;background:#f97316;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer}
 button:disabled{opacity:.6}.err{color:#b91c1c;font-size:14px;margin:10px 0 0;min-height:20px}small{display:block;margin-top:16px;color:#71717a;font-size:12px}
+.who{display:inline-block;background:#0f1d33;color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:4px 12px;margin:2px 0 10px}.lk{margin-top:14px;font-size:13px;color:#71717a}.lk a{color:#c2410c;font-weight:600}
 .setup{background:#fff7ed;border-radius:12px;padding:12px 14px;margin-bottom:6px;font-size:14px;color:#9a3412}
 </style></head><body>
 <form class="card" id="f">
 <h1>Hà Nội <em>Clay Shooting</em></h1>
-<p>Quản lý, nhân viên và huấn luyện viên đăng nhập bằng số điện thoại và mật khẩu.</p>
+<div class="who" id="who" hidden></div>
+<p id="sub">Quản lý, nhân viên và huấn luyện viên đăng nhập bằng số điện thoại và mật khẩu.</p>
 <div id="su" hidden><div class="setup"><b>Cài đặt lần đầu.</b> Máy chủ chưa có dữ liệu. Nhập mã cài đặt (ghi trong hướng dẫn) để vào và tạo tài khoản quản lý.</div>
 <label for="sc">Mã cài đặt</label><input id="sc" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 <div id="lg"><label for="ph">Số điện thoại</label><input id="ph" inputmode="tel" autocomplete="username" placeholder="09xx xxx xxx">
 <label for="pw">Mật khẩu</label><input id="pw" type="password" autocomplete="current-password"></div>
 <button id="b">Đăng nhập</button>
 <div class="err" id="e" role="alert"></div>
+<div class="lk" id="lk"></div>
 <small>Không đăng nhập trên máy lạ hoặc máy công cộng. Đăng nhập sai 8 lần phải đợi 10 phút.</small>
 </form>
 <script>
 const $=i=>document.getElementById(i);let setup=false;
+const PT={'/quanly':['Dành cho quản lý','Quản lý đăng nhập bằng số điện thoại và mật khẩu.'],'/nhanvien':['Dành cho nhân viên','Nhân viên quầy, trạm bắn đăng nhập bằng số điện thoại và mật khẩu quản lý cấp.'],'/hlv':['Dành cho huấn luyện viên','Huấn luyện viên đăng nhập để xem lịch dạy, học viên.']},here=location.pathname.replace(/\/+$/,'').toLowerCase(),pt=PT[here];
+if(pt){$('who').textContent=pt[0];$('who').hidden=false;$('sub').textContent=pt[1];document.title='Hà Nội Clay Shooting – '+pt[0].toLowerCase()}
+$('lk').innerHTML=Object.entries(PT).filter(([k])=>k!==here).map(([k,v])=>'<a href="'+k+'">'+v[0].replace('Dành cho ','')+'</a>').join(' · ').replace(/^/, pt?'Không phải bạn? Vào trang ':'Trang riêng: ');
 fetch('api/setup').then(r=>r.json()).then(j=>{if(j.empty){setup=true;$('su').hidden=false;$('lg').hidden=true;$('b').textContent='Bắt đầu cài đặt';$('sc').focus()}else $('ph').focus()}).catch(()=>{});
 $('f').addEventListener('submit',async ev=>{ev.preventDefault();const b=$('b'),e=$('e');b.disabled=true;e.textContent='';
 try{const r=await fetch('api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(setup?{setup:$('sc').value}:{phone:$('ph').value,pw:$('pw').value})});
-const j=await r.json().catch(()=>({}));if(r.ok){location.href='./';return}e.textContent=j.err||'Không đăng nhập được, thử lại.'}
+const j=await r.json().catch(()=>({}));if(r.ok){location.href=j.go||'/';return}e.textContent=j.err||'Không đăng nhập được, thử lại.'}
 catch(x){e.textContent='Không kết nối được máy chủ.'}b.disabled=false});
 </script>
 </body></html>

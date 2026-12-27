@@ -2,6 +2,11 @@
 
 ## 23/12/2026
 
+### Đợt 54 · Đường link riêng cho từng vai trò (bản Cloudflare)
+- /quanly cho quản lý, /nhanvien cho nhân viên, /hlv cho huấn luyện viên. Trang đăng nhập ghi rõ "Dành cho …".
+- Đăng nhập nhầm link hoặc gõ link của người khác: tự chuyển về link của mình. Đăng xuất quay về đúng trang đăng nhập đó.
+- Quản lý → Dữ liệu & sao lưu: mã QR và nút chép cho từng link (nhân viên chỉ thấy link của mình).
+
 ### Đợt 53 · Sửa thanh bên trái bị cụt khi cuộn
 - Bảng số liệu ẩn dưới biểu đồ (cho trình đọc màn hình) làm trang dài hơn khung, khiến thanh bên trái trôi lên khi cuộn xuống cuối. Đã sửa: thanh bên luôn kéo hết chiều cao màn hình.
 - File .bat tự bù đường dẫn hệ thống khi máy thiếu System32 / Node.js trong PATH; trien-khai.js tự hỏi đặt tên miền workers.dev.
