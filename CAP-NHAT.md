@@ -2,6 +2,11 @@
 
 ## 23/12/2026
 
+### Đợt 51 · Danh mục giấy tờ và lịch sử phiếu
+- Quản lý → Văn bản & dữ liệu có thêm 2 mục: "Danh mục giấy tờ" và "Lịch sử phiếu".
+- Danh mục giấy tờ: 31 phiếu xếp theo khâu (quầy, trạm bắn, an toàn, kho, tiền, giải đấu), mỗi phiếu ghi công dụng, ai lập, ai ký, khi nào dùng, số lần đã tạo. Lọc theo người phụ trách, tìm theo tên. Nút "Xem mẫu" mở để in, nút "Lịch sử" xem các lần đã in phiếu đó.
+- Lịch sử phiếu: mọi phiếu app tự bật ra, bấm "In ngay" hoặc "Tải về để in" đều được ghi lại (ai, lúc nào, khách / lượt bắn nào, in hay tải, mấy lần). Lọc theo loại phiếu, người tạo, ngày, tìm theo tên khách. "In lại" mở đúng phiếu đó. Giữ 1.500 lần gần nhất.
+
 ### Đợt 50 · Bỏ CCCD, dùng ngày tháng năm sinh
 - Hồ sơ khách không còn ô CCCD. Thông tin khách: họ tên, ngày tháng năm sinh, số điện thoại, địa chỉ.
 - Thêm ô "Bản cam kết": Tiếng Việt hoặc khách nước ngoài (song ngữ Việt – Anh). Trước đây app đoán khách nước ngoài qua số hộ chiếu.
