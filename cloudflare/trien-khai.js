@@ -31,11 +31,22 @@ const ask = q => new Promise(res => { const i = rl.createInterface({ input: proc
     try { const f = require('./cuu-ho.js').backup(true); console.log(f ? '\n   Đã tải bản sao lưu về máy trước khi cập nhật: ' + f : '\n   (Chưa có dữ liệu để sao lưu.)') } catch (e) { }
   }
   console.log('\nBước 4/5: Đưa app lên mạng.');
-  const d = run(W + ' deploy'), o = (d.stdout || '') + (d.stderr || '');
-  if (d.status !== 0) {
-    if (/workers\.dev subdomain/i.test(o)) { const l = (o.match(/https:\/\/dash\.cloudflare\.com\/\S+onboarding/) || ['https://dash.cloudflare.com (Compute > Workers & Pages)'])[0]; console.log('\n=============================================\n CHƯA CÓ TÊN MIỀN workers.dev (chỉ làm 1 lần):\n 1. Mở link này trên trình duyệt: ' + l + '\n 2. Gõ một tên ngắn, ví dụ hnclay (app sẽ có địa chỉ hnclay.<tên>.workers.dev), bấm xác nhận.\n 3. Đợi 1-2 phút rồi bấm đúp lại file 1-DUA-LEN-CLOUDFLARE.bat.\n Các bước trước (cơ sở dữ liệu) đã xong, chạy lại không bị tạo trùng.\n=============================================\n'); return }
-    console.log(o); return
+  let d = run(W + ' deploy'), o = (d.stdout || '') + (d.stderr || '');
+  if (d.status !== 0 && /workers\.dev subdomain/i.test(o)) {
+    console.log('\n=============================================');
+    console.log(' Tài khoản chưa có tên miền workers.dev (chỉ đặt 1 lần).');
+    console.log(' Ngay sau đây Cloudflare sẽ hỏi bằng tiếng Anh:');
+    console.log('   "Would you like to register a workers.dev subdomain now?"  → gõ  y  rồi Enter');
+    console.log('   "What would you like your workers.dev subdomain to be?"   → gõ một tên ngắn, chữ thường không dấu,');
+    console.log('       ví dụ  hnclayshooting  rồi Enter (nếu báo trùng thì gõ tên khác)');
+    console.log('   Nếu hỏi thêm câu nào khác: gõ  y  rồi Enter.');
+    console.log('=============================================\n');
+    const r2 = run(W + ' deploy', true);
+    if (r2.status !== 0) { console.log('\nChưa đưa lên được. Chụp màn hình cửa sổ này gửi người hỗ trợ.'); return }
+    console.log('\nĐã đặt tên miền. Đợi vài giây để lấy địa chỉ app...');
+    d = run(W + ' deploy'); o = (d.stdout || '') + (d.stderr || '');
   }
+  if (d.status !== 0) { console.log(o); return }
   if (!fs.existsSync('.da-dat-ma')) {
     console.log('\nBước 5/5: Đặt MÃ CÀI ĐẶT (dùng 1 lần khi mở app lần đầu để tạo tài khoản quản lý).');
     let code = await ask('   Gõ mã cài đặt (ít nhất 8 ký tự, ghi lại): ');
