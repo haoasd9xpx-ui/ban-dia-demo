@@ -21,6 +21,12 @@ const ask = q => new Promise(res => { const i = rl.createInterface({ input: proc
   } else console.log('\nBước 2/5: Đã có cơ sở dữ liệu, bỏ qua.');
   console.log('\nBước 3/5: Tạo bảng dữ liệu.');
   if (run(W + ' d1 execute hnclay --remote --yes --file schema.sql').status !== 0) { console.log('Lỗi tạo bảng.'); return }
+  if (!/r2_buckets/.test(toml)) { // kho sao lưu riêng R2
+    console.log('\nThêm: tạo kho sao lưu riêng R2 "hnclay-saoluu" (máy chủ tự chép dữ liệu sang mỗi ngày).');
+    const r = run(W + ' r2 bucket create hnclay-saoluu --location apac'), o2 = (r.stdout || '') + (r.stderr || '');
+    if (r.status === 0 || /already exists|10004/i.test(o2)) { toml += '\n[[r2_buckets]]\nbinding = "BK"\nbucket_name = "hnclay-saoluu"\n'; fs.writeFileSync('wrangler.toml', toml); console.log('   Đã tạo kho R2.') }
+    else console.log('   CHƯA tạo được kho R2 (thường do tài khoản chưa bật R2). Làm theo mục "KHO SAO LƯU R2" trong HUONG-DAN.txt rồi chạy lại file này.\n   App vẫn chạy bình thường, chỉ thiếu kho sao lưu riêng.');
+  } else console.log('\nKho sao lưu riêng R2: đã có.');
   if (!/DIEN-ID/.test(toml)) { // đã dùng thật: tải một bản sao lưu về máy trước khi cập nhật
     try { const f = require('./cuu-ho.js').backup(true); console.log(f ? '\n   Đã tải bản sao lưu về máy trước khi cập nhật: ' + f : '\n   (Chưa có dữ liệu để sao lưu.)') } catch (e) { }
   }
@@ -40,6 +46,7 @@ const ask = q => new Promise(res => { const i = rl.createInterface({ input: proc
   console.log(' Mở địa chỉ này, nhập mã cài đặt, tạo tài khoản quản lý.');
   console.log(' Lần sau cập nhật app: chép index.html mới vào thư mục public rồi chạy lại file này.');
   console.log(' NÊN chạy 2-SAO-LUU-VA-CUU-HO.bat > chọn 2 để máy này tự tải bản sao lưu mỗi ngày.');
+  if (!/r2_buckets/.test(toml)) console.log(' CHƯA có kho sao lưu R2: xem mục "KHO SAO LƯU R2" trong HUONG-DAN.txt.');
   console.log(' Web lỗi sau khi cập nhật: chạy 2-SAO-LUU-VA-CUU-HO.bat > chọn 4 để quay lại bản trước.');
   console.log('=============================================\n');
   if (u) try { fs.writeFileSync('DIA-CHI-APP.txt', u + '\r\n') } catch (e) { }

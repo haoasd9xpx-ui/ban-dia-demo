@@ -2,6 +2,13 @@
 
 ## 23/12/2026
 
+### Đợt 52 · Kho sao lưu riêng R2 trên Cloudflare
+- Máy chủ tự chép dữ liệu sang kho R2 "hnclay-saoluu", tách khỏi cơ sở dữ liệu D1: bản mỗi ngày (giữ 1 năm) và bản cuối mỗi tháng (giữ mãi). Không cần máy tính ở quán bật.
+- Quản lý → Dữ liệu & sao lưu có thêm "Kho sao lưu riêng (R2)": xem, tải, khôi phục từng bản. Chưa bật thì hiện hướng dẫn bật.
+- 1-DUA-LEN-CLOUDFLARE.bat tự tạo kho R2 khi tài khoản đã bật R2.
+- 2-SAO-LUU-VA-CUU-HO.bat có thêm mục 6: lấy bản từ kho R2 về máy khi cơ sở dữ liệu hỏng.
+- HUONG-DAN.txt: thêm lớp 5 và mục "KHO SAO LƯU R2: CÁCH BẬT".
+
 ### Đợt 51 · Danh mục giấy tờ và lịch sử phiếu
 - Quản lý → Văn bản & dữ liệu có thêm 2 mục: "Danh mục giấy tờ" và "Lịch sử phiếu".
 - Danh mục giấy tờ: 31 phiếu xếp theo khâu (quầy, trạm bắn, an toàn, kho, tiền, giải đấu), mỗi phiếu ghi công dụng, ai lập, ai ký, khi nào dùng, số lần đã tạo. Lọc theo người phụ trách, tìm theo tên. Nút "Xem mẫu" mở để in, nút "Lịch sử" xem các lần đã in phiếu đó.

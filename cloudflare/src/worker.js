@@ -33,7 +33,30 @@ async function saveState(env, data, nr) {
     st.push(db.prepare("DELETE FROM backups WHERE d<? OR (d LIKE 'kp-%' AND substr(d,4,10)<?) OR (d LIKE 'h-%' AND substr(d,3)<?)").bind(old, old, oldH));
   }
   await db.batch(st);
+  if (!has) await r2Put(env, P.join(''), d);
 }
+// Kho sao lưu riêng R2 (nếu đã bật): bản mỗi ngày giữ 1 năm, bản mỗi tháng giữ mãi. Tách khỏi cơ sở dữ liệu D1.
+const KEEP_R2 = 365;
+async function r2Put(env, txt, d) {
+  if (!env.BK) return;
+  try {
+    const first = !(await env.BK.head('ngay/' + d + '.json'));
+    const meta = { httpMetadata: { contentType: 'application/json; charset=utf-8' } };
+    await env.BK.put('ngay/' + d + '.json', txt, meta);
+    await env.BK.put('thang/' + d.slice(0, 7) + '.json', txt, meta);
+    if (first) { // mỗi ngày dọn một lần
+      const old = 'ngay/' + new Date(Date.now() - KEEP_R2 * 864e5).toISOString().slice(0, 10), L = await env.BK.list({ prefix: 'ngay/', limit: 1000 });
+      const del = L.objects.map(o => o.key).filter(k => k < old); if (del.length) await env.BK.delete(del);
+    }
+  } catch (e) { console.log('r2Put', e && e.message) }
+}
+async function r2List(env) {
+  if (!env.BK) return null; const out = [];
+  for (const pre of ['thang/', 'ngay/']) { let c; do { const L = await env.BK.list({ prefix: pre, cursor: c, limit: 1000 }); out.push(...L.objects.map(o => ({ k: o.key, sz: o.size, t: +o.uploaded }))); c = L.truncated ? L.cursor : null } while (c) }
+  return out.sort((a, b) => (b.k.slice(b.k.indexOf('/')) + (b.k.startsWith('ngay') ? 'z' : '')) < (a.k.slice(a.k.indexOf('/')) + (a.k.startsWith('ngay') ? 'z' : '')) ? -1 : 1);
+}
+const r2Key = k => /^(ngay\/\d{4}-\d{2}-\d{2}|thang\/\d{4}-\d{2})\.json$/.test(k || '') ? k : null;
+async function r2Get(env, k) { if (!env.BK || !r2Key(k)) return null; const o = await env.BK.get(k); return o ? await o.text() : null }
 function cookie(req, n) { const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + n + '=([^;]+)')); return m ? decodeURIComponent(m[1]) : null }
 async function who(req, env) {
   const t = cookie(req, 'hns'); if (!t) return null;
@@ -178,6 +201,7 @@ export default {
     if (p === '/api/restore' && req.method === 'POST' && s.role === 'owner') {
       const b = await req.json().catch(() => ({}));
       let data = b.data && typeof b.data === 'object' ? b.data : null;   // khôi phục từ file trên máy
+      if (!data && b.r) { const t = await r2Get(env, String(b.r)); if (!t) return J({ err: 'Không có bản sao lưu này trong kho R2' }, 404); data = JSON.parse(t) }
       if (!data) { const r = await env.DB.prepare('SELECT part FROM backups WHERE d=? ORDER BY i').bind(String(b.d || '')).all(), txt = (r.results || []).map(x => x.part).join(''); if (!txt) return J({ err: 'Không có bản sao lưu này' }, 404); data = JSON.parse(txt) }
       delete data.me; data.cus = noId(data.cus);
       const bad = badShape(data); if (bad) return J({ err: bad }, 400);
@@ -185,14 +209,15 @@ export default {
       if (prev) { const P = split(JSON.stringify(prev)), k = 'kp-' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); await env.DB.batch(P.map((x, i) => env.DB.prepare('INSERT OR REPLACE INTO backups(d,i,part) VALUES(?,?,?)').bind(k, i, x))) }
       await saveState(env, data, n + 1); await dropStale(env, prev, data, s.tok); return J({ ok: 1, rev: n + 1 });
     }
-    if (p === '/api/backups' && s.role === 'owner') { const r = await env.DB.prepare('SELECT d, SUM(LENGTH(part)) sz FROM backups GROUP BY d').all(), k = x => x.d.replace(/^(h|kp)-/, '') + (x.d.length === 10 ? ' 99' : ''); return J({ list: (r.results || []).sort((a, b) => k(b) < k(a) ? -1 : 1), lastDl: +(await getMeta(env, 'lastDl') || 0) }) }
+    if (p === '/api/backups' && s.role === 'owner') { const r = await env.DB.prepare('SELECT d, SUM(LENGTH(part)) sz FROM backups GROUP BY d').all(), k = x => x.d.replace(/^(h|kp)-/, '') + (x.d.length === 10 ? ' 99' : ''); return J({ list: (r.results || []).sort((a, b) => k(b) < k(a) ? -1 : 1), lastDl: +(await getMeta(env, 'lastDl') || 0), r2on: !!env.BK, r2: await r2List(env).catch(() => []) }) }
     if (p === '/api/backup' && s.role === 'owner') {
-      const d = url.searchParams.get('d'); let txt;
-      if (d) { const r = await env.DB.prepare('SELECT part FROM backups WHERE d=? ORDER BY i').bind(d).all(); txt = (r.results || []).map(x => x.part).join('') }
+      const d = url.searchParams.get('d'), rk = url.searchParams.get('r'); let txt;
+      if (rk) txt = await r2Get(env, rk);
+      else if (d) { const r = await env.DB.prepare('SELECT part FROM backups WHERE d=? ORDER BY i').bind(d).all(); txt = (r.results || []).map(x => x.part).join('') }
       else txt = JSON.stringify(await loadState(env));
       if (!txt) return J({ err: 'Không có bản sao lưu' }, 404);
       await env.DB.prepare("INSERT INTO meta(k,v) VALUES('lastDl',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(String(Date.now())).run().catch(() => {});
-      return new Response(txt, { headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': `attachment; filename="hnclay-${d || today()}.json"`, 'cache-control': 'no-store' } });
+      return new Response(txt, { headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': `attachment; filename="hnclay-${rk ? rk.replace(/^\w+\/|\.json$/g, '') : d || today()}.json"`, 'cache-control': 'no-store' } });
     }
     if (p.startsWith('/api/')) return J({ err: 'Không có quyền' }, 403);
     if (p === '/dang-nhap.html' || p === '/dang-nhap') return Response.redirect(url.origin + '/', 302);

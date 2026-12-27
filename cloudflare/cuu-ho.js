@@ -42,6 +42,7 @@ async function menu() {
   console.log(' 3. Đổi thư mục lưu (nên chọn thư mục Google Drive / OneDrive trên máy)');
   console.log(' 4. Web bị lỗi sau khi cập nhật: QUAY LẠI bản app trước đó');
   console.log(' 5. Dữ liệu bị sai/mất: KHÔI PHỤC cơ sở dữ liệu về một thời điểm trước');
+  console.log(' 6. Lấy bản sao lưu từ kho R2 về máy (khi cơ sở dữ liệu D1 hỏng)');
   console.log(' 0. Thoát');
   const c = await ask('\nChọn số: ');
   if (c === '1') backup();
@@ -79,6 +80,20 @@ async function menu() {
     console.log('\nTrước tiên tải bản hiện tại về máy để giữ lại...');
     if (!backup()) { const g = await ask('Không tải được bản hiện tại. Vẫn khôi phục? Gõ CO để tiếp tục: '); if (g !== 'CO') return }
     run(W + ` d1 time-travel restore hnclay --timestamp=${ts}`, { stdio: 'inherit' });
+  }
+  else if (c === '6') {
+    const p2d = (x) => x.toISOString().slice(0, 10), now = new Date(Date.now() + 7 * 3600e3);
+    const t = await ask(`Ngày cần lấy, dạng 27/12/2026 (để trống = hôm nay ${p2d(now).split('-').reverse().join('/')}; gõ 12/2026 = bản cuối tháng): `);
+    let k;
+    if (!t) k = 'ngay/' + p2d(now) + '.json';
+    else { let m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) k = `ngay/${m[3]}-${p2(m[2])}-${p2(m[1])}.json`; else if ((m = t.match(/^(\d{1,2})\/(\d{4})$/))) k = `thang/${m[2]}-${p2(m[1])}.json` }
+    if (!k) { console.log('Không hiểu ngày đó, đã hủy.'); return }
+    const dir = bkDir(); fs.mkdirSync(dir, { recursive: true });
+    const f = path.join(dir, 'hnclay-R2-' + k.replace(/^\w+\/|\.json$/g, '') + '.json');
+    const r = run(W + ` r2 object get "hnclay-saoluu/${k}" ${REM} --file "${f}"`);
+    let ok = false; try { ok = Array.isArray(JSON.parse(fs.readFileSync(f, 'utf8')).cus) } catch (e) { }
+    if (ok) { log('Lấy từ R2: ' + k); console.log('\nĐã lưu: ' + f + '\nKhôi phục trong app: Quản lý → Dữ liệu & sao lưu → Khôi phục từ file sao lưu.') }
+    else { try { fs.unlinkSync(f) } catch (e) { } console.log('\nKhông lấy được ' + k + ' (chưa bật kho R2 hoặc ngày đó không có bản).\n' + (r.stderr || r.stdout || '').split('\n').filter(Boolean).slice(-2).join(' ')) }
   }
 }
 if (require.main === module) {

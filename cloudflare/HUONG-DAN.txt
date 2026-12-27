@@ -28,7 +28,7 @@ CẬP NHẬT APP SAU NÀY
   Dữ liệu không bị mất.
 
 BẢO VỆ DỮ LIỆU (đọc kỹ phần này)
-Dữ liệu được giữ ở 4 lớp:
+Dữ liệu được giữ ở 5 lớp:
 1. Trên Cloudflare: mỗi giờ có thao tác giữ 1 bản (48 giờ), mỗi ngày 1 bản (30 ngày).
    Khôi phục trong app: Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu → bấm "Khôi phục" 2 lần.
 2. Lịch sử của Cloudflare (Time Travel): quay cả cơ sở dữ liệu về một phút bất kỳ trong
@@ -44,6 +44,21 @@ Dữ liệu được giữ ở 4 lớp:
    App nhắc ở "Cần chú ý" nếu quá 7 ngày chưa có bản nào tải về máy.
 4. Máy chủ tự chặn những lần lưu có thể làm mất dữ liệu: xóa đột ngột nhiều khách, giao dịch;
    dữ liệu thiếu tài khoản quản lý; dữ liệu sai định dạng.
+5. KHO SAO LƯU RIÊNG R2 (tự động, không cần máy tính bật): máy chủ tự chép dữ liệu sang một
+   kho riêng, tách khỏi cơ sở dữ liệu chính. Bản mỗi ngày giữ 1 năm, bản cuối mỗi tháng giữ mãi.
+   Xem, tải, khôi phục trong app: Quản lý → Dữ liệu & sao lưu → "Kho sao lưu riêng (R2)".
+   Lưu ý: kho này vẫn nằm trong tài khoản Cloudflare, nên vẫn cần lớp 3 (bản trên máy / Drive)
+   phòng khi mất cả tài khoản.
+
+KHO SAO LƯU R2: CÁCH BẬT (làm 1 lần)
+- Miễn phí tới 10 GB (dữ liệu của trường chỉ vài MB mỗi bản, 1 năm vẫn dưới 1 GB).
+  Cloudflare có thể yêu cầu thêm thẻ thanh toán khi bật R2 dù không bị tính tiền trong mức miễn phí.
+  Nên tự kiểm tra lại bảng giá R2 trên trang Cloudflare trước khi bật.
+- Bước 1: vào dash.cloudflare.com, đăng nhập, menu bên trái chọn "R2 Object Storage", bấm bật
+  (Purchase / Enable R2, gói Free), làm theo hướng dẫn trên màn hình.
+- Bước 2: bấm đúp lại "1-DUA-LEN-CLOUDFLARE.bat". File tự tạo kho "hnclay-saoluu" và nối vào app.
+- Kiểm tra: mở app → Quản lý → Dữ liệu & sao lưu, thấy "Kho sao lưu riêng (R2) · đang bật".
+  Bản đầu tiên xuất hiện sau lần lưu dữ liệu tiếp theo (bán hàng, mở lượt bắn...).
 
 KHI CÓ SỰ CỐ
 - Lỡ xóa / sửa sai trong ngày: trong app, Khôi phục bản "Theo giờ" ngay trước lúc sai.
@@ -51,6 +66,10 @@ KHI CÓ SỰ CỐ
   Dữ liệu không bị ảnh hưởng.
 - Dữ liệu trên Cloudflare bị sai nặng: "2-SAO-LUU-VA-CUU-HO.bat" → chọn 5, nhập giờ muốn quay về.
   Mọi thao tác sau giờ đó sẽ mất, nên chỉ dùng khi thật cần.
+- Cần bản cũ hơn 30 ngày: trong app khôi phục từ "Kho sao lưu riêng (R2)" (bản theo ngày trong
+  1 năm, bản cuối mỗi tháng).
+- Cơ sở dữ liệu hỏng, app không mở được: "2-SAO-LUU-VA-CUU-HO.bat" → chọn 6, lấy bản từ kho R2 về
+  máy, rồi khôi phục bằng "Khôi phục từ file sao lưu" sau khi app chạy lại.
 - Mất tài khoản Cloudflare / cơ sở dữ liệu bị xóa: tạo tài khoản mới, chạy lại
   1-DUA-LEN-CLOUDFLARE.bat (xóa file .da-dat-ma và đặt lại "DIEN-ID-SAU-KHI-TAO" trong wrangler.toml),
   cài đặt lần đầu, rồi Quản lý → Dữ liệu & sao lưu → "Khôi phục từ file sao lưu" bằng file
