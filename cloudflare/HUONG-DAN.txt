@@ -27,11 +27,37 @@ CẬP NHẬT APP SAU NÀY
 - Chép file index.html mới vào thư mục "public" (đè file cũ), rồi bấm đúp lại "1-DUA-LEN-CLOUDFLARE.bat".
   Dữ liệu không bị mất.
 
-SAO LƯU
-- Tự sao lưu mỗi giờ có thao tác (giữ 48 giờ) và bản cuối mỗi ngày (giữ 30 ngày).
-- Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu: tải bản hiện tại hoặc bản của từng ngày về máy. Nên tải về máy mỗi tuần 1 lần.
-- Khôi phục: bấm "Khôi phục" 2 lần ở bản muốn lấy lại. Dữ liệu ngay trước đó vẫn được giữ thành bản "Trước khi khôi phục".
-- Máy chủ chặn lần lưu làm mất đột ngột nhiều dữ liệu (máy lỗi gửi dữ liệu trống, bấm nhầm xóa hàng loạt).
+BẢO VỆ DỮ LIỆU (đọc kỹ phần này)
+Dữ liệu được giữ ở 4 lớp:
+1. Trên Cloudflare: mỗi giờ có thao tác giữ 1 bản (48 giờ), mỗi ngày 1 bản (30 ngày).
+   Khôi phục trong app: Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu → bấm "Khôi phục" 2 lần.
+2. Lịch sử của Cloudflare (Time Travel): quay cả cơ sở dữ liệu về một phút bất kỳ trong
+   mấy ngày gần nhất (gói miễn phí thường 7 ngày). Dùng khi lớp 1 không đủ.
+3. TRÊN MÁY TÍNH CỦA ANH/CHỊ (quan trọng nhất, phòng khi mất tài khoản Cloudflare hoặc
+   cơ sở dữ liệu bị xóa): bấm đúp "2-SAO-LUU-VA-CUU-HO.bat":
+   - Chọn 3: đổi thư mục lưu sang thư mục Google Drive / OneDrive trên máy
+     (ví dụ G:\My Drive\SaoLuuHNClay) để bản sao tự lên mạng.
+   - Chọn 2: BẬT TỰ SAO LƯU MỖI NGÀY lúc 22:41 (máy phải bật lúc đó).
+     Giữ 120 bản gần nhất. Kết quả ghi trong file nhat-ky.txt ở thư mục lưu.
+   - Chọn 1: tải ngay một bản.
+   Mỗi lần cập nhật app bằng file 1-DUA-LEN-CLOUDFLARE.bat cũng tự tải một bản về trước.
+   App nhắc ở "Cần chú ý" nếu quá 7 ngày chưa có bản nào tải về máy.
+4. Máy chủ tự chặn những lần lưu có thể làm mất dữ liệu: xóa đột ngột nhiều khách, giao dịch;
+   dữ liệu thiếu tài khoản quản lý; dữ liệu sai định dạng.
+
+KHI CÓ SỰ CỐ
+- Lỡ xóa / sửa sai trong ngày: trong app, Khôi phục bản "Theo giờ" ngay trước lúc sai.
+- Web lỗi, không vào được SAU KHI CẬP NHẬT: "2-SAO-LUU-VA-CUU-HO.bat" → chọn 4 (quay lại bản app trước).
+  Dữ liệu không bị ảnh hưởng.
+- Dữ liệu trên Cloudflare bị sai nặng: "2-SAO-LUU-VA-CUU-HO.bat" → chọn 5, nhập giờ muốn quay về.
+  Mọi thao tác sau giờ đó sẽ mất, nên chỉ dùng khi thật cần.
+- Mất tài khoản Cloudflare / cơ sở dữ liệu bị xóa: tạo tài khoản mới, chạy lại
+  1-DUA-LEN-CLOUDFLARE.bat (xóa file .da-dat-ma và đặt lại "DIEN-ID-SAU-KHI-TAO" trong wrangler.toml),
+  cài đặt lần đầu, rồi Quản lý → Dữ liệu & sao lưu → "Khôi phục từ file sao lưu" bằng file
+  mới nhất trong thư mục sao lưu trên máy.
+- Mất mạng ở quán: màn hình đang mở vẫn dùng được, dữ liệu tạm lưu trên máy đó và tự gửi lên
+  khi có mạng lại. Đừng bấm tải lại trang (F5) khi đang mất mạng.
+- Thư mục sao lưu có thông tin khách: chỉ để trên máy và Drive của chính anh/chị.
 
 BẢO MẬT
 - Chỉ quản lý, nhân viên, HLV đăng nhập được. Khách hàng không đăng nhập bản này.

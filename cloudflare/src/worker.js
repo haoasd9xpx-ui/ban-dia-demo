@@ -85,6 +85,15 @@ async function dropStale(env, prev, next, keep) {
     if (!u || u.off || u.role === 'customer' || (u.role === 'owner') !== (x.role === 'owner') || (a && b && a.h !== b.h)) del.push(env.DB.prepare('DELETE FROM sessions WHERE tok=?').bind(x.tok)) }
   if (del.length) await env.DB.batch(del);
 }
+// Dữ liệu phải đúng khuôn của app (có danh sách khách, giao dịch, lượt bắn, nhân viên và một quản lý có mật khẩu).
+function badShape(D) {
+  if (!D || typeof D !== 'object' || Array.isArray(D)) return 'Dữ liệu không đúng định dạng.';
+  for (const k of ['cus', 'buys', 'ses', 'staff']) if (!Array.isArray(D[k])) return 'Dữ liệu thiếu phần ' + k + '.';
+  const ow = D.staff.find(x => x && x.role === 'owner');
+  if (!ow || !ow.phone) return 'Dữ liệu không có tài khoản quản lý.';
+  if (!D.pw || !D.pw[ow.phone] || !D.pw[ow.phone].h) return 'Tài khoản quản lý trong dữ liệu không có mật khẩu.';
+  return '';
+}
 // bản đã cài từ trước: tự thêm cột/bảng mới (chạy một lần mỗi lần Cloudflare khởi động worker)
 let migrated = false;
 async function migrate(env) {
@@ -146,7 +155,8 @@ export default {
       const n = await rev(env);
       if (!n && !(b.data.cfg && b.data.cfg.real)) return J({ err: 'Chưa cài đặt' }, 400);
       if (n && b.base !== n) { const D = await loadState(env); return J({ rev: n, data: redact(D, s) }, 409) }
-      const srv = n ? await loadState(env) : null, data = guard(srv, b.data, s), why = shrink(srv, data);
+      const srv = n ? await loadState(env) : null, data = guard(srv, b.data, s), why = shrink(srv, data), bad = badShape(data);
+      if (bad) return J({ err: bad + ' Máy chủ không lưu.' }, 400);
       if (why) return J({ err: why, rev: n, data: redact(srv, s) }, 423);
       await saveState(env, data, n + 1);
       if (s.uid !== 'setup') await dropStale(env, srv, data, s.tok);
@@ -168,18 +178,22 @@ export default {
       if (del.length) await env.DB.batch(del); return J({ ok: 1, n: del.length });
     }
     if (p === '/api/restore' && req.method === 'POST' && s.role === 'owner') {
-      const b = await req.json().catch(() => ({})), r = await env.DB.prepare('SELECT part FROM backups WHERE d=? ORDER BY i').bind(String(b.d || '')).all(), txt = (r.results || []).map(x => x.part).join('');
-      if (!txt) return J({ err: 'Không có bản sao lưu ngày này' }, 404);
-      const n = await rev(env), prev = await loadState(env), data = JSON.parse(txt);
+      const b = await req.json().catch(() => ({}));
+      let data = b.data && typeof b.data === 'object' ? b.data : null;   // khôi phục từ file trên máy
+      if (!data) { const r = await env.DB.prepare('SELECT part FROM backups WHERE d=? ORDER BY i').bind(String(b.d || '')).all(), txt = (r.results || []).map(x => x.part).join(''); if (!txt) return J({ err: 'Không có bản sao lưu này' }, 404); data = JSON.parse(txt) }
+      delete data.me;
+      const bad = badShape(data); if (bad) return J({ err: bad }, 400);
+      const n = await rev(env), prev = await loadState(env);
       if (prev) { const P = split(JSON.stringify(prev)), k = 'kp-' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); await env.DB.batch(P.map((x, i) => env.DB.prepare('INSERT OR REPLACE INTO backups(d,i,part) VALUES(?,?,?)').bind(k, i, x))) }
       await saveState(env, data, n + 1); await dropStale(env, prev, data, s.tok); return J({ ok: 1, rev: n + 1 });
     }
-    if (p === '/api/backups' && s.role === 'owner') { const r = await env.DB.prepare('SELECT d, SUM(LENGTH(part)) sz FROM backups GROUP BY d').all(), k = x => x.d.replace(/^(h|kp)-/, '') + (x.d.length === 10 ? ' 99' : ''); return J({ list: (r.results || []).sort((a, b) => k(b) < k(a) ? -1 : 1) }) }
+    if (p === '/api/backups' && s.role === 'owner') { const r = await env.DB.prepare('SELECT d, SUM(LENGTH(part)) sz FROM backups GROUP BY d').all(), k = x => x.d.replace(/^(h|kp)-/, '') + (x.d.length === 10 ? ' 99' : ''); return J({ list: (r.results || []).sort((a, b) => k(b) < k(a) ? -1 : 1), lastDl: +(await getMeta(env, 'lastDl') || 0) }) }
     if (p === '/api/backup' && s.role === 'owner') {
       const d = url.searchParams.get('d'); let txt;
       if (d) { const r = await env.DB.prepare('SELECT part FROM backups WHERE d=? ORDER BY i').bind(d).all(); txt = (r.results || []).map(x => x.part).join('') }
       else txt = JSON.stringify(await loadState(env));
       if (!txt) return J({ err: 'Không có bản sao lưu' }, 404);
+      await env.DB.prepare("INSERT INTO meta(k,v) VALUES('lastDl',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(String(Date.now())).run().catch(() => {});
       return new Response(txt, { headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': `attachment; filename="hnclay-${d || today()}.json"`, 'cache-control': 'no-store' } });
     }
     if (p.startsWith('/api/')) return J({ err: 'Không có quyền' }, 403);

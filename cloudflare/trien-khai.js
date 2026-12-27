@@ -21,6 +21,9 @@ const ask = q => new Promise(res => { const i = rl.createInterface({ input: proc
   } else console.log('\nBước 2/5: Đã có cơ sở dữ liệu, bỏ qua.');
   console.log('\nBước 3/5: Tạo bảng dữ liệu.');
   if (run(W + ' d1 execute hnclay --remote --yes --file schema.sql').status !== 0) { console.log('Lỗi tạo bảng.'); return }
+  if (!/DIEN-ID/.test(toml)) { // đã dùng thật: tải một bản sao lưu về máy trước khi cập nhật
+    try { const f = require('./cuu-ho.js').backup(true); console.log(f ? '\n   Đã tải bản sao lưu về máy trước khi cập nhật: ' + f : '\n   (Chưa có dữ liệu để sao lưu.)') } catch (e) { }
+  }
   console.log('\nBước 4/5: Đưa app lên mạng.');
   const d = run(W + ' deploy'), o = (d.stdout || '') + (d.stderr || ''); if (d.status !== 0) { console.log(o); return }
   if (!fs.existsSync('.da-dat-ma')) {
@@ -36,6 +39,8 @@ const ask = q => new Promise(res => { const i = rl.createInterface({ input: proc
   console.log(' XONG! Địa chỉ app của trường: ' + (u || '(xem dòng workers.dev ở trên)'));
   console.log(' Mở địa chỉ này, nhập mã cài đặt, tạo tài khoản quản lý.');
   console.log(' Lần sau cập nhật app: chép index.html mới vào thư mục public rồi chạy lại file này.');
+  console.log(' NÊN chạy 2-SAO-LUU-VA-CUU-HO.bat > chọn 2 để máy này tự tải bản sao lưu mỗi ngày.');
+  console.log(' Web lỗi sau khi cập nhật: chạy 2-SAO-LUU-VA-CUU-HO.bat > chọn 4 để quay lại bản trước.');
   console.log('=============================================\n');
   if (u) try { fs.writeFileSync('DIA-CHI-APP.txt', u + '\r\n') } catch (e) { }
 })();

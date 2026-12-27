@@ -2,6 +2,14 @@
 
 ## 23/12/2026
 
+### Đợt 49 · Bảo vệ dữ liệu nhiều lớp (bản Cloudflare)
+- File mới `2-SAO-LUU-VA-CUU-HO.bat`: tải bản sao lưu về máy tính; bật tự tải mỗi ngày lúc 22:41 (giữ 120 bản, chọn được thư mục Google Drive / OneDrive); quay lại bản app trước khi web lỗi sau cập nhật; khôi phục cơ sở dữ liệu về một thời điểm (Cloudflare Time Travel), luôn tải bản hiện tại về trước.
+- Mỗi lần cập nhật app bằng `1-DUA-LEN-CLOUDFLARE.bat` tự tải một bản sao lưu về máy trước.
+- Máy chủ từ chối dữ liệu sai định dạng hoặc thiếu tài khoản quản lý.
+- "Khôi phục từ file sao lưu" trên bản Cloudflare: khôi phục thẳng lên máy chủ, giữ lại bản trước khi khôi phục. Sửa lỗi file tải từ máy chủ bị báo "không phải bản sao lưu của app này".
+- "Cần chú ý" nhắc quản lý khi quá 7 ngày chưa tải bản sao lưu nào về máy.
+- HUONG-DAN.txt có mục "Bảo vệ dữ liệu" và "Khi có sự cố".
+
 ### Đợt 48 · Ba giao diện: điện thoại, máy tính bảng, máy tính
 - App tự nhận loại máy (kích thước màn hình và màn hình cảm ứng), không chỉ theo bề rộng cửa sổ.
 - **Máy tính**: thanh bên đầy đủ, Dashboard 3 cột (như cũ).

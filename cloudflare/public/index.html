@@ -2193,6 +2193,7 @@ function ownerAlerts(td){const W=[...atAlerts(1)],f=x=>(x||0).toLocaleString('vi
   {const RS=armShots();ARM().filter(g=>g.on!==false&&svcDue(g,RS)==='bad').forEach(g=>W.push(['warn',`Súng ${esc(g.name)}${g.sn?' ('+esc(g.sn)+')':''} đã bắn khoảng ${((RS[g.id]||0)-(g.svc||0)).toLocaleString('vi-VN')} phát, đến hạn bảo dưỡng`,'kho:sung','Xem']))}
   {const B=D.cus.filter(c=>c.dob&&c.dob.slice(5)===td.slice(5));if(B.length)W.push(['warn',`Hôm nay sinh nhật: ${B.slice(0,3).map(c=>esc(c.name)).join(', ')}${B.length>3?'…':''}. Khách đã thấy lời chúc trong app.`,'kh','Xem khách'])}
   {const L=D.ses.filter(x=>x.rate&&x.rate.v&&(x.rate.v<=2||(x.rate.h||5)<=2)&&Date.now()-x.rate.ts<7*864e5);if(L.length)W.push(['bad',`${L.length} đánh giá 1–2 sao trong 7 ngày qua`,'chu:Đánh giá của khách','Xem góp ý'])}
+  if(SRV.au&&D.me.role==='owner'&&SRV.lastDl!==undefined&&(!SRV.lastDl||Date.now()-SRV.lastDl>7*864e5))W.push(['warn',SRV.lastDl?`Đã ${Math.floor((Date.now()-SRV.lastDl)/864e5)} ngày chưa tải bản sao lưu về máy`:'Chưa tải bản sao lưu nào về máy (phòng khi mất dữ liệu trên mạng)','chu:Dữ liệu & sao lưu','Tải về']);
   const lb=D.cfg.lastBk;if(!SRV.on&&(!lb||Date.now()-lb>2*864e5))W.push(['warn',lb?`Đã ${Math.floor((Date.now()-lb)/864e5)} ngày chưa sao lưu dữ liệu`:'Chưa sao lưu dữ liệu lần nào','chu:Dữ liệu & sao lưu','Sao lưu']);
   if(lsSize()>4*1048576)W.push(['bad','Bộ nhớ trình duyệt sắp đầy, nên xóa bớt ảnh cũ','chu:Dữ liệu & sao lưu','Xem']);
   return W}
@@ -2738,8 +2739,9 @@ async function srvInit(){if(!/^https?:$/.test(location.protocol)||/github\.io$|c
   let r;try{r=await srvFetch('api/state')}catch(e){return}if(!r||!r.j||r.j.hncs!==1)return;
   SRV.on=true;SRV.cf=!!r.j.cf;SRV.au=!!(r.j.cf||r.j.auth);SRV.rev=r.j.rev;
   if(r.j.data&&r.j.rev>0){SRV.base=r.j.data;srvSet(r.j.data)}else{SRV.base=null;srvQ();route()}
-  if(SRV.au){try{SRV.me=(await srvFetch('api/me')).j}catch(e){}srvMeApply()}
+  if(SRV.au){try{SRV.me=(await srvFetch('api/me')).j}catch(e){}srvMeApply();if(SRV.me&&SRV.me.role==='owner')srvFetch('api/backups').then(x=>{if(x.j&&'lastDl' in x.j){SRV.lastDl=x.j.lastDl;route()}}).catch(()=>{})}
   srvSt(true);srvTick();['pointerdown','keydown','input'].forEach(ev=>addEventListener(ev,()=>{const was=Date.now()-SRV.act>60000;SRV.act=Date.now();if(was&&SRV.cf){clearTimeout(SRV.pt);srvTick()}},{passive:true}));
+  document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('a[href^="api/backup"]');if(l&&D.me.role==='owner')setTimeout(()=>{SRV.lastDl=Date.now()},800)});
   addEventListener('focusout',()=>setTimeout(()=>{if(SRV.pend&&srvIdle()){const m=SRV.pend;SRV.pend=null;srvSet(m)}},50));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvPoll()})}
 function srvTick(){clearTimeout(SRV.pt);const iv=!SRV.cf?2500:document.hidden?60000:Date.now()-SRV.act<60000?3000:15000;SRV.pt=setTimeout(async()=>{try{await srvPoll()}finally{srvTick()}},iv)}
@@ -3480,8 +3482,8 @@ document.addEventListener('change',e=>{
   if(ed==='cost'){if(me.role!=='owner')return;const k=t.dataset.k,o=k==='item'?D.items.find(x=>x.id===t.dataset.id):TY(k).find(x=>x.id===t.dataset.id);if(!o)return;o.cost=num(t.value);LOG('Sửa giá vốn',o.name+' · '+vnd(o.cost));render();toast('Đã lưu giá vốn');return}
   if(ed&&(me.role==='owner'||me.role==='staff')){const[k0,f0]=ed.split('.');const lb=(t.getAttribute('aria-label')||(t.closest('label')&&t.closest('label').firstChild&&t.closest('label').firstChild.textContent)||(t.id&&document.querySelector('label[for="'+t.id+'"]')||{}).textContent||f0||'').trim();LOG('Sửa '+(EDL[k0]||k0),[nmOf(t.dataset.id),lb,t.type==='checkbox'?(t.checked?'bật':'tắt'):t.value].filter(Boolean).join(' · '))}
   if(a==='bkUp'){const f=t.files&&t.files[0];t.value='';if(!f||me.role!=='owner')return;f.text().then(txt=>{let o;try{o=JSON.parse(txt)}catch(x){toast('File không đọc được');return}
-    if(!okData(o)){toast('File không phải bản sao lưu của app này');return}
-    dlg(`<h2>Khôi phục dữ liệu?</h2><p>File có ${o.cus.length} khách, ${o.buys.length} giao dịch, ${o.ses.length} lượt bắn${o.cfg&&o.cfg.lastBk?`, sao lưu lúc ${hm(o.cfg.lastBk)} ngày ${fmtD(day(o.cfg.lastBk))}`:''}.</p><p class="miss">Toàn bộ dữ liệu hiện tại trên máy này sẽ bị thay bằng dữ liệu trong file.</p>`,()=>{const keep={...D.me};o.me={...o.me,uid:keep.uid,role:keep.role,phone:keep.phone,mustChg:false};D=o;save();render();toast('Đã khôi phục dữ liệu từ file')})});return}
+    if(o&&typeof o==='object'&&!o.me)o.me=JSON.parse(_J(D.me));if(!okData(o)){toast('File không phải bản sao lưu của app này');return}
+    dlg(`<h2>Khôi phục dữ liệu?</h2><p>File có ${o.cus.length} khách, ${o.buys.length} giao dịch, ${o.ses.length} lượt bắn${o.cfg&&o.cfg.lastBk?`, sao lưu lúc ${hm(o.cfg.lastBk)} ngày ${fmtD(day(o.cfg.lastBk))}`:''}.</p><p class="miss">Toàn bộ dữ liệu hiện tại ${SRV.au?'trên máy chủ (mọi máy)':'trên máy này'} sẽ bị thay bằng dữ liệu trong file.</p>${SRV.au?'<p class="meta">Dữ liệu ngay trước khi khôi phục vẫn được máy chủ giữ lại thành bản sao lưu "Trước khi khôi phục".</p>':''}`,()=>{if(SRV.au){const o2={...o};delete o2.me;srvFetch('api/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:_J({data:o2})}).then(r=>{if(r.j&&r.j.ok){toast('Đã khôi phục. Đang tải lại…');setTimeout(()=>location.reload(),700)}else toast((r.j&&r.j.err)||'Không khôi phục được')});return}const keep={...D.me};o.me={...o.me,uid:keep.uid,role:keep.role,phone:keep.phone,mustChg:false};D=o;save();render();toast('Đã khôi phục dữ liệu từ file')})});return}
   if(a==='armQ'){me.armQ=t.value.trim();render();return}
   if(a==='posFireT'){me.pos.fire=t.checked;render()}
   else if(a==='ks'){me.ks=t.value;render()}
