@@ -2,6 +2,13 @@
 
 ## 23/12/2026
 
+### Đợt 55 – Đường link riêng cho khách hàng (/khach)
+- Bản Cloudflare có thêm trang /khach: khách đăng nhập hoặc tự đăng ký (họ tên, số điện thoại, ngày sinh, mật khẩu).
+- Máy chủ chỉ gửi cho khách dữ liệu của chính khách đó (ví, lượt bắn, lịch, hóa đơn), không gửi khách khác, sổ quỹ, kho, giá vốn, số điện thoại nhân viên.
+- Khách chỉ được: đặt/hủy lịch của mình, báo đã chuyển khoản, đánh giá buổi bắn, sửa hồ sơ, đổi mật khẩu, đổi thẻ quà tặng (máy chủ kiểm tra). Không thể tự cộng gói.
+- Quầy xác nhận chuyển khoản: app tính lại giá đúng, cảnh báo nếu khách báo sai số tiền; doanh thu ghi theo giá đúng.
+- Mã QR link /khach trong Quản lý → Dữ liệu & sao lưu.
+
 ### Đợt 54 · Đường link riêng cho từng vai trò (bản Cloudflare)
 - /quanly cho quản lý, /nhanvien cho nhân viên, /hlv cho huấn luyện viên. Trang đăng nhập ghi rõ "Dành cho …".
 - Đăng nhập nhầm link hoặc gõ link của người khác: tự chuyển về link của mình. Đăng xuất quay về đúng trang đăng nhập đó.

@@ -27,6 +27,13 @@ BẮT ĐẦU DÙNG
 - Quản lý:          <địa chỉ app>/quanly
 - Nhân viên:        <địa chỉ app>/nhanvien   (in mã QR dán ở quầy)
 - Huấn luyện viên:  <địa chỉ app>/hlv
+- Khách hàng:       <địa chỉ app>/khach     (in mã QR dán ở quầy, gửi Zalo cho khách)
+  Khách tự đăng ký bằng họ tên, số điện thoại, ngày sinh, mật khẩu; hoặc nhân viên tạo tại quầy.
+  Khách CHỈ thấy ví, lượt bắn, lịch, hóa đơn của chính mình. Máy chủ không gửi dữ liệu khách
+  khác, giá vốn, sổ quỹ, kho, số điện thoại nhân viên/HLV về máy khách.
+  Khách mua gói tập luyện online: chỉ là "báo đã chuyển khoản". Gói CHỈ được cộng khi quầy mở
+  app ngân hàng thấy tiền về rồi bấm Xác nhận (Bán hàng → Khách báo đã chuyển khoản).
+  Nếu khách báo sai số tiền, app hiện cảnh báo đỏ kèm giá đúng.
   Cùng một app, cùng dữ liệu. Ai vào nhầm link được tự chuyển đúng chỗ. Quyền xem theo tài khoản.
   Mã QR từng link: Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu.
 

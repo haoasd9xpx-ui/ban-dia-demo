@@ -73,7 +73,7 @@ function findUser(D, ph) {
 const noId = A => Array.isArray(A) ? A.map(c => { if (c && c.cccd !== undefined) { const { cccd, ...r } = c; return r } return c }) : A;
 // Gửi về máy: mật khẩu (đã băm) chỉ gửi của chính người đó.
 function redact(D, s) {
-  if (!D) return D; const o = { ...D }, pw = {};
+  if (!D) return D; if (s.role === 'customer') return custView(D, s); const o = { ...D }, pw = {};
   for (const [ph, P] of Object.entries(D.pw || {})) pw[ph] = ph === s.phone ? P : { tmp: !!(P && P.tmp), set: 1 };
   o.pw = pw;
   o.cus = noId(D.cus);
@@ -93,6 +93,46 @@ function guard(srv, inc, s) {
   }
   return o;
 }
+
+// ===== KHÁCH HÀNG: chỉ thấy dữ liệu của chính mình, chỉ được làm một số việc =====
+const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+function custView(D, s) {
+  if (!D) return D; const me = s.uid, own = x => x && x.cus === me, o = {};
+  for (const [k, v] of Object.entries(D)) o[k] = Array.isArray(v) ? [] : (v && typeof v === 'object') ? {} : v;
+  for (const k of ['pk', 'guns', 'tiers', 'icats', 'types', 'albums', 'codes']) if (D[k] !== undefined) o[k] = D[k];
+  for (const k of ['cfg', 'org']) if (D[k]) o[k] = D[k];
+  o.items = (D.items || []).map(({ cost, ...r }) => r);
+  o.coaches = (D.coaches || []).map(({ phone, cut, ...r }) => r);
+  o.staff = (D.staff || []).map(x => ({ id: x.id, name: x.name, role: x.role }));
+  o.cus = noId((D.cus || []).filter(c => c.id === me || c.id === 'walkin'));
+  const B = D.buys || [], stub = [];
+  o.books = (D.books || []).map(b => { if (own(b)) return b; let h = ''; const hb = b.hire && B.find(y => y.id === b.hire); if (hb && hb.coach) { h = 'x' + b.id; stub.push({ id: h, kind: 'hlv', cus: 'x', coach: hb.coach, k: 0, used: 0, n: 0, total: 0, ts: 0 }) } return { id: b.id, cus: 'x', date: b.date, time: b.time, status: b.status, hire: h } });
+  o.buys = [...B.filter(own), ...stub];
+  o.ses = (D.ses || []).filter(own);
+  o.pend = (D.pend || []).filter(own);
+  o.gifts = (D.gifts || []).filter(g => g.buyer === me || (g.used && g.used.cus === me));
+  const ph = s.phone; o.pw = D.pw && D.pw[ph] ? { [ph]: D.pw[ph] } : {};
+  return o;
+}
+function custMerge(srv, inc, s) {
+  const me = s.uid, o = { ...srv }, mine = x => x && x.cus === me, date = v => /^\d{4}-\d{2}-\d{2}$/.test(v), time = v => /^\d{1,2}:\d{2}$/.test(v);
+  const IB = (inc.books || []).filter(mine), SB = srv.books || [];
+  o.books = SB.map(x => { if (!mine(x)) return x; const y = IB.find(z => z.id === x.id); return y && y.status === 'cancel' && x.status === 'booked' ? { ...x, status: 'cancel', cts: Date.now() } : x });
+  let nb = 0; for (const y of IB) if (!SB.some(x => x.id === y.id) && date(y.date) && time(y.time) && nb++ < 30) {
+    const hire = y.hire && (srv.buys || []).some(b => b.id === y.hire && b.cus === me && b.kind === 'hlv') ? y.hire : '';
+    o.books.push({ id: str(y.id, 40), cus: me, date: y.date, time: y.time, hire, note: str(y.note, 200), status: 'booked', ts: Date.now() });
+  }
+  const IP = (inc.pend || []).filter(mine), SP = srv.pend || [];
+  o.pend = SP.filter(x => !mine(x) || IP.some(y => y.id === x.id));
+  for (const y of IP) if (!SP.some(x => x.id === y.id) && o.pend.filter(mine).length < 10 && ((y.k === 'paid' && y.buy && y.pay && typeof y.buy === 'object') || (y.k === 'hPaid' && y.hire && y.hpay && typeof y.hire === 'object')))
+    o.pend.push({ id: str(y.id, 40), k: y.k, cus: me, buy: y.buy || null, pay: y.pay || null, hire: y.hire || null, hpay: y.hpay || null, total: Math.max(0, +y.total || 0), ref: str(y.ref, 40), ts: Date.now() });
+  const IS = inc.ses || [], c5 = v => Math.min(5, Math.max(1, Math.round(+v || 0)));
+  o.ses = (srv.ses || []).map(x => { if (!mine(x) || x.rate) return x; const y = IS.find(z => z.id === x.id); return y && y.rate && y.rate.v ? { ...x, rate: { v: c5(y.rate.v), ...(y.rate.h ? { h: c5(y.rate.h) } : {}), cm: str(y.rate.cm, 1000), ts: Date.now() } } : x });
+  const ic = (inc.cus || []).find(c => c && c.id === me);
+  o.cus = (srv.cus || []).map(x => { if (x.id !== me || !ic) return x; const r = { ...x }; for (const k of ['name', 'dob', 'addr', 'lang']) if (k in ic) r[k] = str(ic[k], 200); if ('consent' in ic) r.consent = !!ic.consent; if (!ic.pinTmp) delete r.pinTmp; return r });
+  const P = (inc.pw || {})[s.phone]; if (P && P.h && (!srv.pw || !srv.pw[s.phone] || srv.pw[s.phone].h !== P.h)) o.pw = { ...(srv.pw || {}), [s.phone]: { h: str(P.h, 40), tmp: false, fail: 0, lock: 0 } };
+  return o;
+}
 function shrink(srv, inc) {
   if (!srv) return '';
   const N = { cus: 'khách hàng', buys: 'giao dịch bán', ses: 'lượt bắn', moves: 'phiếu kho', staff: 'nhân viên', cash: 'phiếu sổ quỹ' };
@@ -104,7 +144,7 @@ function shrink(srv, inc) {
 async function dropStale(env, prev, next, keep) {
   const r = await env.DB.prepare('SELECT tok, phone, role FROM sessions').all(), del = [];
   for (const x of r.results || []) { if (x.tok === keep) continue; const u = findUser(next, x.phone), a = ((prev && prev.pw) || {})[x.phone], b = (next.pw || {})[x.phone];
-    if (!u || u.off || u.role === 'customer' || (u.role === 'owner') !== (x.role === 'owner') || (a && b && a.h !== b.h)) del.push(env.DB.prepare('DELETE FROM sessions WHERE tok=?').bind(x.tok)) }
+    if (!u || u.off || (u.role === 'owner') !== (x.role === 'owner') || (a && b && a.h !== b.h)) del.push(env.DB.prepare('DELETE FROM sessions WHERE tok=?').bind(x.tok)) }
   if (del.length) await env.DB.batch(del);
 }
 // Dữ liệu phải đúng khuôn của app (có danh sách khách, giao dịch, lượt bắn, nhân viên và một quản lý có mật khẩu).
@@ -130,15 +170,15 @@ async function tooMany(env, ip) {
   return (a && a.n >= 8) || (g && g.n >= 60);
 }
 // Mỗi vai trò một đường link riêng: /quanly, /nhanvien, /hlv (cùng một app, cùng dữ liệu)
-const PORTAL = { '/quanly': 'owner', '/nhanvien': 'staff', '/hlv': 'coach' };
-const goOf = role => role === 'owner' ? '/quanly' : role === 'coach' ? '/hlv' : '/nhanvien';
+const PORTAL = { '/quanly': 'owner', '/nhanvien': 'staff', '/hlv': 'coach', '/khach': 'customer' };
+const goOf = role => role === 'owner' ? '/quanly' : role === 'coach' ? '/hlv' : role === 'customer' ? '/khach' : '/nhanvien';
 const page = (env, req, p) => env.ASSETS.fetch(new Request(new URL(p, req.url), req));
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), ip = req.headers.get('cf-connecting-ip') || 'x';
     let p = url.pathname;
-    if (/^\/(quanly|nhanvien|hlv)\/+$/i.test(p) || /^\/(QuanLy|NhanVien|HLV|Quanly|Nhanvien|Hlv)$/.test(p)) return Response.redirect(url.origin + p.toLowerCase().replace(/\/+$/, '') + url.search, 301);
+    if (/^\/(quanly|nhanvien|hlv|khach)\/+$/i.test(p) || /^\/(QuanLy|NhanVien|HLV|Quanly|Nhanvien|Hlv|Khach)$/.test(p)) return Response.redirect(url.origin + p.toLowerCase().replace(/\/+$/, '') + url.search, 301);
     if (p.startsWith('/api/')) await migrate(env);
     const sec = { 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin', 'x-content-type-options': 'nosniff' };
 
@@ -155,13 +195,26 @@ export default {
         const u = findUser(D, ph), P = (D.pw || {})[ph];
         if (!u || !P || !eqStr(P.h, pwHash(ph, pw))) return fail('Sai số điện thoại hoặc mật khẩu.');
         if (u.off) { await logIn(env, req, ph, 0, 'tài khoản khóa'); return J({ err: 'Tài khoản đang tạm khóa, liên hệ quản lý.' }, 403) }
-        if (u.role === 'customer') return J({ err: 'Bản này dành cho quản lý, nhân viên và HLV. Khách hàng xem ví tại quầy.' }, 403);
         s = { phone: ph, role: u.role, uid: u.uid };
       }
       const tok = rnd(24), exp = Date.now() + SES_DAYS * 864e5;
       await env.DB.batch([env.DB.prepare('INSERT INTO sessions(tok,phone,role,uid,exp,at,ip,ua) VALUES(?,?,?,?,?,?,?,?)').bind(tok, s.phone, s.role, s.uid, exp, Date.now(), ip, String(req.headers.get('user-agent') || '').slice(0, 160)), env.DB.prepare('DELETE FROM sessions WHERE exp<?').bind(Date.now()), env.DB.prepare('DELETE FROM logins WHERE ts<?').bind(Date.now() - 90 * 864e5)]);
       await logIn(env, req, s.phone, 1);
       return J({ ok: 1, go: goOf(s.role) }, 200, { 'set-cookie': `hns=${tok}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SES_DAYS * 86400}` });
+    }
+    if (p === '/api/register' && req.method === 'POST') { // khách tự đăng ký
+      const t = Date.now() - 3600e3, a = await env.DB.prepare("SELECT COUNT(*) n FROM logins WHERE why='đăng ký' AND ip=? AND ts>?").bind(ip, t).first(), g = await env.DB.prepare("SELECT COUNT(*) n FROM logins WHERE why='đăng ký' AND ts>?").bind(t).first();
+      if ((a && a.n >= 5) || (g && g.n >= 60)) return J({ err: 'Đăng ký quá nhiều lần. Thử lại sau 1 giờ hoặc đăng ký tại quầy.' }, 429);
+      const b = await req.json().catch(() => ({})), ph = String(b.phone || '').replace(/\D/g, ''), name = str(b.name, 80).trim(), pw = String(b.pw || ''), dob = /^\d{4}-\d{2}-\d{2}$/.test(b.dob || '') ? b.dob : '';
+      if (!name) return J({ err: 'Nhập họ tên.' }, 400); if (ph.length < 9 || ph.length > 11) return J({ err: 'Số điện thoại chưa đúng.' }, 400);
+      if (!dob || dob > today()) return J({ err: 'Nhập ngày tháng năm sinh.' }, 400); if (pw.length < 6) return J({ err: 'Mật khẩu ít nhất 6 ký tự.' }, 400);
+      const n = await rev(env), D = n ? await loadState(env) : null; if (!D || !(D.cfg && D.cfg.real)) return J({ err: 'Trường chưa mở đăng ký online.' }, 400);
+      if (findUser(D, ph)) return J({ err: 'Số này đã có tài khoản. Quên mật khẩu thì ra quầy để được cấp lại.' }, 409);
+      const c = { id: 'c' + rnd(5), name, phone: ph, dob, unverified: true, mt: 'le', reg: Date.now(), tok: rnd(4) };
+      D.cus = [...(D.cus || []), c]; D.pw = { ...(D.pw || {}), [ph]: { h: pwHash(ph, pw), tmp: false, fail: 0, lock: 0 } };
+      await saveState(env, D, n + 1); await logIn(env, req, ph, 1, 'đăng ký');
+      const tok = rnd(24); await env.DB.prepare('INSERT INTO sessions(tok,phone,role,uid,exp,at,ip,ua) VALUES(?,?,?,?,?,?,?,?)').bind(tok, ph, 'customer', c.id, Date.now() + SES_DAYS * 864e5, Date.now(), ip, String(req.headers.get('user-agent') || '').slice(0, 160)).run();
+      return J({ ok: 1, go: '/khach' }, 200, { 'set-cookie': `hns=${tok}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SES_DAYS * 86400}` });
     }
     if (p === '/api/logout') { const t = cookie(req, 'hns'); if (t) await env.DB.prepare('DELETE FROM sessions WHERE tok=?').bind(t).run(); return J({ ok: 1 }, 200, { 'set-cookie': 'hns=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' }) }
     if (p === '/api/setup') { const n = await rev(env); return J({ empty: n === 0 }) }
@@ -179,12 +232,28 @@ export default {
     }
     if (p === '/api/me') { const D = await loadState(env), u = D && findUser(D, s.phone); return J({ phone: s.phone, role: s.role, uid: u && !u.off ? u.uid : s.uid, name: u && u.name || '', setup: s.uid === 'setup' }) }
     if (p === '/api/rev') return J({ rev: await rev(env) });
+    if (p === '/api/redeem' && req.method === 'POST' && s.role === 'customer') { // khách đổi thẻ quà tặng
+      if (await tooMany(env, ip)) return J({ err: 'Nhập sai nhiều lần. Đợi 10 phút rồi thử lại.' }, 429);
+      const b = await req.json().catch(() => ({})), k = String(b.code || '').toUpperCase().replace(/^HNGC:/, '').replace(/[^A-Z0-9]/g, '');
+      const n = await rev(env), D = await loadState(env); if (!D || !k) return J({ err: 'Mã thẻ quà tặng không đúng' }, 400);
+      const g = (D.gifts || []).find(x => x.code.replace(/-/g, '') === k || x.code.replace(/-/g, '') === 'QT' + k);
+      if (!g) { await env.DB.prepare('INSERT INTO fails(ip,ts) VALUES(?,?)').bind(ip, Date.now()).run(); return J({ err: 'Mã thẻ quà tặng không đúng' }, 404) }
+      if (g.used) return J({ err: 'Thẻ ' + g.code + ' đã được đổi' }, 409); if (g.exp < Date.now()) return J({ err: 'Thẻ ' + g.code + ' đã hết hạn' }, 409);
+      const ts = Date.now(); g.used = { cus: s.uid, ts, by: '' };
+      D.buys = [...(D.buys || []), { id: 'r' + rnd(6), cus: s.uid, giftR: g.code, n: g.n, nd: g.nd, qty: 1, gun: '', guns: [], coach: 'h0', base: 0, total: 0, ch: 'online', pay: 'Thẻ quà tặng', ts, staff: '' }];
+      await saveState(env, D, n + 1); return J({ ok: 1, n: g.n, nd: g.nd, code: g.code, rev: n + 1, data: custView(D, s) });
+    }
     if (p === '/api/info') return J({ remote: true, self: false, cf: true, url: url.origin });
     if (p === '/api/state' && req.method === 'GET') { const n = await rev(env), D = n ? await loadState(env) : null; return J({ hncs: 1, cf: 1, rev: n, data: redact(D, s) }) }
     if (p === '/api/state' && req.method === 'PUT') {
-      if (s.role === 'customer') return J({ err: 'Không có quyền' }, 403);
       const b = await req.json().catch(() => null); if (!b || !b.data || typeof b.data !== 'object') return J({ err: 'Dữ liệu sai' }, 400);
       const n = await rev(env);
+      if (s.role === 'customer') { // khách: chỉ ghép thay đổi của chính mình vào bản trên máy chủ
+        if (!n) return J({ err: 'Chưa cài đặt' }, 400);
+        const srv = await loadState(env), data = custMerge(srv, b.data, s);
+        if (JSON.stringify(data) !== JSON.stringify(srv)) { await saveState(env, data, n + 1); return J({ rev: n + 1, data: custView(data, s) }) }
+        return J({ rev: n, data: custView(srv, s) });
+      }
       if (!n && !(b.data.cfg && b.data.cfg.real)) return J({ err: 'Chưa cài đặt' }, 400);
       if (n && b.base !== n) { const D = await loadState(env); return J({ rev: n, data: redact(D, s) }, 409) }
       const srv = n ? await loadState(env) : null, data = guard(srv, b.data, s), why = shrink(srv, data), bad = badShape(data);

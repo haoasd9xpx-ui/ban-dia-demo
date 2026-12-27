@@ -22,19 +22,28 @@ button:disabled{opacity:.6}.err{color:#b91c1c;font-size:14px;margin:10px 0 0;min
 <label for="sc">Mã cài đặt</label><input id="sc" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 <div id="lg"><label for="ph">Số điện thoại</label><input id="ph" inputmode="tel" autocomplete="username" placeholder="09xx xxx xxx">
 <label for="pw">Mật khẩu</label><input id="pw" type="password" autocomplete="current-password"></div>
+<div id="rg" hidden><label for="rN">Họ và tên</label><input id="rN" autocomplete="name">
+<label for="rP">Số điện thoại</label><input id="rP" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx">
+<label for="rD">Ngày tháng năm sinh</label><input id="rD" type="date">
+<label for="rW">Mật khẩu (ít nhất 6 ký tự)</label><input id="rW" type="password" autocomplete="new-password">
+<label for="rW2">Nhập lại mật khẩu</label><input id="rW2" type="password" autocomplete="new-password"></div>
 <button id="b">Đăng nhập</button>
+<p class="lk" id="rgT" hidden></p>
 <div class="err" id="e" role="alert"></div>
 <div class="lk" id="lk"></div>
 <small>Không đăng nhập trên máy lạ hoặc máy công cộng. Đăng nhập sai 8 lần phải đợi 10 phút.</small>
 </form>
 <script>
 const $=i=>document.getElementById(i);let setup=false;
-const PT={'/quanly':['Dành cho quản lý','Quản lý đăng nhập bằng số điện thoại và mật khẩu.'],'/nhanvien':['Dành cho nhân viên','Nhân viên quầy, trạm bắn đăng nhập bằng số điện thoại và mật khẩu quản lý cấp.'],'/hlv':['Dành cho huấn luyện viên','Huấn luyện viên đăng nhập để xem lịch dạy, học viên.']},here=location.pathname.replace(/\/+$/,'').toLowerCase(),pt=PT[here];
+const PT={'/quanly':['Dành cho quản lý','Quản lý đăng nhập bằng số điện thoại và mật khẩu.'],'/nhanvien':['Dành cho nhân viên','Nhân viên quầy, trạm bắn đăng nhập bằng số điện thoại và mật khẩu quản lý cấp.'],'/hlv':['Dành cho huấn luyện viên','Huấn luyện viên đăng nhập để xem lịch dạy, học viên.'],'/khach':['Dành cho khách hàng','Xem ví đạn, mua gói tập luyện, đặt lịch bắn. Đăng nhập bằng số điện thoại và mật khẩu.']},here=location.pathname.replace(/\/+$/,'').toLowerCase(),pt=PT[here];
 if(pt){$('who').textContent=pt[0];$('who').hidden=false;$('sub').textContent=pt[1];document.title='Hà Nội Clay Shooting – '+pt[0].toLowerCase()}
+let reg=false;const rgT=$('rgT');
+if(here==='/khach'){rgT.hidden=false;const sw=()=>{reg=!reg;$('rg').hidden=!reg;$('lg').hidden=reg;$('b').textContent=reg?'Đăng ký tài khoản':'Đăng nhập';$('e').textContent='';rgT.innerHTML=reg?'Đã có tài khoản? <a href="#" id="rgA">Đăng nhập</a>':'Khách mới? <a href="#" id="rgA">Đăng ký tài khoản</a> · Quên mật khẩu: ra quầy, nhân viên đối chiếu họ tên, ngày sinh rồi cấp mã PIN mới.';$('rgA').onclick=ev=>{ev.preventDefault();sw()};(reg?$('rN'):$('ph')).focus()};reg=true;sw();$('rD').max=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 $('lk').innerHTML=Object.entries(PT).filter(([k])=>k!==here).map(([k,v])=>'<a href="'+k+'">'+v[0].replace('Dành cho ','')+'</a>').join(' · ').replace(/^/, pt?'Không phải bạn? Vào trang ':'Trang riêng: ');
-fetch('api/setup').then(r=>r.json()).then(j=>{if(j.empty){setup=true;$('su').hidden=false;$('lg').hidden=true;$('b').textContent='Bắt đầu cài đặt';$('sc').focus()}else $('ph').focus()}).catch(()=>{});
+fetch('api/setup').then(r=>r.json()).then(j=>{if(j.empty){setup=true;reg=false;$('rg').hidden=true;$('rgT').hidden=true;$('su').hidden=false;$('lg').hidden=true;$('b').textContent='Bắt đầu cài đặt';$('sc').focus()}else $('ph').focus()}).catch(()=>{});
 $('f').addEventListener('submit',async ev=>{ev.preventDefault();const b=$('b'),e=$('e');b.disabled=true;e.textContent='';
-try{const r=await fetch('api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(setup?{setup:$('sc').value}:{phone:$('ph').value,pw:$('pw').value})});
+if(reg){if($('rW').value!==$('rW2').value){e.textContent='Hai lần nhập mật khẩu chưa khớp.';b.disabled=false;return}}
+try{const r=reg?await fetch('api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('rN').value,phone:$('rP').value,dob:$('rD').value,pw:$('rW').value})}):await fetch('api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(setup?{setup:$('sc').value}:{phone:$('ph').value,pw:$('pw').value})});
 const j=await r.json().catch(()=>({}));if(r.ok){location.href=j.go||'/';return}e.textContent=j.err||'Không đăng nhập được, thử lại.'}
 catch(x){e.textContent='Không kết nối được máy chủ.'}b.disabled=false});
 </script>
