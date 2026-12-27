@@ -2,6 +2,13 @@
 
 ## 23/12/2026
 
+### Đợt 48 · Ba giao diện: điện thoại, máy tính bảng, máy tính
+- App tự nhận loại máy (kích thước màn hình và màn hình cảm ứng), không chỉ theo bề rộng cửa sổ.
+- **Máy tính**: thanh bên đầy đủ, Dashboard 3 cột (như cũ).
+- **Máy tính bảng** (đứng và ngang): thanh bên dạng biểu tượng có chữ, nút to dễ chạm, Dashboard 2 cột, "Cần chú ý" trải ngang (2 cột khi máy ngang). Trước đây máy tính bảng ngang bị dùng giao diện máy tính nên chật, đứng thì dùng giao diện điện thoại.
+- **Điện thoại**: thanh dưới cùng tông xanh than, chữ đọc rõ (trước đây chữ bị mờ); điện thoại xoay ngang dùng thanh bên biểu tượng gọn.
+- Menu tài khoản → "Giao diện": chọn tay nếu app nhận sai, chỉ áp dụng trên máy đó.
+
 ### Đợt 47 · Chỉ dùng bản Cloudflare
 - Chọn chạy thật trên Cloudflare. Thư mục `may-chu/` và `tai-ve/HNClay-MayChu.zip` giữ lại để tham khảo, không cập nhật nữa.
 - Cloudflare sao lưu mỗi giờ có thao tác (giữ 48 giờ) và bản cuối mỗi ngày (giữ 30 ngày). Trước đây bản của ngày chụp ở lần lưu đầu tiên trong ngày nên chưa có phần làm trong ngày.
