@@ -2,6 +2,10 @@
 
 ## 23/12/2026
 
+### Đợt 53 · Sửa thanh bên trái bị cụt khi cuộn
+- Bảng số liệu ẩn dưới biểu đồ (cho trình đọc màn hình) làm trang dài hơn khung, khiến thanh bên trái trôi lên khi cuộn xuống cuối. Đã sửa: thanh bên luôn kéo hết chiều cao màn hình.
+- File .bat tự bù đường dẫn hệ thống khi máy thiếu System32 / Node.js trong PATH; trien-khai.js tự hỏi đặt tên miền workers.dev.
+
 ### Đợt 52 · Kho sao lưu riêng R2 trên Cloudflare
 - Máy chủ tự chép dữ liệu sang kho R2 "hnclay-saoluu", tách khỏi cơ sở dữ liệu D1: bản mỗi ngày (giữ 1 năm) và bản cuối mỗi tháng (giữ mãi). Không cần máy tính ở quán bật.
 - Quản lý → Dữ liệu & sao lưu có thêm "Kho sao lưu riêng (R2)": xem, tải, khôi phục từng bản. Chưa bật thì hiện hướng dẫn bật.
