@@ -2,6 +2,14 @@
 
 ## 23/12/2026
 
+### Đợt 50 · Bỏ CCCD, dùng ngày tháng năm sinh
+- Hồ sơ khách không còn ô CCCD. Thông tin khách: họ tên, ngày tháng năm sinh, số điện thoại, địa chỉ.
+- Thêm ô "Bản cam kết": Tiếng Việt hoặc khách nước ngoài (song ngữ Việt – Anh). Trước đây app đoán khách nước ngoài qua số hộ chiếu.
+- Biểu mẫu in: BM-01, BM-02, BM-05, biên bản sự cố, hóa đơn bỏ dòng CCCD, thay bằng ngày sinh / số điện thoại / địa chỉ. BM-12 cột "Số CCCD" đổi thành "Số điện thoại".
+- Tìm khách theo tên, số điện thoại hoặc ngày sinh (gõ dạng 15/07/1992).
+- Xác minh tài khoản online và cấp lại mã PIN: đối chiếu họ tên, ngày sinh với số điện thoại.
+- Dữ liệu cũ: app và máy chủ tự xóa số CCCD đã lưu (khách có số hộ chiếu được chuyển sang bản cam kết song ngữ). Bản sao lưu cũ trên Cloudflare tự hết hạn sau 30 ngày.
+
 ### Đợt 49 · Bảo vệ dữ liệu nhiều lớp (bản Cloudflare)
 - File mới `2-SAO-LUU-VA-CUU-HO.bat`: tải bản sao lưu về máy tính; bật tự tải mỗi ngày lúc 22:41 (giữ 120 bản, chọn được thư mục Google Drive / OneDrive); quay lại bản app trước khi web lỗi sau cập nhật; khôi phục cơ sở dữ liệu về một thời điểm (Cloudflare Time Travel), luôn tải bản hiện tại về trước.
 - Mỗi lần cập nhật app bằng `1-DUA-LEN-CLOUDFLARE.bat` tự tải một bản sao lưu về máy trước.

@@ -46,28 +46,27 @@ function findUser(D, ph) {
   const c = (D.cus || []).find(x => x.phone === ph && x.id !== 'walkin'); if (c) return { role: 'customer', uid: c.id, name: c.name };
   return null;
 }
-const maskId = v => { v = String(v || ''); return v.length > 4 ? '*'.repeat(v.length - 4) + v.slice(-4) : v };
-const isMasked = v => /^\*+[^*]{0,4}$/.test(String(v || ''));
-// Gửi về máy: mật khẩu (đã băm) chỉ gửi của chính người đó; không phải quản lý thì CCCD khách bị che.
+// App không lưu CCCD: xóa nếu còn sót trong dữ liệu cũ.
+const noId = A => Array.isArray(A) ? A.map(c => { if (c && c.cccd !== undefined) { const { cccd, ...r } = c; return r } return c }) : A;
+// Gửi về máy: mật khẩu (đã băm) chỉ gửi của chính người đó.
 function redact(D, s) {
   if (!D) return D; const o = { ...D }, pw = {};
   for (const [ph, P] of Object.entries(D.pw || {})) pw[ph] = ph === s.phone ? P : { tmp: !!(P && P.tmp), set: 1 };
   o.pw = pw;
-  if (s.role !== 'owner') o.cus = (D.cus || []).map(c => c && c.cccd ? { ...c, cccd: maskId(c.cccd) } : c);
+  o.cus = noId(D.cus);
   return o;
 }
-// Nhận từ máy: giữ mật khẩu của máy chủ nếu bản gửi lên không có mã băm; phục hồi CCCD bị che;
+// Nhận từ máy: giữ mật khẩu của máy chủ nếu bản gửi lên không có mã băm; bỏ CCCD nếu còn sót;
 // không phải quản lý thì không đổi được nhân viên, mật khẩu người khác, chế độ dùng thật, không xóa được khách.
 function guard(srv, inc, s) {
-  const o = { ...inc }; if (!srv) return o;
+  const o = { ...inc, cus: noId(inc.cus) }; if (!srv) return o;
   const pw = { ...(srv.pw || {}) };
   for (const [ph, P] of Object.entries(inc.pw || {})) { if (!P || !P.h) continue; if (s.role !== 'owner' && ph !== s.phone) continue; pw[ph] = P }
   o.pw = pw;
-  const sc = new Map((srv.cus || []).map(c => [c.id, c]));
-  if (Array.isArray(inc.cus)) o.cus = inc.cus.map(c => c && isMasked(c.cccd) ? { ...c, cccd: (sc.get(c.id) || {}).cccd || '' } : c);
+  o.cus = noId(inc.cus);
   if (s.role !== 'owner') {
     o.staff = srv.staff; o.cfg = { ...(inc.cfg || {}), real: (srv.cfg || {}).real };
-    const ids = new Set((o.cus || []).map(c => c.id)); o.cus = [...(o.cus || []), ...(srv.cus || []).filter(c => !ids.has(c.id))];
+    const ids = new Set((o.cus || []).map(c => c.id)); o.cus = noId([...(o.cus || []), ...(srv.cus || []).filter(c => !ids.has(c.id))]);
   }
   return o;
 }
@@ -166,7 +165,6 @@ export default {
       }
       return J({ rev: n + 1 });
     }
-    if (p === '/api/cccd' && s.role !== 'customer') { const D = await loadState(env), c = D && (D.cus || []).find(x => x.id === url.searchParams.get('id')); return c ? J({ cccd: c.cccd || '' }) : J({ err: 'Không có khách này' }, 404) }
     if (p === '/api/sessions' && s.role === 'owner') {
       const D = await loadState(env), r = await env.DB.prepare('SELECT * FROM sessions WHERE exp>? ORDER BY at DESC').bind(Date.now()).all(), lg = await env.DB.prepare('SELECT * FROM logins ORDER BY ts DESC LIMIT 60').all();
       const list = await Promise.all((r.results || []).map(async x => { const u = findUser(D, x.phone); return { id: await sid(x.tok), me: x.tok === s.tok, phone: x.phone, name: u && u.name || x.phone, role: x.role, at: x.at, last: x.at, ip: x.ip, ua: x.ua } }));
@@ -181,7 +179,7 @@ export default {
       const b = await req.json().catch(() => ({}));
       let data = b.data && typeof b.data === 'object' ? b.data : null;   // khôi phục từ file trên máy
       if (!data) { const r = await env.DB.prepare('SELECT part FROM backups WHERE d=? ORDER BY i').bind(String(b.d || '')).all(), txt = (r.results || []).map(x => x.part).join(''); if (!txt) return J({ err: 'Không có bản sao lưu này' }, 404); data = JSON.parse(txt) }
-      delete data.me;
+      delete data.me; data.cus = noId(data.cus);
       const bad = badShape(data); if (bad) return J({ err: bad }, 400);
       const n = await rev(env), prev = await loadState(env);
       if (prev) { const P = split(JSON.stringify(prev)), k = 'kp-' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); await env.DB.batch(P.map((x, i) => env.DB.prepare('INSERT OR REPLACE INTO backups(d,i,part) VALUES(?,?,?)').bind(k, i, x))) }

@@ -57,16 +57,16 @@ KHI CÓ SỰ CỐ
   mới nhất trong thư mục sao lưu trên máy.
 - Mất mạng ở quán: màn hình đang mở vẫn dùng được, dữ liệu tạm lưu trên máy đó và tự gửi lên
   khi có mạng lại. Đừng bấm tải lại trang (F5) khi đang mất mạng.
-- Thư mục sao lưu có thông tin khách: chỉ để trên máy và Drive của chính anh/chị.
+- Thư mục sao lưu có thông tin khách (họ tên, ngày sinh, số điện thoại): chỉ để trên máy và Drive của chính anh/chị.
 
 BẢO MẬT
 - Chỉ quản lý, nhân viên, HLV đăng nhập được. Khách hàng không đăng nhập bản này.
 - Nhân viên không nhận được mật khẩu của người khác, không tự đổi được quyền hay danh sách nhân viên.
 - Đăng nhập sai 8 lần phải đợi 10 phút. Đăng nhập giữ 30 ngày trên mỗi máy; bấm Đăng xuất khi dùng máy lạ.
-- Nhân viên, HLV chỉ thấy số CCCD đã che (4 số cuối). Số đầy đủ chỉ hiện trên phiếu in BM-01 / BM-12.
+- App KHÔNG lưu số CCCD. Hồ sơ khách gồm họ tên, ngày sinh, số điện thoại, địa chỉ. Máy chủ tự xóa CCCD nếu còn sót trong dữ liệu cũ.
 - Mất điện thoại / nhân viên nghỉ: Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu → "Máy đang đăng nhập" → Đăng xuất máy đó. Ở đó có nhật ký đăng nhập (ai vào, ai nhập sai).
 - Đổi mật khẩu hoặc xóa tài khoản cũng tự đăng xuất mọi máy của người đó.
 
 LƯU Ý
 - Bản miễn phí có giới hạn lượt dùng mỗi ngày; với một trường bắn thì dư. App tự hỏi máy chủ thưa hơn khi không ai thao tác để tiết kiệm.
-- Dữ liệu (kể cả CCCD khách) nằm trên máy chủ Cloudflare. Nên hỏi luật sư về quy định bảo vệ dữ liệu cá nhân trước khi dùng thật.
+- Dữ liệu khách (họ tên, ngày sinh, số điện thoại, địa chỉ) nằm trên máy chủ Cloudflare. Nên hỏi luật sư về quy định bảo vệ dữ liệu cá nhân trước khi dùng thật.
