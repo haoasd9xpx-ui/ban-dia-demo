@@ -1,3 +1,8 @@
 out/
 node_modules/
 package-lock.json
+*.png
+*.xlsx
+*.pdf
+/*.json
+!package.json

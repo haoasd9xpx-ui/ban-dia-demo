@@ -10,13 +10,13 @@ const files = fs.readdirSync(__dirname).filter(f => f.endsWith('.t.js') && (!onl
   .flatMap(f => f === '01-bam-moi-nut.t.js' ? CLICK.map(a => ({ f, a: a.map(String), name: f + ' ' + a.join(' ') })) : [{ f, a: [], name: f }]);
 const bad = out => /ERR \[\s*['"]/.test(out) || /VẤN ĐỀ \([1-9]/.test(out) || /lỗi [1-9]\d*/.test(out) || /(TypeError|ReferenceError|TimeoutError|SyntaxError)/.test(out);
 const run = ({ f, a, name }) => new Promise(res => {
-  const t0 = Date.now(), p = spawn(process.execPath, [path.join(__dirname, f), ...a], { cwd: __dirname }); let out = '';
+  const t0 = Date.now(), p = spawn(process.execPath, [path.join(__dirname, f), ...a], { cwd: path.join(__dirname, 'out') }); let out = '';
   p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
   const k = setTimeout(() => { out += '\n(quá thời gian)'; p.kill('SIGKILL') }, LONG[f] || 180e3);
   p.on('close', code => { clearTimeout(k); res({ f: name, ok: code === 0 && !bad(out), s: ((Date.now() - t0) / 1000).toFixed(0), out }) });
 });
 (async () => {
-  fs.mkdirSync(path.join(__dirname, 'out'), { recursive: true });
+  fs.mkdirSync(path.join(__dirname, 'out', 'ui'), { recursive: true });
   const R = [], N = 3, q = [...files];
   await Promise.all(Array.from({ length: N }, async () => { while (q.length) { const f = q.shift(); const r = await run(f); R.push(r); console.log((r.ok ? 'ĐẠT  ' : 'LỖI  ') + r.f + ' (' + r.s + 's)') } }));
   const fail = R.filter(r => !r.ok);
