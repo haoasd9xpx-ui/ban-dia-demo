@@ -89,7 +89,8 @@ function guard(srv, inc, s) {
   o.cus = noId(inc.cus);
   if (s.role !== 'owner') {
     o.staff = srv.staff; o.cfg = { ...(inc.cfg || {}), real: (srv.cfg || {}).real };
-    if (srv.einv || inc.einv) o.einv = srv.einv; // chỉ quản lý sửa cài đặt hóa đơn điện tử
+    if (srv.einv || inc.einv) o.einv = srv.einv;
+    { const sb = (srv.cfg || {}).bank; if (sb) o.cfg.bank = sb; else delete o.cfg.bank } // chỉ quản lý đổi tài khoản nhận tiền // chỉ quản lý sửa cài đặt hóa đơn điện tử
     const ids = new Set((o.cus || []).map(c => c.id)); o.cus = noId([...(o.cus || []), ...(srv.cus || []).filter(c => !ids.has(c.id))]);
   }
   return o;

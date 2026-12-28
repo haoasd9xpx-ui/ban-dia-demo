@@ -37,6 +37,18 @@ BẮT ĐẦU DÙNG
   Cùng một app, cùng dữ liệu. Ai vào nhầm link được tự chuyển đúng chỗ. Quyền xem theo tài khoản.
   Mã QR từng link: Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu.
 
+CHUYỂN KHOẢN CÓ MÃ ĐỐI SOÁT + VIETQR
+- Cài 1 lần: Quản lý → Báo cáo & doanh thu → Chuyển khoản & đối soát → chọn ngân hàng, số tài khoản,
+  tên chủ tài khoản → Lưu. MỞ APP NGÂN HÀNG QUÉT THỬ mã QR 10.000 đ hiện ra: thấy đúng tên chủ tài khoản,
+  số tiền, nội dung HNCTEST01 là được (không cần chuyển). Chỉ quản lý đổi được tài khoản này.
+- Mỗi đơn online (và mỗi lần chọn "Chuyển khoản" ở quầy) app tạo 1 mã riêng dạng HNC + 6 ký tự,
+  mã VietQR có sẵn số tiền + nội dung. Khách quét là app ngân hàng điền sẵn hết.
+- Đối soát: mở sao kê / tin nhắn báo tiền về, chép nội dung dán vào ô "Tra mã chuyển khoản"
+  (ở Bán hàng khi có khách chờ, hoặc ở tab Chuyển khoản & đối soát). App cho biết mã đó của ai,
+  bao nhiêu tiền, đang chờ / đã cộng / đã từ chối. Dán nhiều dòng một lúc cũng được.
+- Mã được lưu vào giao dịch và in trên phiếu thu ("Mã CK"), sau này tra lại lúc nào cũng được.
+- Khách ghi sai nội dung: tìm theo số tiền và giờ chuyển ở danh sách "Khách báo đã chuyển khoản".
+
 HÓA ĐƠN ĐIỆN TỬ VIETTEL (S-INVOICE) – ĐÃ LÀM SẴN, BẬT KHI CẦN
 Chỗ cài: Quản lý → Báo cáo & doanh thu → Hóa đơn điện tử.
 Cần chuẩn bị với Viettel trước:

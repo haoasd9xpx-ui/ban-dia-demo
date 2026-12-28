@@ -2,6 +2,13 @@
 
 ## 23/12/2026
 
+### Đợt 57 – Mã chuyển khoản riêng + VietQR thật + tra mã từ sao kê
+- Mỗi đơn online và mỗi lần chuyển khoản tại quầy có mã riêng HNC + 6 ký tự (không trùng, bỏ ký tự dễ nhầm O/0, I/1).
+- Mã VietQR thật (chuẩn NAPAS) tạo ngay trong app: có sẵn ngân hàng, số tài khoản, số tiền, nội dung.
+- Quản lý → Báo cáo & doanh thu → Chuyển khoản & đối soát: cài tài khoản nhận tiền (chỉ quản lý, máy chủ chặn người khác đổi), QR thử 10.000 đ, tra mã, danh sách mã 30 ngày.
+- Ô "Tra mã chuyển khoản": dán sao kê/tin nhắn ngân hàng (nhiều dòng, mã bị tách vẫn nhận) → biết ngay mã của ai, đang chờ/đã cộng/đã từ chối, bấm Xác nhận ngay tại đó.
+- Mã lưu vào giao dịch, in trên phiếu thu ("Mã CK"); lưu cả các khoản đã từ chối.
+
 ### Đợt 56 – Hóa đơn điện tử Viettel S-Invoice (làm sẵn, bật khi cần)
 - Quản lý → Báo cáo & doanh thu → Hóa đơn điện tử: cài mã số thuế, mẫu số, ký hiệu, thuế suất, loại hóa đơn, cách gửi (nháp / phát hành ngay), địa chỉ API; danh sách phiếu thu 60 ngày lọc Chưa xuất / Nháp / Đã xuất.
 - Bán xong có nút "Xuất hóa đơn điện tử"; khách cá nhân hoặc công ty (MST, tên đơn vị, địa chỉ, email, nhớ cho lần sau); tách giá đã gồm thuế thành tiền chưa thuế + thuế.
