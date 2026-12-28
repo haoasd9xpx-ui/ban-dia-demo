@@ -2,6 +2,13 @@
 
 ## 23/12/2026
 
+### Đợt 56 – Hóa đơn điện tử Viettel S-Invoice (làm sẵn, bật khi cần)
+- Quản lý → Báo cáo & doanh thu → Hóa đơn điện tử: cài mã số thuế, mẫu số, ký hiệu, thuế suất, loại hóa đơn, cách gửi (nháp / phát hành ngay), địa chỉ API; danh sách phiếu thu 60 ngày lọc Chưa xuất / Nháp / Đã xuất.
+- Bán xong có nút "Xuất hóa đơn điện tử"; khách cá nhân hoặc công ty (MST, tên đơn vị, địa chỉ, email, nhớ cho lần sau); tách giá đã gồm thuế thành tiền chưa thuế + thuế.
+- Bản Cloudflare: tài khoản API Viettel chỉ lưu trên máy chủ; máy chủ kiểm số tiền khớp phiếu thu, mỗi phiếu một hóa đơn, chỉ gửi tới *.viettel.vn, chỉ quản lý sửa cài đặt; tải PDF hóa đơn.
+- Phiếu thu in ra ghi số hóa đơn; phiếu đã xuất hóa đơn không hủy được trong app.
+- Bản demo chỉ giả lập. Đã chạy lại test toàn app: mọi màn hình, mọi nút, 4 vai trò, 3 cỡ màn hình, không lỗi.
+
 ### Đợt 55 – Đường link riêng cho khách hàng (/khach)
 - Bản Cloudflare có thêm trang /khach: khách đăng nhập hoặc tự đăng ký (họ tên, số điện thoại, ngày sinh, mật khẩu).
 - Máy chủ chỉ gửi cho khách dữ liệu của chính khách đó (ví, lượt bắn, lịch, hóa đơn), không gửi khách khác, sổ quỹ, kho, giá vốn, số điện thoại nhân viên.

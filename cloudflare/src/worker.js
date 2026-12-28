@@ -89,6 +89,7 @@ function guard(srv, inc, s) {
   o.cus = noId(inc.cus);
   if (s.role !== 'owner') {
     o.staff = srv.staff; o.cfg = { ...(inc.cfg || {}), real: (srv.cfg || {}).real };
+    if (srv.einv || inc.einv) o.einv = srv.einv; // chỉ quản lý sửa cài đặt hóa đơn điện tử
     const ids = new Set((o.cus || []).map(c => c.id)); o.cus = noId([...(o.cus || []), ...(srv.cus || []).filter(c => !ids.has(c.id))]);
   }
   return o;
@@ -132,6 +133,55 @@ function custMerge(srv, inc, s) {
   o.cus = (srv.cus || []).map(x => { if (x.id !== me || !ic) return x; const r = { ...x }; for (const k of ['name', 'dob', 'addr', 'lang']) if (k in ic) r[k] = str(ic[k], 200); if ('consent' in ic) r.consent = !!ic.consent; if (!ic.pinTmp) delete r.pinTmp; return r });
   const P = (inc.pw || {})[s.phone]; if (P && P.h && (!srv.pw || !srv.pw[s.phone] || srv.pw[s.phone].h !== P.h)) o.pw = { ...(srv.pw || {}), [s.phone]: { h: str(P.h, 40), tmp: false, fail: 0, lock: 0 } };
   return o;
+}
+
+// ===== HÓA ĐƠN ĐIỆN TỬ VIETTEL S-INVOICE =====
+// Tài khoản API chỉ nằm ở bảng meta (khóa einv_sec), không nằm trong dữ liệu app, không gửi về máy nào.
+const setMeta = (env, k, v) => env.DB.prepare('INSERT INTO meta(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k, v).run();
+const evBase = (u, env) => { try { if (env && env.EINV_TEST_BASE && u === env.EINV_TEST_BASE) return u; const x = new URL(u || 'https://api-vinvoice.viettel.vn'); return x.protocol === 'https:' && /(^|\.)viettel\.vn$/.test(x.hostname) ? x.origin : null } catch (e) { return null } };
+async function evLogin(env, base) {
+  const sec = JSON.parse(await getMeta(env, 'einv_sec') || 'null'); if (!sec) throw new Error('Chưa nhập tài khoản API Viettel (Quản lý → Hóa đơn điện tử).');
+  const r = await fetch(base + '/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: sec.user, password: sec.pass }) });
+  const j = await r.json().catch(() => null); if (!r.ok || !j || !j.access_token) throw new Error('Viettel từ chối đăng nhập API' + (j && (j.message || j.error_description || j.description) ? ': ' + (j.message || j.error_description || j.description) : ' (kiểm tra tên đăng nhập, mật khẩu, quyền API).'));
+  return j.access_token;
+}
+async function evCall(base, tok, path, body) {
+  const r = await fetch(base + '/services/einvoiceapplication/api/InvoiceAPI/' + path, { method: 'POST', headers: { 'content-type': 'application/json', cookie: 'access_token=' + tok, authorization: 'Bearer ' + tok }, body: JSON.stringify(body) });
+  const t = await r.text(); let j = null; try { j = JSON.parse(t) } catch (e) { }
+  if (!r.ok || !j || j.errorCode) throw new Error('Viettel báo lỗi' + (j && (j.description || j.errorCode || j.message) ? ': ' + [j.errorCode, j.description || j.message].filter(Boolean).join(' – ') : ' (HTTP ' + r.status + ')'));
+  return j;
+}
+async function einv(env, req, p, s) {
+  const isO = s.role === 'owner', isS = isO || s.role === 'staff';
+  if (p === '/api/einv/status' && isS) { const sec = JSON.parse(await getMeta(env, 'einv_sec') || 'null'); return J({ has: !!sec, user: isO && sec ? sec.user : '' }) }
+  if (req.method !== 'POST') return J({ err: 'Sai phương thức' }, 405);
+  const b = await req.json().catch(() => ({})), D = await loadState(env), C = (D && D.einv) || {};
+  if (p === '/api/einv/setup' && isO) { const user = String(b.user || '').trim().slice(0, 100), pass = String(b.pass || '').slice(0, 200); if (!user || !pass) return J({ err: 'Thiếu tên đăng nhập hoặc mật khẩu' }, 400); await setMeta(env, 'einv_sec', JSON.stringify({ user, pass, ts: Date.now() })); return J({ ok: 1 }) }
+  const base = evBase(C.url, env); if (!base) return J({ err: 'Địa chỉ API phải là https://…viettel.vn' }, 400);
+  try {
+    if (p === '/api/einv/test' && isO) { await evLogin(env, base); return J({ ok: 1 }) }
+    if (p === '/api/einv/pdf' && isS) {
+      const tok = await evLogin(env, base), j = await evCall(base, tok, 'InvoiceUtilsWS/getInvoiceRepresentationFile', { supplierTaxCode: C.mst, invoiceNo: String(b.no || ''), templateCode: String(b.tpl || C.tpl), transactionUuid: String(b.uuid || ''), fileType: 'PDF' });
+      if (!j.fileToBytes) return J({ err: 'Viettel không trả file PDF' }, 502);
+      const bin = Uint8Array.from(atob(j.fileToBytes), c => c.charCodeAt(0));
+      return new Response(bin, { headers: { 'content-type': 'application/pdf', 'content-disposition': 'attachment; filename="' + String(j.fileName || 'hoa-don.pdf').replace(/[^\w.-]/g, '_') + '"', 'cache-control': 'no-store' } });
+    }
+    if (p === '/api/einv/send' && isS) {
+      if (!C.on) return J({ err: 'Chưa bật hóa đơn điện tử' }, 400); if (!C.mst || !C.tpl || !C.ser) return J({ err: 'Thiếu mã số thuế, mẫu số hoặc ký hiệu' }, 400);
+      const [ts, cu] = String(b.key || '').split('|'), B = (D.buys || []).filter(x => String(x.ts) === ts && x.cus === cu); if (!B.length) return J({ err: 'Không thấy phiếu thu này trên máy chủ (đợi đồng bộ vài giây rồi thử lại)' }, 404);
+      const done = B.find(x => x.einv && !x.einv.draft && !x.einv.sim); if (done) return J({ err: 'Phiếu này đã xuất hóa đơn số ' + done.einv.no }, 409);
+      const pl = b.payload || {}, g = pl.generalInvoiceInfo || {}, sm = pl.summarizeInfo || {}, tot = B.reduce((a, x) => a + (+x.total > 0 ? +x.total : 0), 0);
+      if (!/^[0-9a-f-]{36}$/.test(g.transactionUuid || '')) return J({ err: 'Mã giao dịch sai' }, 400);
+      if (g.templateCode !== C.tpl || g.invoiceSeries !== C.ser) return J({ err: 'Mẫu số/ký hiệu không khớp cài đặt' }, 400);
+      if (Math.round(+sm.totalAmountWithTax) !== tot || !Array.isArray(pl.itemInfo) || !pl.itemInfo.length) return J({ err: 'Số tiền hóa đơn không khớp phiếu thu (' + tot + ' đ)' }, 400);
+      const mk = 'einv:' + g.transactionUuid, old = JSON.parse(await getMeta(env, mk) || 'null'); if (old && !old.draft) return J({ ok: 1, result: old.result, again: 1 });
+      const draft = C.mode !== 'ph', tok = await evLogin(env, base);
+      const j = await evCall(base, tok, 'InvoiceWS/' + (draft ? 'createOrUpdateInvoiceDraft/' : 'createInvoice/') + encodeURIComponent(C.mst), pl);
+      const result = j.result || {}; await setMeta(env, mk, JSON.stringify({ draft, result, ts: Date.now(), by: s.uid, key: b.key, total: tot }));
+      return J({ ok: 1, result });
+    }
+  } catch (e) { return J({ err: String(e && e.message || e).slice(0, 400) }, 502) }
+  return J({ err: 'Không có quyền' }, 403);
 }
 function shrink(srv, inc) {
   if (!srv) return '';
@@ -232,6 +282,7 @@ export default {
     }
     if (p === '/api/me') { const D = await loadState(env), u = D && findUser(D, s.phone); return J({ phone: s.phone, role: s.role, uid: u && !u.off ? u.uid : s.uid, name: u && u.name || '', setup: s.uid === 'setup' }) }
     if (p === '/api/rev') return J({ rev: await rev(env) });
+    if (p.startsWith('/api/einv/')) return einv(env, req, p, s);
     if (p === '/api/redeem' && req.method === 'POST' && s.role === 'customer') { // khách đổi thẻ quà tặng
       if (await tooMany(env, ip)) return J({ err: 'Nhập sai nhiều lần. Đợi 10 phút rồi thử lại.' }, 429);
       const b = await req.json().catch(() => ({})), k = String(b.code || '').toUpperCase().replace(/^HNGC:/, '').replace(/[^A-Z0-9]/g, '');

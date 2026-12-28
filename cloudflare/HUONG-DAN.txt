@@ -37,6 +37,30 @@ BẮT ĐẦU DÙNG
   Cùng một app, cùng dữ liệu. Ai vào nhầm link được tự chuyển đúng chỗ. Quyền xem theo tài khoản.
   Mã QR từng link: Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu.
 
+HÓA ĐƠN ĐIỆN TỬ VIETTEL (S-INVOICE) – ĐÃ LÀM SẴN, BẬT KHI CẦN
+Chỗ cài: Quản lý → Báo cáo & doanh thu → Hóa đơn điện tử.
+Cần chuẩn bị với Viettel trước:
+  1. Hợp đồng Viettel S-Invoice + đăng ký hóa đơn điện tử với thuế (Viettel thường làm giúp).
+  2. Chữ ký số loại KÝ TỪ XA (HSM / Viettel SmartCA) gắn vào tài khoản S-Invoice.
+     USB Token cắm máy thì chỉ dùng được chế độ "Gửi nháp" (ký và phát hành trên web Viettel).
+  3. Tài khoản API (tên đăng nhập + mật khẩu) và địa chỉ API do Viettel cấp.
+  4. Mẫu số (vd 1/001) và ký hiệu (vd C26TAA) đang dùng trên S-Invoice.
+  5. Hỏi kế toán: loại hóa đơn (GTGT hay bán hàng) và thuế suất. Giá bán trong app coi là ĐÃ GỒM THUẾ.
+Cách bật:
+  - Điền mã số thuế, mẫu số, ký hiệu, thuế suất, chọn "Gửi nháp", tích "Bật", bấm Lưu.
+  - Ô "Tài khoản API Viettel": nhập tên đăng nhập, mật khẩu, bấm Lưu, rồi "Kiểm tra kết nối".
+    Mật khẩu chỉ nằm trên máy chủ Cloudflare, không gửi về máy nhân viên, không có trong file sao lưu.
+  - Chạy thử "Gửi nháp" vài ngày, đối chiếu trên web Viettel. Ổn rồi mới đổi "Phát hành ngay".
+Dùng hằng ngày:
+  - Bán xong, bấm "Xuất hóa đơn điện tử" ngay dưới "In phiếu thu"; hoặc vào tab Hóa đơn điện tử,
+    lọc "Chưa xuất" để xuất bù trong ngày. Khách công ty: chọn Công ty, nhập MST, tên đơn vị, địa chỉ, email.
+    Thông tin công ty được nhớ cho lần sau.
+  - Đã xuất thì: tải PDF, phiếu thu in ra ghi số hóa đơn, app KHÔNG cho hủy phiếu thu đó
+    (phải lập hóa đơn điều chỉnh/thay thế trên web Viettel).
+  - Máy chủ tự kiểm: số tiền hóa đơn phải đúng bằng phiếu thu, mỗi phiếu chỉ xuất 1 lần,
+    chỉ quản lý sửa được cài đặt, chỉ gửi tới địa chỉ *.viettel.vn.
+  - Bản demo trên máy chỉ GIẢ LẬP, không gửi Viettel.
+
 CẬP NHẬT APP SAU NÀY
 - Chép file index.html mới vào thư mục "public" (đè file cũ), rồi bấm đúp lại "1-DUA-LEN-CLOUDFLARE.bat".
   Dữ liệu không bị mất.
