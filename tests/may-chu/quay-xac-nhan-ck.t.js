@@ -1,0 +1,14 @@
+require('fs').mkdirSync(__dirname+'/out',{recursive:true});
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const E=[];const U='http://localhost:8788';
+const q=await b.newPage({viewport:{width:1280,height:900}});q.setDefaultTimeout(8000);q.on('pageerror',e=>E.push(e.message));
+await q.goto(U+'/quanly');await q.fill('#ph','0988123456');await q.fill('#pw','matkhau123');await q.click('#b');await q.waitForTimeout(3000);
+await q.evaluate(()=>location.hash='ban');await q.waitForTimeout(800);
+const n0=await q.locator('[data-a=pdOk]').count();await q.evaluate(()=>{});console.log('nút xác nhận:',n0);
+const id=await q.locator('[data-a=pdOk]').first().getAttribute('data-id');const cusId=await q.evaluate(i=>JSON.parse(localStorage.getItem('ban-dia-demo-v15')).pend.find(x=>x.id===i).cus,id);
+await q.locator('[data-a=pdOk]').first().click();await q.waitForTimeout(500);await q.click('#dOk');await q.waitForTimeout(3000);
+const cust=await q.evaluate(c=>{const o=JSON.parse(localStorage.getItem('ban-dia-demo-v15'));return [o.pend.length,o.buys.filter(x=>x.cus===c).map(x=>x.n)]},cusId);console.log('sau xác nhận: pend',cust[0],'buys của khách',JSON.stringify(cust[1]));
+const k=await b.newPage({viewport:{width:390,height:844}});
+const ph=await q.evaluate(c=>JSON.parse(localStorage.getItem('ban-dia-demo-v15')).cus.find(x=>x.id===c).phone,cusId);
+await k.goto(U+'/khach');await k.fill('#ph',ph);await k.fill('#pw','abc123');await k.click('#b');await k.waitForTimeout(3000);
+console.log('khách thấy ví:',(await k.innerText('main')).replace(/\s+/g,' ').slice(0,120));await k.screenshot({path:(__dirname+'/out/k-vi.png')});
+console.log('ERR',E);await b.close()})();

@@ -1058,7 +1058,7 @@ function ledger(id){const L=[];
   L.sort((a,b)=>a.ts-b.ts);let r=0,rd=0;L.forEach(x=>{r+=x.d;rd+=x.dd;x.bal=r;x.balD=rd});return L.reverse()}
 const sg=x=>(x>0?'+':'')+x;
 const ledgerRows=(L,n)=>`<div class="lst" style="margin:8px 0">${L.slice(0,n).map(x=>lrow(x.d+x.dd>0?'+':'−',x.d+x.dd>0?'g':'o',esc(x.t),`${dmy(x.ts)} ${hm(x.ts)} · ${esc(x.m)} · còn ${x.bal} viên, ${x.balD} đĩa`,'',`${sg(x.d)}<small> viên</small><br>${sg(x.dd)}<small> đĩa</small>`,x.d+x.dd<0?'neg':'pos')).join('')}</div>`;
-const ledgerRowsOld=(L,n)=>`<table class="stack led"><thead><tr><th>Thời gian</th><th>Nội dung</th><th class="n">Cộng / trừ</th><th class="n">Còn</th></tr></thead><tbody>${L.slice(0,n).map(x=>`<tr><td>${dmy(x.ts)} ${hm(x.ts)}</td><td>${esc(x.t)}<br><small class="meta">${esc(x.m)}</small></td><td class="n ${x.d<0?'neg':'pos'}">${x.d>0?'+':''}${x.d}</td><td class="n"><b>${x.bal}</b></td></tr>`).join('')}</tbody></table>`;
+
 const _ix={b:null,bn:-1,s:null,sn:-1,bm:null,sm:null};
 function BC(id){if(_ix.b!==D.buys||_ix.bn!==D.buys.length){_ix.bm=new Map();D.buys.forEach(x=>{let a=_ix.bm.get(x.cus);if(!a)_ix.bm.set(x.cus,a=[]);a.push(x)});_ix.b=D.buys;_ix.bn=D.buys.length}return _ix.bm.get(id)||[]}
 function SC(id){if(_ix.s!==D.ses||_ix.sn!==D.ses.length){_ix.sm=new Map();D.ses.forEach(x=>{let a=_ix.sm.get(x.cus);if(!a)_ix.sm.set(x.cus,a=[]);a.push(x)});_ix.s=D.ses;_ix.sn=D.ses.length}return _ix.sm.get(id)||[]}
@@ -1084,7 +1084,7 @@ const hirePer=hx=>Math.round((hx.total??hx.base??0)/Math.max(1,hx.k||1));
 const cShareOf=(h,hx)=>Math.max(0,(hx?hirePer(hx):(h.price||0))-(h.cut||0));
 function cEarn(hx){const h=coach(hx.coach);if(!h.price)return;if(!D.cw)D.cw=[];D.cw.push({id:uid(),coach:h.id,t:'earn',amt:cShareOf(h,hx),price:hirePer(hx),cus:hx.cus,hire:hx.id,ts:Date.now(),by:meName()})}
 function cwTable(id,lim){const L=cwOf(id).slice(0,lim||1e9);return L.length?`<div class="cwl">${L.map(x=>`<div class="cwr"><div><b>${CWT[x.t]}${x.t==='earn'?' · '+esc(cus(x.cus).name):''}</b>${x.t==='earn'&&x.price?`<small>khách trả ${vnd(x.price)}/buổi</small><br>`:''}<small>${dmy(x.ts)} ${hm(x.ts)}${x.pay?' · '+esc(x.pay):''}${x.by?' · '+esc(x.by):''}${x.note?' · '+esc(x.note):''}</small></div><span class="${cwSg(x)<0?'cwm':'cwp'}">${cwSg(x)<0?'−':'+'}${vnd(x.amt)}</span>${x.t==='pay'&&D.me.role==='owner'?`<button type="button" class="sm" data-a="pfOpen" data-f="pc" data-cw="${esc(x.id)}">In phiếu</button>`:''}</div>`).join('')}</div>`:'<p class="meta">Chưa có giao dịch.</p>'}
-const coachOpts=sel=>coachOn().map(h=>`<option value="${esc(h.id)}" ${h.id===sel?'selected':''}>${esc(h.name)} – ${h.price?'+'+vnd(h.price):'miễn phí'}</option>`).join('');
+
 const paidCoaches=()=>coachOn().filter(h=>h.price>0);
 const hires=cid=>D.buys.filter(x=>x.kind==='hlv'&&x.cus===cid);
 const hireLeft=x=>Math.max(0,(x.k||0)-(x.used||0));
@@ -1221,7 +1221,7 @@ function readProf(exId){
   if(D.cus.some(c=>c.id!==exId&&c.phone===o.phone)){toast('Số điện thoại này đã có hồ sơ');return null}
   return o}
 async function shrink(file,mx=900,ql=.6){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,mx/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',ql)}finally{URL.revokeObjectURL(u)}}
-function profView(c){return`<p>${profStatus(c)}</p><table><tbody>${[['Họ tên',c.name],['Số điện thoại',c.phone],['Ngày sinh',c.dob?c.dob.split('-').reverse().join('/'):''],['Địa chỉ',c.addr]].map(([k,v])=>`<tr><td class="meta">${k}</td><td>${esc(v||'—')}</td></tr>`).join('')}</tbody></table>`}
+
 
 /* thống kê theo nhân viên */
 const guideOf=s=>s.guide||s.staff;
@@ -1236,7 +1236,7 @@ const gunOpts=sel=>D.guns.filter(g=>g.on!==false||g.id===sel).map(g=>`<option va
 
 /* ---------- ĐĂNG NHẬP ---------- */
 
-/* ---------- MẬT KHẨU (demo: băm phía máy; bản thật băm bcrypt trên máy chủ) ---------- */
+/* ---------- MẬT KHẨU (băm FNV + phone; máy chủ Cloudflare dùng cùng công thức – NÊN nâng lên PBKDF2, xem SO-TAY-KY-THUAT.md) ---------- */
 const pwHash=(ph,pw)=>{let h=2166136261;const t='bd:'+ph+':'+pw;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}let g=h>>>0;for(let k=0;k<3;k++){g=Math.imul(g^(g>>>13),2654435761)>>>0}return(h>>>0).toString(36)+g.toString(36)};
 const newPin=()=>String(Math.floor(100000+Math.random()*900000));
 function setPw(ph,pw,tmp){D.pw=D.pw||{};D.pw[ph]={h:pwHash(ph,pw),tmp:!!tmp,fail:0,lock:0}}
@@ -1307,7 +1307,7 @@ function vKhach(){
   </div></div>`;
 }
 
-/* ---------- MUA ĐẠN ---------- */
+/* ---------- KHÁCH MUA GÓI TẬP LUYỆN ONLINE ---------- */
 function vMua(){
   const me=D.me,c=cus(me.uid),b=bal(me.uid),bu=me.buy;
   if(!full(c))return`<div class="box"><h2>Mua gói tập luyện</h2><p class="meta">Bạn cần hoàn thiện hồ sơ ở mục <a href="#khach">Tài khoản & ví đạn</a> trước khi mua gói.</p></div>`;
@@ -1789,13 +1789,7 @@ function xlsxBlob(rows){const X=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;',
     ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
     ['xl/worksheets/sheet1.xml',sheet],['xl/styles.xml',styles]];
   return new Blob([zipStore(F)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
-function zipStore(F){const enc=new TextEncoder(),T=zipStore.t||(zipStore.t=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})());
-  const crc=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=T[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
-  const parts=[],cen=[];let off=0;const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
-  F.forEach(([n,t])=>{const nb=enc.encode(n),d=enc.encode(t),c=crc(d);const h=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0)]);parts.push(h,nb,d);
-    cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);off+=h.length+nb.length+d.length});
-  const cs=cen.reduce((t,x)=>t+x.length,0),end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(F.length),...u16(F.length),...u32(cs),...u32(off),...u16(0)]);
-  const all=[...parts,...cen,end],out=new Uint8Array(all.reduce((t,x)=>t+x.length,0));let o=0;all.forEach(x=>{out.set(x,o);o+=x.length});return out}
+
 async function saveCSV(name,rows){name=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\w.-]+/g,'-').toLowerCase();name=name.replace(/\.csv$/,'.xlsx');const blob=xlsxBlob(rows);
   let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}
   if(dl){try{await dl.save({filename:name,data:blob});toast('Đã tải '+name);return}catch(e){if(e&&e.code==='declined'){toast('Đã hủy tải');return}}}
@@ -1832,7 +1826,7 @@ const pT=(head,rows,o={})=>`<table class="pt-t${o.cls?' '+o.cls:''}">${o.w?`<col
 const bul=a=>`<ul class="pb">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 const ol=a=>`<ol class="pn">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 const pP=(t,c='')=>`<p class="pp ${c}">${t}</p>`;
-const blankRows=(n,k)=>Array.from({length:n},()=>Array(k).fill(''));
+
 
 const FORMS=[
   {id:'qd',code:'QĐ-AT-01',name:'Quy định an toàn và nội quy sân bắn',pg:'A4',src:null},
@@ -2325,10 +2319,7 @@ function rvChart(){const me=D.me,g=me.rvG||'d',td=day(Date.now());
   const tp=w&&w.querySelector('.rvtip');if(!g||!tp){document.querySelectorAll('.rvtip').forEach(t=>t.hidden=true);return}g.classList.add('hv');tp.innerHTML=`<b>${g.dataset.v}</b><span>${g.dataset.tip}</span><span>Tiền mặt ${g.dataset.c}</span><span>Chuyển khoản ${g.dataset.b}</span><span>${g.dataset.n} giao dịch</span>`;tp.hidden=false;
   const r=w.getBoundingClientRect(),gr=g.getBoundingClientRect();let x=gr.left+gr.width/2-r.left;x=Math.max(70,Math.min(r.width-70,x));tp.style.left=x+'px'};
   document.addEventListener('pointermove',mv,{passive:true});document.addEventListener('pointerdown',mv,{passive:true})})();
-function qTiles(own,issued){const T=own?[[issued?'xh:het':'xh:xuat',issued?'Đếm & hoàn kho':'Xuất kho ra quầy','M12 3v12M7 10l5 5 5-5M4 21h16'],['ban','Bán hàng','M3 4h18v6H3zM5 10v10h14V10M9 14h6'],['nhan-vien','Trạm bắn','M12 2v4M12 18v4M2 12h4M18 12h4M12 8a4 4 0 100 8 4 4 0 000-8z'],['chu','Báo cáo','M4 20V10M10 20V4M16 20v-8M22 20H2']]
-  :[['ban','Bán hàng','M3 4h18v6H3zM5 10v10h14V10M9 14h6'],['nhan-vien','Mở lượt bắn','M12 2v4M12 18v4M2 12h4M18 12h4M12 8a4 4 0 100 8 4 4 0 000-8z'],['kh','Khách hàng','M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0'],['antoan','An toàn','M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4']];
-  const ok=v=>v.includes(':')||allowOf(D.me).includes(v);
-  return`<div class="qt">${T.filter(([v])=>ok(v)).map(([v,l,ic])=>`<button type="button" data-a="goto" data-id="${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ic}"/></svg><span>${l}</span></button>`).join('')}</div>`}
+
 
 
 /* ---------- QUẢN LÝ KHÁCH HÀNG ---------- */
@@ -2410,7 +2401,7 @@ function render(){
   if(fid&&$(fid)&&$(fid)!==ae){const e=$(fid);e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(x){}}
   save();
 }
-const fedRange=mon=>{const[y,m]=mon.split('-').map(Number);return[new Date(y,m-1,1).getTime(),new Date(y,m,1).getTime()]};
+
 
 /* ---------- nhật ký, hủy phiếu, súng, vỏ, thuê, nghỉ, đánh giá, lãi lỗ ---------- */
 function LOG(act,d){if(!D.me||!D.me.role||D.me.role==='customer')return;D.audit=D.audit||[];D.audit.unshift({id:uid(),ts:Date.now(),by:meName(),r:D.me.role,act,d:d||''});if(D.audit.length>2000)D.audit.length=2000}
@@ -3827,5 +3818,5 @@ const _boot=d=>{start(d);srvInit()};
 window.claude?.hot?.ready?window.claude.hot.ready(_boot):_boot(window.claude?.hot?.data??{});
 }
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body>
 </html>

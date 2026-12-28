@@ -1,0 +1,17 @@
+const APP=process.env.APP_URL||'file://'+require('path').resolve(__dirname,'../index.html'),OUT=__dirname+'/out/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const U=(APP+'');
+const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));const close=()=>p.evaluate(()=>{const d=document.getElementById('dlg');if(d.open)d.close()});
+const LS=()=>p.evaluate(()=>JSON.parse(localStorage['ban-dia-demo-v15']));
+await p.goto(U);await p.evaluate(()=>localStorage.clear());await p.reload();await p.click('[data-a=quick][data-r=customer]');await p.goto(U+'#mua');await p.waitForTimeout(300);
+await p.click('[data-a=buyQ][data-id="1"]');await p.click('[data-a=buyQ][data-id="1"]');await p.click('[data-a=buyQ][data-id="-1"]');
+await p.click('[data-a=buyGunPick] >> nth=1');await p.click('[data-a=buyGunPick] >> nth=2');
+console.log('pressed',await p.$$eval('[data-a=buyGunPick][aria-pressed=true]',x=>x.length),'qty',await p.textContent('.qtyx'));
+console.log('quote',(await p.textContent('#v-mua .box')).replace(/\s+/g,' ').match(/Tạm tính.{0,120}|Tổng.{0,60}/g));
+await p.locator('.qtyx').scrollIntoViewIfNeeded();await p.screenshot({path:(OUT+'buy2.png')});
+await p.click('[data-a=checkout]');await p.click('[data-a=paid]');await p.waitForTimeout(200);let D=await LS();const x=D.buys[D.buys.length-1];console.log('buy',JSON.stringify({n:x.n,nd:x.nd,qty:x.qty,guns:x.guns,base:x.base,total:x.total}));
+await p.click('.who .ava');await p.click('#umenu [data-a=logout]');await p.click('[data-a=quick][data-r=staff]');await p.goto(U+'#ban');await p.fill('#posQ','0987');await p.waitForTimeout(250);await p.click('#v-ban [data-a=pick]');
+await p.click('[data-a=posGun] >> nth=1');await p.click('[data-a=posAdd] >> nth=0');await p.click('[data-a=posAdd] >> nth=0');
+console.log('cart',await p.$$eval('#v-ban .cl',x=>x.map(e=>e.innerText.replace(/\s+/g,' '))));await p.click('[data-a=posPayNow]');await p.waitForTimeout(500);
+console.log('rcpt',(await p.textContent('#dlg .sheet')).replace(/\s+/g,' ').match(/Gói tập luyện.{0,90}/)?.[0]);await close();
+D=await LS();const y=D.buys[D.buys.length-1];console.log('posbuy',JSON.stringify({n:y.n,qty:y.qty,guns:y.guns,base:y.base}));
+console.log(errs);await b.close()})();

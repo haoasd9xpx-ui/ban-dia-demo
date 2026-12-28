@@ -1,0 +1,16 @@
+const APP=process.env.APP_URL||'file://'+require('path').resolve(__dirname,'../index.html'),OUT=__dirname+'/out/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:1280,height:900}});p.on('pageerror',e=>errs.push(e.message));
+await p.goto((APP+''));await p.evaluate(()=>localStorage.clear());await p.reload();await p.click('[data-a=quick][data-r=owner]');await p.goto((APP+'#kh'));await p.waitForTimeout(300);
+console.log('nav',await p.$$eval('#nav a',x=>x.map(e=>e.querySelector('.tl').textContent)));
+console.log('n',await p.$$eval('.khr',x=>x.length));
+await p.type('#kq','ph');await p.waitForTimeout(150);console.log('search',await p.$$eval('.khr b',x=>x.map(e=>e.textContent)),await p.evaluate(()=>document.activeElement.id));
+await p.fill('#kq','');await p.dispatchEvent('#kq','input');
+await p.click('[data-a=kf][data-id=miss]');console.log('miss',await p.$$eval('.khr b',x=>x.map(e=>e.textContent)));
+await p.click('[data-a=kf][data-id=all]');await p.selectOption('select[data-a=kft]',{index:2});console.log('tier',await p.$$eval('.khr b',x=>x.map(e=>e.textContent)));await p.selectOption('select[data-a=kft]',{index:0});await p.selectOption('select[data-a=ks]','sp');await p.waitForTimeout(100);console.log('sp',await p.$$eval('.khr b',x=>x.map(e=>e.textContent)));
+await p.click('.khr >> nth=0');await p.waitForTimeout(150);await p.screenshot({path:'kh1.png'});
+await p.click('[data-a=khSell]');await p.waitForTimeout(250);console.log('sell',await p.evaluate(()=>location.hash),(await p.textContent('.posr')).slice(0,40).replace(/\s+/g,' '));
+await p.goto((APP+'#kh'));await p.waitForTimeout(150);await p.click('[data-a=newCus]');await p.waitForTimeout(150);console.log('dlg',await p.evaluate(()=>document.getElementById('dlg').open));
+await p.keyboard.press('Escape');
+await p.setViewportSize({width:390,height:844});await p.waitForTimeout(200);console.log('ov',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await p.screenshot({path:'kh2.png'});
+await p.evaluate(()=>{document.getElementById('umenu').hidden=false});await p.click('#umenu [data-a=logout]');await p.click('[data-a=quick][data-r=staff]');await p.goto((APP+'#kh'));await p.waitForTimeout(200);await p.click('.khr >> nth=0');await p.waitForTimeout(150);await p.click('[data-a=kTab][data-id=hs]');console.log('staff cccd',(await p.textContent('.khbody dl')).slice(0,40));
+console.log(errs);await b.close()})();

@@ -1,0 +1,16 @@
+const APP=process.env.APP_URL||'file://'+require('path').resolve(__dirname,'../index.html'),OUT=__dirname+'/out/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const U=(APP+'');const E=[];
+const p=await (await b.newContext({viewport:{width:1280,height:900}})).newPage();p.on('pageerror',e=>E.push(e.message));await p.goto(U);await p.evaluate(()=>localStorage.clear());await p.reload();
+await p.evaluate(()=>{const D=JSON.parse(localStorage.getItem('ban-dia-demo-v15'))||null;return!!D});
+await p.click('[data-a=quick][data-r=owner]');await p.waitForTimeout(300);
+await p.evaluate(()=>{const k='ban-dia-demo-v15',D=JSON.parse(localStorage.getItem(k));const c=D.cus.find(x=>x.id!=='walkin');c.cccd='C1234567';c.name='John Smith';delete c.lang;D.cus.find((x,i)=>x.id!=='walkin'&&x!==c).cccd='001090123456';localStorage.setItem(k,JSON.stringify(D))});await p.reload();
+const ids=await p.evaluate(()=>{const D=JSON.parse(localStorage.getItem('ban-dia-demo-v15'));const l=D.cus.filter(x=>x.id!=='walkin');return[l[0].id,l[1].id]});
+await p.goto(U+'#kh');await p.waitForTimeout(300);
+const open=async id=>{await p.evaluate(id=>{const b=document.createElement('button');b.dataset.a='pfOpen';b.dataset.f='bm01';b.dataset.cus=id;document.querySelector('main').appendChild(b);b.click();b.remove()},id);await p.waitForTimeout(300)};
+await open(ids[0]);console.log('khách hộ chiếu → ',await p.textContent('#dlg h3'),'| có tiếng Anh:',(await p.innerText('#dlg .paper')).includes('SAFETY COMMITMENT'));
+await p.screenshot({path:(OUT+'lang1.png')});
+await p.click('[data-a=pfLang][data-f=bm01]');await p.waitForTimeout(200);console.log('bấm Tiếng Việt → ',await p.textContent('#dlg h3'),(await p.innerText('#dlg .paper')).includes('SAFETY COMMITMENT'));
+await p.keyboard.press('Escape');await open(ids[0]);console.log('mở lại nhớ lựa chọn:',await p.textContent('#dlg h3'));
+await p.click('[data-a=pfLang][data-f=bm01e]');await p.keyboard.press('Escape');
+await open(ids[1]);console.log('khách CCCD → ',await p.textContent('#dlg h3'));
+console.log('ERR',E);await b.close()})();

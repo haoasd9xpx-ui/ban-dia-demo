@@ -1,0 +1,10 @@
+const APP=process.env.APP_URL||'file://'+require('path').resolve(__dirname,'../index.html'),OUT=__dirname+'/out/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const U=(APP+'');
+for(const [w,h,tag] of [[1280,900,'d'],[390,844,'m']]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>errs.push(e.message));
+await p.goto(U);await p.evaluate(()=>localStorage.clear());await p.reload();await p.click('[data-a=quick][data-r=staff]');await p.goto(U+'#ban');await p.waitForTimeout(300);
+const lo=await p.$('.lobtn');console.log(tag,'logout visible',lo&&await lo.isVisible(),lo&&JSON.stringify(await lo.boundingBox()));await p.screenshot({path:`lo-${tag}.png`});
+await p.fill('#posQ','0912');await p.waitForTimeout(200);await p.click('.res [data-a=pick]');await p.click('[data-a=posGun] >> nth=1');await p.click('.ptile >> nth=4');await p.click('[data-a=posPayNow]');await p.waitForTimeout(500);
+console.log('next btn',await p.$$eval('#dlg [data-a=pfNext]',x=>x.length));await p.click('#dlg [data-a=pfNext]');await p.waitForTimeout(300);
+console.log('bm01',(await p.textContent('#dlg .sheet')).replace(/\s+/g,' ').match(/BẢN CAM KẾT.{0,120}|CAM KẾT.{0,120}/)?.[0]);await p.screenshot({path:`bm01-${tag}.png`});
+await p.evaluate(()=>document.getElementById('dlg').close());await p.click('.who .ava');await p.click('#umenu [data-a=logout]');await p.waitForTimeout(300);console.log('logged out',await p.$$eval('[data-a=quick]',x=>x.length>0));
+await p.close()}console.log(errs);await b.close()})();

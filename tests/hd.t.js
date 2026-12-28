@@ -1,0 +1,14 @@
+const APP=process.env.APP_URL||'file://'+require('path').resolve(__dirname,'../index.html'),OUT=__dirname+'/out/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:1280,height:900}});p.on('pageerror',e=>errs.push(e.message));
+await p.goto((APP+''));await p.evaluate(()=>localStorage.clear());await p.reload();await p.click('[data-a=quick][data-r=staff]');await p.goto((APP+'#ban'));await p.waitForTimeout(300);
+await p.fill('#posQ','0912');await p.waitForTimeout(200);await p.click('.res [data-a=pick]');await p.click('[data-a=posGun] >> nth=1');await p.click('.ptile >> nth=4');await p.click('.ptile >> nth=4');
+await p.click('[data-a=posCat][data-id="c:du"]');await p.click('.ptile >> nth=0');await p.click('.ptile >> nth=0');await p.click('[data-a=posCat][data-id="hlv"]');await p.click('.hlvrows button >> nth=0');
+await p.fill('#posCode','x').catch(()=>{});
+await p.click('[data-a=posPayNow]');await p.waitForTimeout(400);console.log('dlg',await p.evaluate(()=>document.getElementById('dlg').open));
+console.log((await p.textContent('#dlg .sheet')).replace(/\s+/g,' ').slice(0,900));
+await p.screenshot({path:'hd1.png'});
+const html=await p.evaluate(async()=>{let out;const o=URL.createObjectURL;URL.createObjectURL=bl=>{out=bl;return o.call(URL,bl)};document.querySelector('#dlg [data-a=pfDl]').click();await new Promise(r=>setTimeout(r,300));URL.createObjectURL=o;return out?await out.text():''});
+require('fs').writeFileSync((OUT+'f-hd.html'),html.replace(/<script>.*?<\/script>/s,''));const q=await b.newPage();await q.goto(('file://'+OUT+'f-hd.html'));await q.pdf({path:(OUT+'f-hd.pdf'),preferCSSPageSize:true});await q.screenshot({path:(OUT+'hd2.png'),fullPage:true});await q.close();
+await p.evaluate(()=>document.getElementById('dlg').close());
+await p.goto((APP+'#kh'));await p.waitForTimeout(200);await p.click('.khr >> text=Lê Quang Huy');await p.click('[data-a=kTab][data-id=mua]');console.log('bills',await p.$$eval('.khbody .lr',x=>x.length));await p.click('.khbody [data-a=pfOpen] >> nth=1');await p.waitForTimeout(200);console.log('reprint',(await p.textContent('#dlg .sheet')).replace(/\s+/g,' ').slice(0,200));
+console.log(errs);await b.close()})();

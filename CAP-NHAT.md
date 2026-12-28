@@ -2,6 +2,13 @@
 
 ## 23/12/2026
 
+### Đợt 58 – Rà soát, dọn mã, bộ kiểm tra tự động, sổ tay kỹ thuật
+- Xóa 7 đoạn mã thừa không dùng đến (1 hàm nén zip bị trùng, 6 hàm cũ). Xuất Excel kiểm lại đủ 9 loại file vẫn mở được.
+- Sửa chú thích sai (mật khẩu không phải bcrypt) và chữ "MUA ĐẠN" còn sót trong mã.
+- Đăng ký chạy ngoại tuyến (service worker) chỉ chạy khi mở qua web, không báo lỗi khi mở file trực tiếp.
+- Thêm thư mục `tests/`: 36 bài kiểm tra tự động, chạy một lệnh `node chay-test.js`; `tests/may-chu/` cho phần Cloudflare + Viettel giả lập.
+- Thêm `SO-TAY-KY-THUAT.md`: bản đồ các phần của app, dữ liệu, quyền, quy trình phát hành, nợ kỹ thuật cần làm.
+
 ### Đợt 57 – Mã chuyển khoản riêng + VietQR thật + tra mã từ sao kê
 - Mỗi đơn online và mỗi lần chuyển khoản tại quầy có mã riêng HNC + 6 ký tự (không trùng, bỏ ký tự dễ nhầm O/0, I/1).
 - Mã VietQR thật (chuẩn NAPAS) tạo ngay trong app: có sẵn ngân hàng, số tài khoản, số tiền, nội dung.

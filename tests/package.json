@@ -1,0 +1,7 @@
+{
+  "name": "hnclay-tests",
+  "private": true,
+  "description": "Bộ kiểm tra tự động cho app Hà Nội Clay Shooting",
+  "scripts": { "test": "node chay-test.js" },
+  "dependencies": { "jsqr": "^1.4.0", "pngjs": "^7.0.0" }
+}

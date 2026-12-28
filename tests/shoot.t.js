@@ -1,0 +1,11 @@
+const APP=process.env.APP_URL||'file://'+require('path').resolve(__dirname,'../index.html'),OUT=__dirname+'/out/';require('fs').mkdirSync(OUT,{recursive:true});
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const E=[];const U=(APP+'');const p=await b.newPage({viewport:{width:1280,height:900}});p.on('pageerror',e=>E.push(e.message));
+await p.goto(U);await p.evaluate(()=>localStorage.clear());await p.reload();await p.click('[data-a=quick][data-r=owner]');
+console.log((await p.$$eval('#side nav a',a=>a.map(x=>x.querySelector('.tl,span')?.textContent||x.textContent).map(t=>t.trim()))).join(' | '));
+await p.goto(U+'#ban');await p.waitForTimeout(300);
+await p.fill('#posQ','0912');await p.waitForTimeout(200);await p.click('.res [data-a=pick]');await p.waitForTimeout(150);
+await p.click('[data-a=posGun] >> nth=0');await p.click('.ptile >> nth=0');await p.click('[data-a=posPayNow]');await p.waitForTimeout(500);await p.evaluate(()=>{const d=document.getElementById("dlg");if(d.open)d.close()});
+console.log('nút:',await p.locator('[data-a=posShoot]').count());await p.screenshot({path:(OUT+'shoot1.png')});
+await p.click('[data-a=posShoot]');await p.waitForTimeout(600);
+console.log('hash',await p.evaluate(()=>location.hash),'| hộp mở:',await p.locator('#dlg[open]').count(),(await p.locator('#dlg[open]').innerText().catch(()=>'')).slice(0,150).replace(/\n/g,' | '));
+await p.screenshot({path:(OUT+'shoot2.png')});console.log('ERR',E);await b.close()})();
