@@ -2,6 +2,11 @@
 
 ## 23/12/2026
 
+### Đợt 59 – Gắn tên miền riêng app.vietclayshooting.com
+- File `cloudflare/TEN-MIEN.txt` ghi tên miền; `1-DUA-LEN-CLOUDFLARE.bat` tự gắn tên miền (custom domain của Worker, có https).
+- Tên miền chưa sẵn sàng thì tự lùi về đưa lên workers.dev như cũ, kèm hướng dẫn lý do.
+- HUONG-DAN: mục "TÊN MIỀN RIÊNG".
+
 ### Đợt 58 – Rà soát, dọn mã, bộ kiểm tra tự động, sổ tay kỹ thuật
 - Xóa 7 đoạn mã thừa không dùng đến (1 hàm nén zip bị trùng, 6 hàm cũ). Xuất Excel kiểm lại đủ 9 loại file vẫn mở được.
 - Sửa chú thích sai (mật khẩu không phải bcrypt) và chữ "MUA ĐẠN" còn sót trong mã.

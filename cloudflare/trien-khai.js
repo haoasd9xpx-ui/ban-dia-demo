@@ -31,7 +31,25 @@ const ask = q => new Promise(res => { const i = rl.createInterface({ input: proc
     try { const f = require('./cuu-ho.js').backup(true); console.log(f ? '\n   Đã tải bản sao lưu về máy trước khi cập nhật: ' + f : '\n   (Chưa có dữ liệu để sao lưu.)') } catch (e) { }
   }
   console.log('\nBước 4/5: Đưa app lên mạng.');
-  let d = run(W + ' deploy'), o = (d.stdout || '') + (d.stderr || '');
+  // Tên miền riêng: ghi trong TEN-MIEN.txt (vd app.vietclayshooting.com). Không được thì vẫn chạy ở workers.dev.
+  let dom = ''; try { dom = fs.readFileSync('TEN-MIEN.txt', 'utf8').trim().toLowerCase() } catch (e) { }
+  if (dom && !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(dom)) { console.log('   TEN-MIEN.txt ghi sai: "' + dom + '" – bỏ qua tên miền.'); dom = '' }
+  let d, o, domOk = false;
+  if (dom) {
+    console.log('   Gắn tên miền: ' + dom);
+    const t2 = toml.replace(/^(compatibility_date[^\n]*\n)/m, '$1routes = [ { pattern = "' + dom + '", custom_domain = true } ]\n');
+    fs.writeFileSync('wrangler.ten-mien.toml', t2);
+    d = run(W + ' deploy -c wrangler.ten-mien.toml'); o = (d.stdout || '') + (d.stderr || '');
+    try { fs.unlinkSync('wrangler.ten-mien.toml') } catch (e) { }
+    if (d.status === 0) domOk = true;
+    else if (!/workers\.dev subdomain/i.test(o)) {
+      console.log('\n   CHƯA gắn được tên miền ' + dom + '. Thường do:');
+      console.log('   - Tên miền chưa nằm trong tài khoản Cloudflare này (chưa Add domain / nameserver chưa đổi xong), hoặc');
+      console.log('   - Đã có sẵn bản ghi DNS "' + dom.split('.')[0] + '" trỏ chỗ khác: xóa bản ghi đó trong Cloudflare > DNS rồi chạy lại.');
+      console.log('   App vẫn được đưa lên địa chỉ workers.dev như cũ.\n');
+      d = run(W + ' deploy'); o = (d.stdout || '') + (d.stderr || '');
+    }
+  } else { d = run(W + ' deploy'); o = (d.stdout || '') + (d.stderr || '') }
   if (d.status !== 0 && /workers\.dev subdomain/i.test(o)) {
     console.log('\n=============================================');
     console.log(' Tài khoản chưa có tên miền workers.dev (chỉ đặt 1 lần).');
@@ -55,7 +73,8 @@ const ask = q => new Promise(res => { const i = rl.createInterface({ input: proc
     if (r.status !== 0) { console.log(r.stdout, r.stderr, '\nKhông đặt được mã. Chạy lại file này.'); return }
     fs.writeFileSync('.da-dat-ma', '1');
   } else console.log('\nBước 5/5: Đã đặt mã cài đặt từ trước, bỏ qua.');
-  const u = (o.match(/https:\/\/[^\s]+workers\.dev/) || [])[0];
+  const u = domOk ? 'https://' + dom : (o.match(/https:\/\/[^\s]+workers\.dev/) || [])[0];
+  if (domOk) console.log('\n   Đã gắn tên miền. Lần đầu có thể mất 5–15 phút để có ổ khóa https.');
   console.log('\n=============================================');
   console.log(' XONG! Địa chỉ app của trường: ' + (u || '(xem dòng workers.dev ở trên)'));
   console.log(' Mở địa chỉ này, nhập mã cài đặt, tạo tài khoản quản lý.');

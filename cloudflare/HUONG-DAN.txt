@@ -37,6 +37,19 @@ BẮT ĐẦU DÙNG
   Cùng một app, cùng dữ liệu. Ai vào nhầm link được tự chuyển đúng chỗ. Quyền xem theo tài khoản.
   Mã QR từng link: Quản lý → Văn bản & dữ liệu → Dữ liệu & sao lưu.
 
+TÊN MIỀN RIÊNG (app.vietclayshooting.com)
+- Tên miền ghi trong file TEN-MIEN.txt (mặc định: app.vietclayshooting.com). Muốn đổi thì sửa file này.
+- Điều kiện: tên miền vietclayshooting.com phải nằm trong ĐÚNG tài khoản Cloudflare đang chạy app
+  (dash.cloudflare.com > thấy tên miền ở danh sách, trạng thái Active).
+  Nếu tên miền đang ở tài khoản Cloudflare của người làm web: nhờ họ thêm anh làm thành viên
+  hoặc chuyển tên miền sang tài khoản của anh.
+- KHÔNG tự tạo bản ghi DNS "app" bằng tay: chạy 1-DUA-LEN-CLOUDFLARE.bat là Cloudflare tự tạo.
+  Đã lỡ có bản ghi "app" trỏ chỗ khác thì xóa đi rồi chạy lại.
+- Chưa gắn được thì app vẫn chạy ở địa chỉ workers.dev như cũ, không mất gì.
+- Gắn xong: khách vào https://app.vietclayshooting.com/khach · quản lý /quanly · nhân viên /nhanvien · HLV /hlv.
+  Nút "Đăng nhập" và "Đăng ký tập luyện" trên web vietclayshooting.com trỏ về https://app.vietclayshooting.com/khach
+- Địa chỉ workers.dev cũ vẫn dùng song song được.
+
 CHUYỂN KHOẢN CÓ MÃ ĐỐI SOÁT + VIETQR
 - Cài 1 lần: Quản lý → Báo cáo & doanh thu → Chuyển khoản & đối soát → chọn ngân hàng, số tài khoản,
   tên chủ tài khoản → Lưu. MỞ APP NGÂN HÀNG QUÉT THỬ mã QR 10.000 đ hiện ra: thấy đúng tên chủ tài khoản,
