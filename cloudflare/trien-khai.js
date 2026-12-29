@@ -11,6 +11,7 @@ const ask = q => new Promise(res => { const i = rl.createInterface({ input: proc
   if (!/You are logged in|associated with the email/i.test(who.stdout || '')) { run(W + ' login', true); who = run(W + ' whoami') }
   if (!/logged in|associated/i.test(who.stdout || '')) { console.log('\nChưa đăng nhập được Cloudflare. Chạy lại file này.'); return }
   let toml = fs.readFileSync('wrangler.toml', 'utf8');
+  if (!/workers_dev/.test(toml)) { toml = toml.replace(/^(compatibility_date[^\n]*\n)/m, '$1workers_dev = true\n'); fs.writeFileSync('wrangler.toml', toml) } // luôn giữ địa chỉ workers.dev
   if (/DIEN-ID-SAU-KHI-TAO/.test(toml)) {
     console.log('\nBước 2/5: Tạo cơ sở dữ liệu D1 "hnclay" (khu vực châu Á).');
     let r = run(W + ' d1 create hnclay --location apac'), out = (r.stdout || '') + (r.stderr || '');
@@ -37,12 +38,14 @@ const ask = q => new Promise(res => { const i = rl.createInterface({ input: proc
   let d, o, domOk = false;
   if (dom) {
     console.log('   Gắn tên miền: ' + dom);
-    const t2 = toml.replace(/^(compatibility_date[^\n]*\n)/m, '$1routes = [ { pattern = "' + dom + '", custom_domain = true } ]\n');
+    const t2 = toml.replace(/^(compatibility_date[^\n]*\n)/m, '$1preview_urls = true\nroutes = [ { pattern = "' + dom + '", custom_domain = true } ]\n');
     fs.writeFileSync('wrangler.ten-mien.toml', t2);
     d = run(W + ' deploy -c wrangler.ten-mien.toml'); o = (d.stdout || '') + (d.stderr || '');
     try { fs.unlinkSync('wrangler.ten-mien.toml') } catch (e) { }
     if (d.status === 0) domOk = true;
     else if (!/workers\.dev subdomain/i.test(o)) {
+      const why = (o.split(/Custom domains:/)[1] || o).split('\n').map(x => x.trim()).filter(x => x && !/^[-─━=]+$/.test(x)).slice(0, 6).join('\n      ');
+      console.log('\n   Cloudflare báo:\n      ' + why);
       console.log('\n   CHƯA gắn được tên miền ' + dom + '. Thường do:');
       console.log('   - Tên miền chưa nằm trong tài khoản Cloudflare này (chưa Add domain / nameserver chưa đổi xong), hoặc');
       console.log('   - Đã có sẵn bản ghi DNS "' + dom.split('.')[0] + '" trỏ chỗ khác: xóa bản ghi đó trong Cloudflare > DNS rồi chạy lại.');
